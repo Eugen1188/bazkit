@@ -1,6 +1,7 @@
 import re
 from dataclasses import dataclass
 from difflib import SequenceMatcher
+from functools import lru_cache
 
 from .ingredient_catalog_data import EXTENDED_INGREDIENT_DEFINITIONS
 
@@ -32,7 +33,7 @@ CORE_INGREDIENT_DEFINITIONS = (
     IngredientDefinition("Zwiebel", ("zwiebel", "zwiebeln", "speisezwiebel", "gemüsezwiebel", "gemüsezwiebeln", "küchenzwiebel", "haushaltszwiebel", "gelbe zwiebel", "weiße zwiebel", "rote zwiebel", "riesenzwiebel", "spanische zwiebel"), "onions raw", ("G480100",)),
     IngredientDefinition("Frühlingszwiebel", ("frühlingszwiebel", "frühlingszwiebeln", "lauchzwiebel", "lauchzwiebeln", "spring onion"), "onions spring raw", ("G482100",)),
     IngredientDefinition("Knoblauch", ("knoblauch", "knoblauchzehe", "knoblauchzehen"), "garlic raw", ("G490100",)),
-    IngredientDefinition("Kartoffel", ("kartoffel", "kartoffeln", "speisekartoffel", "erdapfel"), "potatoes flesh and skin raw", ("K110100",)),
+    IngredientDefinition("Kartoffel", ("kartoffel", "kartoffeln", "speisekartoffel", "erdapfel", "festkochende kartoffeln", "mehligkochende kartoffeln", "mehlig kochende kartoffeln", "vorwiegend festkochende kartoffeln", "drillinge"), "potatoes flesh and skin raw", ("K110100",)),
     IngredientDefinition("Süßkartoffel", ("süßkartoffel", "süßkartoffeln", "suesskartoffel", "batate"), "sweet potato raw unprepared", ("K420100",)),
     IngredientDefinition("Karotte", ("karotte", "karotten", "möhre", "möhren", "gelbe rübe", "wurzel"), "carrots raw", ("G620100",)),
     IngredientDefinition("Gurke", ("gurke", "gurken", "salatgurke", "schlangengurke"), "cucumber with peel raw", ("G520100",)),
@@ -78,8 +79,8 @@ CORE_INGREDIENT_DEFINITIONS = (
     IngredientDefinition("Kabeljau", ("kabeljau", "dorsch", "kabeljaufilet", "dorschfilet"), "cod pacific raw", ("T204100",)),
     IngredientDefinition("Thunfisch", ("thunfisch", "thunfisch dose", "thunfisch aus der dose", "thunfisch im eigenen saft"), "tuna canned in water drained", ("T121902",)),
     IngredientDefinition("Tofu", ("tofu", "naturtofu", "tofu natur", "sojaquark", "sojakäse"), "tofu raw firm prepared with calcium", ("H861000",)),
-    IngredientDefinition("Reis", ("reis", "langkornreis", "weißer reis"), "rice white long grain regular raw", ("C352000",)),
-    IngredientDefinition("Nudeln", ("nudel", "nudeln", "pasta", "spaghetti", "penne", "fusilli", "makkaroni"), "pasta dry unenriched", ("E401000",)),
+    IngredientDefinition("Reis", ("reis", "langkornreis", "weißer reis", "risottoreis", "risotto reis", "arborio", "arborio reis", "carnaroli", "rundkornreis", "milchreis"), "rice white long grain regular raw", ("C352000",)),
+    IngredientDefinition("Nudeln", ("nudel", "nudeln", "pasta", "spaghetti", "penne", "fusilli", "makkaroni", "maccheroni", "rigatoni", "farfalle", "linguine", "tortiglioni", "conchiglie", "hartweizennudeln", "lasagneplatten", "lasagneblätter", "lasagneblaetter", "lasagne platten"), "pasta dry unenriched", ("E401000",)),
     IngredientDefinition("Haferflocken", ("haferflocke", "haferflocken", "oats", "porridgeflocken", "zarte haferflocken", "kernige haferflocken"), "oats regular and quick not fortified dry", ("C133000",)),
     IngredientDefinition("Weizenmehl Type 405", ("weizenmehl", "mehl", "weißmehl", "weissmehl", "mehl type 405", "mehl 405", "weizen mehl 405"), "wheat flour white all-purpose unenriched", ("C214100",)),
     IngredientDefinition("Dinkelmehl Type 630", ("dinkelmehl", "dinkel mehl", "dinkelmehl 630", "dinkel mehl 630"), "spelt flour", ("C234000",)),
@@ -117,7 +118,7 @@ CORE_INGREDIENT_DEFINITIONS = (
     IngredientDefinition("Kichererbsen", ("kichererbse", "kichererbsen", "kichererbsen dose", "kichererbsen aus der dose", "garbanzobohnen"), "chickpeas canned", ("H720902",)),
     IngredientDefinition("Kichererbsen trocken", ("getrocknete kichererbsen", "kichererbsen trocken", "trockene kichererbsen"), "chickpeas mature seeds dry", ("G770400",)),
     IngredientDefinition("Rote Linsen", ("rote linse", "rote linsen"), "lentils red dry", ("H730000",)),
-    IngredientDefinition("Linsen", ("linse", "linsen", "braune linsen", "grüne linsen", "berg-linsen", "tellerlinsen"), "lentils mature seeds dry", ("H725100",)),
+    IngredientDefinition("Linsen", ("linse", "linsen", "braune linsen", "grüne linsen", "berg-linsen", "tellerlinsen", "belugalinsen", "beluga linsen", "puy linsen"), "lentils mature seeds dry", ("H725100",)),
     IngredientDefinition("Couscous", ("couscous", "kuskus", "hartweizencouscous"), "couscous dry", ("C119200",)),
     IngredientDefinition("Bulgur", ("bulgur", "weizenbulgur", "bulgurweizen"), "bulgur dry", ("C119100",)),
     IngredientDefinition("Petersilie", ("petersilie", "petersilienblatt", "blattpetersilie", "krause petersilie", "glatte petersilie"), "parsley fresh", ("G250100",)),
@@ -178,7 +179,15 @@ def _fuzzy_definition(normalized):
     if len(normalized) < 5:
         return None
     scores = {}
+    query_head = normalized.rsplit(" ", 1)[-1]
     for alias, definition in ALIAS_INDEX.items():
+        # Bei mehreren Wörtern trägt das letzte Wort die Bedeutung
+        # ("schwarze Bohnen"). Ein Treffer, der nur im Beiwort ähnelt
+        # ("schwarze Oliven"), ist kein Tippfehler, sondern eine andere Zutat.
+        if " " in normalized or " " in alias:
+            alias_head = alias.rsplit(" ", 1)[-1]
+            if SequenceMatcher(None, query_head, alias_head).ratio() < 0.75:
+                continue
         score = SequenceMatcher(None, normalized, alias).ratio()
         if len(alias) > len(normalized):
             score = max(
@@ -187,15 +196,38 @@ def _fuzzy_definition(normalized):
             )
         scores[definition] = max(scores.get(definition, 0), score)
     ranked = sorted(scores.items(), key=lambda item: item[1], reverse=True)
-    if not ranked or ranked[0][1] < 0.74:
+    # 0,80 lässt echte Tippfehler zu ("Zuckini", "Wallnuss", "Knoblach"),
+    # lehnt aber bloß ähnliche, andere Zutaten ab ("Kochsahne" ≠ Kochschinken,
+    # "Petersilienwurzel" ≠ Petersilie).
+    if not ranked or ranked[0][1] < 0.80:
         return None
     if len(ranked) > 1 and ranked[0][1] - ranked[1][1] < 0.08:
         return None
     return ranked[0][0]
 
 
-def definition_for_query(value):
-    normalized = normalize_alias(value)
+def definition_for_query(value, *, allow_prefix=True, allow_fuzzy=True):
+    """Ordnet einen Suchbegriff einer kuratierten Zutat zu.
+
+    Für Nutzereingaben sind Präfix- und Tippfehlertreffer hilfreich. Für
+    Produktnamen aus BLS, USDA oder Open Food Facts dürfen sie dagegen nicht
+    verwendet werden: Sonst würde z. B. "Gin" als "Ingwer" oder
+    "Butterschmalz" als "Kopfsalat" eingeordnet und erhielte deren
+    Küchenmaße. Solche Aufrufer nutzen ``exact_definition_for_query``.
+    """
+    return _definition_for_normalized(
+        normalize_alias(value),
+        allow_prefix,
+        allow_fuzzy,
+    )
+
+
+def exact_definition_for_query(value):
+    return definition_for_query(value, allow_prefix=False, allow_fuzzy=False)
+
+
+@lru_cache(maxsize=8192)
+def _definition_for_normalized(normalized, allow_prefix, allow_fuzzy):
     if any(term in normalized for term in ("schokolade", "zartbitter", "bitterschokolade", "chocolate")):
         percentages = [
             int(match)
@@ -212,7 +244,7 @@ def definition_for_query(value):
     exact = ALIAS_INDEX.get(normalized)
     if exact:
         return exact
-    if len(normalized) < 2:
+    if not allow_prefix or len(normalized) < 2:
         return None
     prefix_matches = {
         definition
@@ -221,7 +253,7 @@ def definition_for_query(value):
     }
     if len(prefix_matches) == 1:
         return next(iter(prefix_matches))
-    if len(normalized) < 4:
+    if not allow_fuzzy or len(normalized) < 4:
         return None
     return _fuzzy_definition(normalized)
 
@@ -277,7 +309,10 @@ def preferred_bls_codes(value):
 
 
 def preferred_product_keys(value):
-    definition = definition_for_query(value)
+    return definition_product_keys(definition_for_query(value))
+
+
+def definition_product_keys(definition):
     if not definition:
         return ()
     return (

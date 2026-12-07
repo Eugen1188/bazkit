@@ -2,10 +2,10 @@ import re
 from decimal import Decimal, InvalidOperation
 
 from .ingredient_catalog import (
-    canonical_query,
     curated_canonical_name,
-    definition_for_query,
     definition_for_product,
+    definition_for_query,
+    exact_definition_for_query,
 )
 
 
@@ -60,6 +60,16 @@ CANONICAL_RULES = (
     (re.compile(r"^butter\b", re.I), "Butter"),
 )
 
+# Verarbeitete Formen (Pulver, getrocknet, Saft …) haben andere Nährwerte
+# und Küchenmaße als die frische Zutat. Sie dürfen deshalb nicht über die
+# Regeln oben mit ihr zusammengelegt werden: "Knoblauch Pulver" ist keine
+# Knoblauchzehe, "Tomate getrocknet" keine frische Tomate.
+PROCESSED_FORM = re.compile(
+    r"\b(?:pulver|granulat|getrocknet|gefriergetrocknet|saft|konzentrat|"
+    r"mus|kandiert|flocken)\b",
+    re.I,
+)
+
 ALLOWED_INGREDIENT = re.compile(
     r"\b(?:brühe|fond|tomatenmark|senf|ketchup|mayonnaise|sojasauce|pesto|essig|"
     r"semmelbrösel|paniermehl|kaffee|kaffeepulver|tee|kakaopulver|backkakao|"
@@ -108,9 +118,9 @@ def clean_product_name(value):
 
 def canonical_search_query(value):
     query = re.sub(r"\s+", " ", str(value or "")).strip()
-    mapped = canonical_query(query)
-    if mapped != query:
-        return mapped
+    definition = definition_for_query(query, allow_fuzzy=False)
+    if definition is not None:
+        return definition.canonical_name
     compact = re.sub(r"[\s\-_]", "", query.casefold())
     if re.fullmatch(
         r"(?:chili|chilli)(?:s|schot+t?e?n?)?|peperoni(?:schot+t?e?n?)?",
@@ -125,9 +135,10 @@ def canonical_recipe_name(value, source="", external_id=""):
     curated = curated_canonical_name(source, external_id)
     if curated:
         return curated
-    for pattern, replacement in CANONICAL_RULES:
-        if pattern.search(name):
-            return replacement
+    if not PROCESSED_FORM.search(name):
+        for pattern, replacement in CANONICAL_RULES:
+            if pattern.search(name):
+                return replacement
     canonical = re.sub(r"\([^)]*\)", "", name).split(",", 1)[0]
     canonical = re.sub(
         r"\b(?:roh|frisch|tiefgefroren|pasteurisiert|geschält|ungeschält)\b",
@@ -297,6 +308,15 @@ AVERAGE_UNIT_WEIGHT_GRAMS = {
     "Alaska-Seelachs": Decimal("150"),
     "Kabeljau": Decimal("150"),
 
+    # Brot und Teig
+    "Brötchen": Decimal("60"),
+    "Baguette": Decimal("250"),
+    "Weizentortilla": Decimal("60"),
+    "Toastbrot": Decimal("25"),
+    "Mischbrot": Decimal("50"),
+    "Weißbrot": Decimal("30"),
+    "Vollkornbrot": Decimal("50"),
+
     # Küchenformen mit eindeutigem, etabliertem Einzelmaß
     "Frischhefe": Decimal("42"),
     "Gewürznelke": Decimal("0.2"),
@@ -324,6 +344,10 @@ LOGICAL_UNIT_OVERRIDES = {
     "Mozzarella": "Kugel",
     "Nori": "Blatt",
     "Zimt": "Stange",
+    "Toastbrot": "Scheibe",
+    "Mischbrot": "Scheibe",
+    "Weißbrot": "Scheibe",
+    "Vollkornbrot": "Scheibe",
 }
 
 CURATED_PACKAGE_CONVERSIONS = {
@@ -346,6 +370,10 @@ CURATED_PACKAGE_CONVERSIONS = {
     "Tofu": (("Packung", Decimal("200")),),
     "Trockenhefe": (("Packung", Decimal("7")),),
     "Gartenkresse": (("Packung", Decimal("15")),),
+    "Blätterteig": (("Packung", Decimal("275")),),
+    "Haferdrink": (("Packung", Decimal("1000")),),
+    "Sojadrink": (("Packung", Decimal("1000")),),
+    "Mandeldrink": (("Packung", Decimal("1000")),),
 
     # Rückwärtskompatibilität für ältere, noch nicht normalisierte Namen.
     "Kichererbse": (("Dose", Decimal("400")),),
@@ -398,6 +426,15 @@ LIQUID_DENSITY_GRAMS_PER_ML = {
     "Weißweinessig": Decimal("1.01"),
     "Vanilleextrakt": Decimal("0.88"),
     "Weißwein trocken": Decimal("0.99"),
+    "Bier": Decimal("1.01"),
+    "Essig": Decimal("1.01"),
+    "Haferdrink": Decimal("1.03"),
+    "Limettensaft": Decimal("1.03"),
+    "Mandeldrink": Decimal("1.02"),
+    "Sojadrink": Decimal("1.03"),
+    "Wasser": Decimal("1"),
+    "Weinessig": Decimal("1.01"),
+    "Zitronensaft": Decimal("1.03"),
 }
 
 # Flüssige Zutaten, die in Rezepten zusätzlich häufig löffelweise dosiert
@@ -408,6 +445,7 @@ LIQUID_SPOON_INGREDIENTS = {
     "Olivenöl", "Rapsöl", "Sahne", "Sake", "Salzreduzierte Sojasauce",
     "Sesamöl", "Shoyu", "Sojasauce", "Sonnenblumenöl", "Tamari",
     "Vanilleextrakt", "Rotweinessig", "Weißweinessig",
+    "Essig", "Weinessig", "Zitronensaft", "Limettensaft", "Milch", "Kokosmilch",
 }
 
 # Redaktionell gepflegte Küchenmaße für trockene, cremige und gebündelte
@@ -492,6 +530,36 @@ CURATED_KITCHEN_CONVERSIONS = {
     "Tahini": (("TL", Decimal("5")), ("EL", Decimal("15"))),
     "Tomatenmark": (("TL", Decimal("5")), ("EL", Decimal("15"))),
     "Trockenhefe": (("TL", Decimal("3")), ("EL", Decimal("9"))),
+
+    # Ergänzungen Dezember 2026
+    "Cayennepfeffer": (("TL", Decimal("1.8")), ("EL", Decimal("5.4")), ("Prise", Decimal("0.1"))),
+    "Chilipulver": (("TL", Decimal("2.7")), ("EL", Decimal("8")), ("Prise", Decimal("0.2"))),
+    "Currypulver": (("TL", Decimal("2")), ("EL", Decimal("6")), ("Prise", Decimal("0.2"))),
+    "Knoblauchpulver": (("TL", Decimal("3.1")), ("EL", Decimal("9.3")), ("Prise", Decimal("0.2"))),
+    "Kümmel": (("TL", Decimal("2.1")), ("EL", Decimal("6.3")), ("Prise", Decimal("0.1"))),
+    "Piment": (("TL", Decimal("1.9")), ("EL", Decimal("5.7")), ("Prise", Decimal("0.1"))),
+    "Zwiebelpulver": (("TL", Decimal("2.4")), ("EL", Decimal("7")), ("Prise", Decimal("0.2"))),
+    "Minze": (("Bund", Decimal("20")),),
+    "Ghee": (("TL", Decimal("5")), ("EL", Decimal("14"))),
+    "Honig": (("TL", Decimal("7")), ("EL", Decimal("21"))),
+    "Ketchup": (("TL", Decimal("5")), ("EL", Decimal("15"))),
+    "Kokosöl": (("TL", Decimal("5")), ("EL", Decimal("14"))),
+    "Margarine": (("TL", Decimal("5")), ("EL", Decimal("14"))),
+    "Mayonnaise": (("TL", Decimal("5")), ("EL", Decimal("15"))),
+    "Pesto verde": (("TL", Decimal("5")), ("EL", Decimal("15"))),
+    "Frischkäse": (("TL", Decimal("5")), ("EL", Decimal("15"))),
+    "Parmesan": (("EL", Decimal("5")),),
+    "Kokosraspeln": (("EL", Decimal("5")), ("Tasse", Decimal("80"))),
+    "Rosinen": (("EL", Decimal("10")),),
+    "Weizengrieß": (("EL", Decimal("10")), ("Tasse", Decimal("170"))),
+    "Hartweizengrieß": (("EL", Decimal("10")), ("Tasse", Decimal("170"))),
+    "Polenta": (("EL", Decimal("10")), ("Tasse", Decimal("160"))),
+    "Weizenmehl Type 550": (("TL", Decimal("3.3")), ("EL", Decimal("10")), ("Tasse", Decimal("120"))),
+    "Weizenmehl Type 1050": (("TL", Decimal("3.3")), ("EL", Decimal("10")), ("Tasse", Decimal("120"))),
+    "Weizenvollkornmehl": (("TL", Decimal("3.3")), ("EL", Decimal("10")), ("Tasse", Decimal("120"))),
+    "Dinkelvollkornmehl": (("TL", Decimal("3.3")), ("EL", Decimal("10")), ("Tasse", Decimal("120"))),
+    "Naturreis": (("Tasse", Decimal("190")),),
+    "Parboiled Reis": (("Tasse", Decimal("190")),),
 }
 
 # Bei diesen Zutaten ist ein Kilogramm als Rezeptmaß unüblich. Sie behalten
@@ -507,6 +575,8 @@ GRAM_ONLY_INGREDIENTS = {
     "Safran", "Salbei", "Salz", "Schnittlauch", "Schwarzer Pfeffer",
     "Senf", "Senfkörner", "Sternanis", "Thymian", "Thymian getrocknet",
     "Trockenhefe", "Vanilleextrakt", "Zimt",
+    "Cayennepfeffer", "Chilipulver", "Currypulver", "Knoblauchpulver",
+    "Kümmel", "Minze", "Piment", "Zwiebelpulver",
 }
 
 UNIT_DISPLAY_ORDER = {
@@ -520,11 +590,16 @@ UNIT_DISPLAY_ORDER = {
 
 
 def canonical_unit_name(name):
+    # Nur exakte Synonyme: Küchenmaße (Stück, Kopf, EL …) und Dichten dürfen
+    # nie über einen Präfix- oder Tippfehlertreffer auf ein anderes Produkt
+    # übertragen werden ("Gin" ist kein Ingwer, "Butterschmalz" kein Kopfsalat).
     raw_name = str(name or "").strip()
-    canonical_name = canonical_query(raw_name)
-    if canonical_name == raw_name:
-        canonical_name = canonical_recipe_name(raw_name)
-    return canonical_name
+    definition = exact_definition_for_query(raw_name)
+    if definition is not None:
+        return definition.canonical_name
+    canonical_name = canonical_recipe_name(raw_name)
+    definition = exact_definition_for_query(canonical_name)
+    return definition.canonical_name if definition is not None else canonical_name
 
 
 def average_unit_weight_grams(name):
@@ -537,7 +612,7 @@ def liquid_density_grams_per_ml(name):
 
 def _is_known_unit_name(unit_name):
     return (
-        definition_for_query(unit_name) is not None
+        exact_definition_for_query(unit_name) is not None
         or unit_name in AVERAGE_UNIT_WEIGHT_GRAMS
         or unit_name in CURATED_PACKAGE_CONVERSIONS
         or unit_name in CURATED_KITCHEN_CONVERSIONS

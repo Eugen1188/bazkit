@@ -1259,3 +1259,103 @@ class RecipeCatalogTests(TestCase):
         self.assertTrue(estimate["available"])
         self.assertEqual(estimate["estimated_price"], Decimal("0.24"))
         self.assertEqual(estimate["confidence"], "low")
+
+
+class IngredientMatchingSafetyTests(TestCase):
+    """Regressionen für Fehlzuordnungen, die falsche Nährwerte erzeugten."""
+
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username="matching-test",
+            email="matching@example.com",
+            password="test-password",
+        )
+
+    def search(self, query):
+        request = APIRequestFactory().get(
+            "/products/search/",
+            {"q": query, "recipe_only": "1"},
+        )
+        force_authenticate(request, user=self.user)
+        response = ProductSearchAPIView.as_view()(request)
+        self.assertEqual(response.status_code, 200)
+        return response.data
+
+    def test_product_names_never_inherit_units_of_similar_ingredients(self):
+        # Früher: Gin -> Ingwer (Stück), Butterschmalz -> Kopfsalat (Kopf),
+        # Tangerine -> Staudensellerie (Stange).
+        for name in ("Gin", "Butterschmalz", "Tangerine roh", "Vollmilchpulver"):
+            self.assertEqual(curated_unit_conversions(name), [], name)
+            self.assertIsNone(definition_for_query(name, allow_prefix=False, allow_fuzzy=False))
+
+    def test_direct_product_match_wins_over_typo_correction(self):
+        lard = Product.objects.create(
+            name="Butterschmalz",
+            canonical_name="Butterschmalz",
+            source="bls",
+            external_id="Q683000",
+            is_recipe_ingredient=True,
+            **COMPLETE_NUTRITION,
+        )
+        replace_product_aliases(lard)
+        lettuce = Product.objects.create(
+            name="Kopfsalat roh",
+            canonical_name="Kopfsalat",
+            source="bls",
+            external_id="G105100",
+            is_recipe_ingredient=True,
+            **COMPLETE_NUTRITION,
+        )
+        replace_product_aliases(lettuce)
+
+        names = [item["name"] for item in self.search("Butterschmalz")]
+        self.assertEqual(names[0], "Butterschmalz")
+        self.assertNotIn("Kopfsalat", names)
+
+    def test_typo_correction_requires_similar_head_noun(self):
+        self.assertIsNone(definition_for_query("schwarze Bohnen"))
+        self.assertIsNone(definition_for_query("Kochsahne"))
+        self.assertEqual(definition_for_query("Zuckini").canonical_name, "Zucchini")
+        self.assertEqual(definition_for_query("Knoblach").canonical_name, "Knoblauch")
+
+    def test_generic_words_resolve_to_their_own_ingredient(self):
+        expected = {
+            "Brot": "Mischbrot",
+            "Essig": "Essig",
+            "Bier": "Bier",
+            "Oliven": "Grüne Oliven",
+            "Kümmel": "Kümmel",
+            "Kirschen": "Süßkirsche",
+            "Speck": "Speck",
+            "Wasser": "Wasser",
+            "Hafermilch": "Haferdrink",
+        }
+        for query, canonical_name in expected.items():
+            self.assertEqual(definition_for_query(query).canonical_name, canonical_name, query)
+
+    def test_processed_forms_keep_their_own_name_and_units(self):
+        self.assertEqual(
+            canonical_recipe_name("Knoblauch Pulver", "bls", "X-unknown"),
+            "Knoblauch Pulver",
+        )
+        self.assertEqual(canonical_recipe_name("Knoblauch roh"), "Knoblauch")
+        self.assertNotIn(
+            "Zehe",
+            [item["unit"] for item in curated_unit_conversions("Knoblauch Pulver")],
+        )
+
+    def test_fruit_with_drink_words_in_name_is_not_a_drink(self):
+        self.assertEqual(infer_product_taxonomy("Weintraube roh", "Weintraube", "", "bls", "F310100")[0], "produce")
+        self.assertEqual(infer_product_taxonomy("Wassermelone roh", "Wassermelone", "", "bls", "F535100")[0], "produce")
+        self.assertEqual(infer_product_taxonomy("Rotwein trocken", "Rotwein trocken")[0], "drinks")
+        self.assertEqual(infer_product_taxonomy("Eierteigwaren roh", "Eierteigwaren")[0], "pantry")
+
+    def test_new_liquid_and_spoon_units_convert_to_grams(self):
+        self.assertEqual(
+            ingredient_quantity_grams("Zitronensaft", Decimal("2"), "EL"),
+            Decimal("30.90"),
+        )
+        self.assertEqual(
+            ingredient_quantity_grams("Honig", Decimal("1"), "EL"),
+            Decimal("21"),
+        )

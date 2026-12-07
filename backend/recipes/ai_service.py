@@ -13,7 +13,11 @@ from openai import (
 )
 
 from products.catalog import ingredient_quantity_grams, recipe_ingredient_status
-from products.ingredient_catalog import INGREDIENT_DEFINITIONS, normalize_alias
+from products.ingredient_catalog import (
+    INGREDIENT_DEFINITIONS,
+    definition_for_query,
+    normalize_alias,
+)
 from products.models import Product
 from products.serializers import ProductSerializer
 
@@ -122,7 +126,11 @@ def build_ai_ingredient_catalog(data, limit=None):
         for product in products
     }
     for value in mentioned:
-        key = normalize_alias(value)
+        # "Möhren" oder "Hähnchen" heißen im Katalog "Karotte" bzw.
+        # "Hähnchenbrust". Ohne diese Zuordnung fielen genau die Zutaten,
+        # die der Nutzer im Haus hat, aus dem Katalog für die KI heraus.
+        definition = definition_for_query(value, allow_fuzzy=False)
+        key = normalize_alias(definition.canonical_name if definition else value)
         if key in products_by_name:
             selected[key] = products_by_name[key]
 

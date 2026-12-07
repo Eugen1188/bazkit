@@ -65,10 +65,18 @@ class Command(BaseCommand):
                 product.source,
                 product.external_id,
             )
+            # BLS/USDA-Einheiten leiten sich vollständig aus Name und Kategorie
+            # ab und werden daher immer neu berechnet. So verschwinden auch
+            # veraltete ml-Einheiten früherer Kategoriezuordnungen (z. B.
+            # Weintraube oder Wassermelone als "Getränk").
             default_unit = suggested_unit_for_product(
                 product.name, canonical_name, shopping_category, product.default_unit,
             ) if definition is not None else (
-                product.default_unit or ("ml" if shopping_category == "drinks" else "g")
+                suggested_unit_for_product(
+                    product.name, canonical_name, shopping_category, "g",
+                )
+                if product.source in ("bls", "usda")
+                else product.default_unit or ("ml" if shopping_category == "drinks" else "g")
             )
             original_nutrients = {
                 field: getattr(product, field)

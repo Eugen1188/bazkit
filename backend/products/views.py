@@ -29,6 +29,7 @@ from .catalog import (
 )
 from .ingredient_catalog import (
     definition_for_query,
+    definition_product_keys,
     display_name_for_query,
     normalize_alias,
     preferred_product_keys,
@@ -398,14 +399,26 @@ class ProductSearchAPIView(APIView):
         recipe_only = request.query_params.get("recipe_only") in {"1", "true", "yes"}
         if len(query) < 2:
             return Response([])
-        query_definition = definition_for_query(query) if recipe_only else None
+        # Exakte Synonyme und eindeutige Wortanfänge werden sofort zugeordnet.
+        # Tippfehlertoleranz greift erst unten, wenn der Begriff selbst kein
+        # Produkt findet – sonst würde z. B. "Butterschmalz" als "Kopfsalat"
+        # gesucht, obwohl der BLS Butterschmalz direkt enthält.
+        query_definition = (
+            definition_for_query(query, allow_fuzzy=False)
+            if recipe_only
+            else None
+        )
         related_definitions = (
             related_definitions_for_query(query)
             if recipe_only and query_definition is None
             else ()
         )
         ranking_query = canonical_search_query(query) if recipe_only else query
-        preferred_keys = preferred_product_keys(query) if recipe_only else ()
+        preferred_keys = (
+            definition_product_keys(query_definition)
+            if query_definition
+            else ()
+        )
         products = Product.objects.filter(
             source__in=("bls", "open_food_facts", "usda", "curated"),
             catalog_status="approved",
@@ -482,6 +495,22 @@ class ProductSearchAPIView(APIView):
                 .distinct()[:product_limit]
             )
 
+        if recipe_only and not query_definition and not related_definitions and not products:
+            typo_definition = definition_for_query(query)
+            if typo_definition is not None:
+                query_definition = typo_definition
+                preferred_keys = definition_product_keys(typo_definition)
+                ranking_query = typo_definition.canonical_name
+                typo_filter = Q(canonical_name=typo_definition.canonical_name)
+                for source, external_id in preferred_keys:
+                    typo_filter |= Q(source=source, external_id=external_id)
+                products = list(
+                    catalog_products
+                    .filter(typo_filter)
+                    .prefetch_related("aliases")
+                    .distinct()[:80]
+                )
+
         if query_definition and not products:
             fallback_filter = Q()
             for term in {query, query_definition.canonical_name}:
@@ -518,7 +547,9 @@ class ProductSearchAPIView(APIView):
                     normalized_query,
                     alias.normalized_alias,
                 ).ratio()
-                if score < 0.76:
+                # Unter 0,85 liefern Teilwörter falsche Zutaten, etwa
+                # "Zitronengras" -> Zitrone.
+                if score < 0.85:
                     continue
                 current = fuzzy_products.get(alias.product_id)
                 if current is None or score > current[0]:

@@ -78,4 +78,11 @@ CURATED_USDA_PRODUCTS = (
     product("168833", "Brauner Zucker", "Zucker", "380", "0.12", "98.09", "0", "0"),
     product("169656", "Puderzucker", "Zucker", "389", "0", "99.77", "0", "0"),
     product("172240", "Rotweinessig", "Essig", "19", "0.04", "0.27", "0", "0", "ml"),
+    product("170918", "Kümmel", "Gewürze", "333", "19.8", "49.9", "14.6", "38"),
+    product("170924", "Currypulver", "Gewürze", "325", "14.3", "55.8", "14", "53.2"),
+    product("171319", "Chilipulver", "Gewürze", "282", "13.5", "49.7", "14.3", "34.8"),
+    product("170932", "Cayennepfeffer", "Gewürze", "318", "12", "56.6", "17.3", "27.2"),
+    product("171315", "Piment", "Gewürze", "263", "6.09", "72.1", "8.69", "21.6"),
+    product("173475", "Minze", "Kräuter", "44", "3.29", "8.41", "0.73", "6.8"),
+    product("173412", "Ghee", "Speisefette", "876", "0.28", "0", "99.5", "0"),
 )

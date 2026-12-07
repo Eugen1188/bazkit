@@ -50,16 +50,18 @@ MEAT_FISH = re.compile(
     r"meeresfr|muschel|krabbe",
     re.I,
 )
+# Eierteigwaren enthalten "eier", gehören aber ins Nudelregal.
+PASTA = re.compile(r"teigwaren|nudel|spätzle|spaetzle", re.I)
 DAIRY_EGGS = re.compile(
     r"milch|käse|joghurt|quark|sahne|schmand|crème fraîche|creme fraiche|"
-    r"butter|margarine|\bei\b|eier|eigelb|eiklar|molke",
+    r"butter|margarine|ghee|\bei\b|eier|eigelb|eiklar|molke",
     re.I,
 )
 SHELF_STABLE = re.compile(
     r"konserve|\bdose\b|getrocknet|eingelegt|essiggurke|gewürzgurke|pulver|mark\b|passierte|passata|"
     r"whey|proteinpulver|protein powder|eiweißpulver|eiweisspulver|"
-    r"nudel|pasta|spaghetti|makkaroni|reis|panko|paniermehl|semmelbrösel|"
-    r"mehl|stärke|zucker|salz|gewürz|sake|"
+    r"nudel|pasta|spaghetti|makkaroni|teigwaren|reis|panko|paniermehl|semmelbrösel|"
+    r"mehl|grieß|stärke|zucker|salz|gewürz|sake|ketchup|mayonnaise|pesto|"
     r"pfeffer|paprika.*pulver|senf|sternanis|star\s+anise|aniseeds?|spices?|öl|essig|sauce|soße|brühe|fond|bouillon|"
     r"müsli|hafer|couscous|bulgur|quinoa|hirse|buchweizen|amaranth|"
     r"nuss|mandel|cashew|pistaz|samen|saaten|kerne|algen|tahini|miso|sojasauce|"
@@ -75,8 +77,10 @@ PRODUCE = re.compile(
     r"thymian|dill|salbei|ingwer|artischock|spargel|radies|rettich",
     re.I,
 )
+# Wortenden verhindern Fehltreffer wie "Weintraube" (wein) oder
+# "Wassermelone" (wasser), die sonst als Getränk mit ml-Einheiten gälten.
 DRINKS = re.compile(
-    r"getränk|wasser|saft|limonade|cola|kaffee|tee|bier|wein",
+    r"getränk|wasser\b|saft\b|limonade|cola\b|kaffee|tee\b|bier\b|wein\b",
     re.I,
 )
 HOUSEHOLD = re.compile(
@@ -115,6 +119,8 @@ def infer_product_taxonomy(
         category = "bakery"
     elif MEAT_FISH.search(searchable):
         category = "meat_fish"
+    elif PASTA.search(searchable):
+        category = "pantry"
     elif DAIRY_EGGS.search(searchable):
         category = "dairy_eggs"
     elif SHELF_STABLE.search(searchable):

@@ -70,6 +70,7 @@ export interface PriceSnapshot {
 
 @Injectable({ providedIn: 'root' })
 export class ProductService {
+  private static readonly SERVER_RESULT_LIMIT = 15;
   private readonly apiUrl = apiEndpoint('products/');
   private readonly searchCache = new Map<string, ProductSuggestion[]>();
 
@@ -165,6 +166,10 @@ export class ProductService {
         query: key.slice(modePrefix.length),
         products,
       }))
+      // Der Server liefert höchstens 15 Treffer. Eine volle Liste kann also
+      // abgeschnitten sein und die beste Zutat für den längeren Suchbegriff
+      // fehlen lassen; nur vollständige Listen dürfen gefiltert werden.
+      .filter(entry => entry.products.length < ProductService.SERVER_RESULT_LIMIT)
       .filter(entry => normalizedQuery.startsWith(entry.query))
       .sort((left, right) => right.query.length - left.query.length);
     for (const entry of matchingPrefixes) {
