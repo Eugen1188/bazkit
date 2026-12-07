@@ -8,7 +8,7 @@ gunicorn>=23.0
 django-cors-headers>=4.4
 python-dotenv>=1.0
 djangorestframework-simplejwt
-openai
+openai==3.65.0  # fest gepinnt: neue Releases haben bereits Tests gebrochen
 requests>=2.32
 boto3>=1.35
 Pillow>=11.0
