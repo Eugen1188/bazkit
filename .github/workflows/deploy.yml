@@ -123,13 +123,19 @@ jobs:
             deploy_services="backend frontend backup"
             smoke_forwarded_proto="http"
             bazkit_domain="$(sed -n 's/^BAZKIT_DOMAIN=//p' .env | tail -n 1 | tr -d '\r' | xargs)"
+            # "host": HTTPS übernimmt der nginx des Servers, der auch andere
+            # Websites ausliefert. Dann darf der eigene Caddy-Container nicht
+            # starten, weil er die Ports 80/443 belegen würde.
+            bazkit_proxy_mode="$(sed -n 's/^BAZKIT_PROXY_MODE=//p' .env | tail -n 1 | tr -d '\r' | xargs)"
             if [ -n "$bazkit_domain" ]; then
               case "$bazkit_domain" in
                 *[!A-Za-z0-9.-]*) echo "BAZKIT_DOMAIN enthält ungültige Zeichen" >&2; exit 1 ;;
               esac
-              export COMPOSE_PROFILES=https
-              deploy_services="$deploy_services gateway"
               smoke_forwarded_proto="https"
+              if [ "$bazkit_proxy_mode" != "host" ]; then
+                export COMPOSE_PROFILES=https
+                deploy_services="$deploy_services gateway"
+              fi
             fi
             docker compose build backend frontend backup
             docker compose up -d db
