@@ -280,8 +280,11 @@ class RecipeSerializerTests(TestCase):
     )
     @patch("recipes.ai_service.OpenAI")
     def test_ai_recipe_timeout_has_specific_error(self, openai_mock):
-        openai_mock.return_value.responses.create.side_effect = APITimeoutError(
-            request=SimpleNamespace()
+        # Ohne __init__ erzeugt: Der Konstruktor erwartet je nach
+        # openai-Version ein vollständiges HTTP-Request-Objekt. Für den Test
+        # zählt nur der Fehlertyp.
+        openai_mock.return_value.responses.create.side_effect = (
+            APITimeoutError.__new__(APITimeoutError)
         )
 
         with self.assertRaises(RecipeGenerationError) as raised:
