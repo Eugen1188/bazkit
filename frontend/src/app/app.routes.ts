@@ -47,6 +47,14 @@ import {
 } from './guards/auth.guard';
 
 import {
+  CancellationPageComponent
+} from './cancellation/cancellation-page.component';
+
+import {
+  PremiumPageComponent
+} from './premium/premium-page.component';
+
+import {
   SavedListDetailComponent
 } from './saved-list/saved-list-detail/saved-list-detail.component';
 
@@ -148,6 +156,10 @@ export const routes:
       component: LegalPageComponent,
       data: { legalPage: 'agb' }
     },
+    {
+      path: 'kuendigen',
+      component: CancellationPageComponent
+    },
 
     {
       path: 'main',
@@ -229,6 +241,10 @@ export const routes:
         {
           path: 'settings',
           component: SettingsComponent
+        },
+        {
+          path: 'premium',
+          component: PremiumPageComponent
         },
 
         {

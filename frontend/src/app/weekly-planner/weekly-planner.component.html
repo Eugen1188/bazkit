@@ -45,7 +45,7 @@
           </svg>
 
           {{ isGenerating ? 'Woche wird geplant…' : 'Woche automatisch planen' }}
-          @if (!hasPremium) { <app-premium-lock /> }
+          @if (!hasPremium) { <app-premium-lock [linked]="false" /> }
 
         </button>
 
@@ -882,7 +882,7 @@
               ? 'Zutaten werden geladen…'
               : 'Zur Einkaufsliste hinzufügen'
         }}
-        @if (!hasPremium) { <app-premium-lock /> }
+        @if (!hasPremium) { <app-premium-lock [linked]="false" /> }
 
       </button>
 

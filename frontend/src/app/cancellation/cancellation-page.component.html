@@ -1,0 +1,90 @@
+<div class="cancel-page">
+  <header class="cancel-header">
+    <a class="cancel-logo" routerLink="/" aria-label="Zur bazkit Startseite">
+      <app-brand-logo></app-brand-logo>
+    </a>
+    <a class="back-link" [routerLink]="backTarget">Zurück</a>
+  </header>
+
+  <main class="cancel-card">
+    <span class="eyebrow">bazkit Premium</span>
+    <h1>Verträge hier kündigen</h1>
+
+    @if (confirmation) {
+      <div class="confirmation" role="status">
+        <h2>Kündigung eingegangen</h2>
+        <p>
+          Eingegangen am {{ submittedAt | date:'dd.MM.yyyy' }} um
+          {{ submittedAt | date:'HH:mm' }} Uhr.
+        </p>
+        <p>{{ confirmation }}</p>
+        <p>
+          Bitte speichere oder drucke diese Seite, falls du die Bestätigung zusätzlich
+          aufbewahren möchtest.
+        </p>
+      </div>
+    } @else {
+      <p>
+        Hier kannst du dein bazkit-Premium-Abo kündigen. Die Kündigung wirkt zum Ende der
+        bereits bezahlten Laufzeit; bis dahin bleibt Premium aktiv.
+      </p>
+      <p class="hint">
+        Abos, die du im App Store oder bei Google Play abgeschlossen hast, verwalten Apple
+        bzw. Google. Diese kündigst du in den Abo-Einstellungen deines Geräts.
+      </p>
+
+      <form (ngSubmit)="submit()" #cancelForm="ngForm">
+        <label>
+          Vor- und Nachname
+          <input name="name" [(ngModel)]="form.name" maxlength="150" autocomplete="name" required />
+        </label>
+
+        @if (!loggedIn) {
+          <label>
+            E-Mail-Adresse deines bazkit-Kontos
+            <input
+              name="email"
+              type="email"
+              [(ngModel)]="form.email"
+              maxlength="254"
+              autocomplete="email"
+              required
+              email
+            />
+          </label>
+        } @else {
+          <p class="hint">Du bist angemeldet. Wir kündigen das Abo deines Kontos.</p>
+        }
+
+        <fieldset>
+          <legend>Art der Kündigung</legend>
+          <label class="radio">
+            <input type="radio" name="cancellationType" value="ordinary" [(ngModel)]="form.cancellation_type" />
+            Ordentliche Kündigung zum nächstmöglichen Zeitpunkt
+          </label>
+          <label class="radio">
+            <input type="radio" name="cancellationType" value="extraordinary" [(ngModel)]="form.cancellation_type" />
+            Außerordentliche Kündigung
+          </label>
+        </fieldset>
+
+        @if (form.cancellation_type === 'extraordinary') {
+          <label>
+            Grund der außerordentlichen Kündigung
+            <textarea name="reason" rows="4" maxlength="2000" [(ngModel)]="form.reason" required></textarea>
+          </label>
+        }
+
+        <p class="hint">Vertrag: bazkit Premium (Monats- oder Jahresabo)</p>
+
+        @if (error) {
+          <p class="error" role="alert">{{ error }}</p>
+        }
+
+        <button type="submit" [disabled]="sending || cancelForm.invalid || (!loggedIn && !form.email)">
+          {{ sending ? 'Wird übermittelt …' : 'Jetzt kündigen' }}
+        </button>
+      </form>
+    }
+  </main>
+</div>

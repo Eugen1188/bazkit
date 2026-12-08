@@ -125,11 +125,20 @@
 
       <p class="quota-reset">
         Automatische Rücksetzung am {{ usage.resets_at | date:'dd.MM.yyyy' }}.
-        In der Startphase erhalten alle Konten das Premium-Kontingent.
+        <ng-container *ngIf="!usage.premium_enforcement_enabled">
+          In der Startphase erhalten alle Konten das Premium-Kontingent.
+        </ng-container>
       </p>
 
       <a class="primary-button quota-action" routerLink="/main/recipe-list/ai">
         KI-Rezept erstellen
+      </a>
+      <a class="settings-link premium-link" routerLink="/main/premium">
+        <span>
+          <strong>{{ usage.is_premium && usage.premium_enforcement_enabled ? 'Dein Premium-Abo' : 'bazkit Premium' }}</strong>
+          <small>Abo, Preise und enthaltene Funktionen</small>
+        </span>
+        <span class="link-arrow" aria-hidden="true">›</span>
       </a>
     </section>
 
@@ -458,6 +467,10 @@
         </a>
         <a class="settings-link" routerLink="/agb">
           <span><strong>Nutzungsbedingungen</strong><small>Regeln für Konto, KI und Community</small></span>
+          <span class="link-arrow" aria-hidden="true">›</span>
+        </a>
+        <a class="settings-link" routerLink="/kuendigen">
+          <span><strong>Verträge hier kündigen</strong><small>Premium-Abo kündigen</small></span>
           <span class="link-arrow" aria-hidden="true">›</span>
         </a>
       </div>
