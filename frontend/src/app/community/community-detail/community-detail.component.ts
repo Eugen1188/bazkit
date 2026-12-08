@@ -1,3 +1,4 @@
+import { QuantityPipe } from '../../pipes/quantity.pipe';
 import {
   CommonModule
 } from '@angular/common';
@@ -41,6 +42,7 @@ import { PremiumLockComponent } from '../../components/premium-lock/premium-lock
     true,
 
   imports: [
+    QuantityPipe,
     PremiumLockComponent,
     CommonModule,
     FormsModule,

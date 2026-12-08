@@ -1,3 +1,4 @@
+import { QuantityPipe } from '../../pipes/quantity.pipe';
 import { CommonModule } from '@angular/common';
 import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -22,7 +23,8 @@ import { UiDialogDirective } from '../../components/ui-primitives/ui-primitives.
 @Component({
   selector: 'app-saved-list-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, UiStateComponent, UiDialogDirective],
+  imports: [
+    QuantityPipe,CommonModule, FormsModule, UiStateComponent, UiDialogDirective],
   templateUrl: './saved-list-detail.component.html',
   styleUrl: './saved-list-detail.component.scss'
 })

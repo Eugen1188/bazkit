@@ -1,3 +1,4 @@
+import { QuantityPipe } from '../../pipes/quantity.pipe';
 import {
   CommonModule
 } from '@angular/common';
@@ -67,6 +68,7 @@ interface IngredientSearch {
     true,
 
   imports: [
+    QuantityPipe,
     PremiumLockComponent,
     CommonModule,
     FormsModule,
@@ -1445,9 +1447,11 @@ implements OnInit, OnDestroy {
 
 
           this.errorMessage =
-            error?.error?.image
-            || error?.error?.detail
-            || 'Rezept konnte nicht gespeichert werden.';
+            error?.status === 413
+              ? 'Das Foto ist zu groß. Bitte wähle ein kleineres Bild (höchstens 10 MB).'
+              : error?.error?.image
+                || error?.error?.detail
+                || 'Rezept konnte nicht gespeichert werden.';
 
           this.isSaving =
             false;

@@ -244,6 +244,13 @@ export const routes:
         }
 
       ]
+    },
+
+    // Unbekannte Adressen (z. B. Bot-Anfragen wie /Login.php) führen zur
+    // Startseite statt zu einem Router-Fehler.
+    {
+      path: '**',
+      redirectTo: ''
     }
 
   ];

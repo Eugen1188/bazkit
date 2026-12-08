@@ -1,9 +1,10 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, of, shareReplay, tap } from 'rxjs';
+import { Observable, from, of, shareReplay, switchMap, tap } from 'rxjs';
 import { PriceSnapshot, ProductSuggestion } from './product.service';
 import { AIRecipeUsage } from './ai-usage.service';
 import { apiEndpoint } from '../config/api.config';
+import { resizeImageForUpload } from './image-resize';
 
 export interface RecipeIngredient extends PriceSnapshot {
   id?: number;
@@ -194,9 +195,12 @@ export class RecipeService {
   }
 
   uploadRecipeImage(id: number, image: File): Observable<Recipe> {
-    const formData = new FormData();
-    formData.append('image', image, image.name);
-    return this.http.post<Recipe>(`${this.apiUrl}${id}/image/`, formData).pipe(
+    return from(resizeImageForUpload(image)).pipe(
+      switchMap(file => {
+        const formData = new FormData();
+        formData.append('image', file, file.name);
+        return this.http.post<Recipe>(`${this.apiUrl}${id}/image/`, formData);
+      }),
       tap(() => this.invalidateSummaryCache())
     );
   }

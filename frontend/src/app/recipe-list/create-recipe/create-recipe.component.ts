@@ -1,3 +1,4 @@
+import { QuantityPipe } from '../../pipes/quantity.pipe';
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -18,7 +19,8 @@ interface IngredientSearch { index: number; query: string; }
 @Component({
   selector: 'app-create-recipe',
   standalone: true,
-  imports: [PremiumLockComponent, CommonModule, FormsModule, UiQuantityInputComponent, UiNumberInputDirective],
+  imports: [
+    QuantityPipe,PremiumLockComponent, CommonModule, FormsModule, UiQuantityInputComponent, UiNumberInputDirective],
   templateUrl: '../recipe-wizard/recipe-wizard.component.html',
   styleUrl: '../recipe-wizard/recipe-wizard.component.scss',
 })
@@ -520,5 +522,5 @@ export class CreateRecipeComponent implements OnDestroy {
   }
   private clampImagePosition(value: number): number { return Math.round(Math.min(100, Math.max(0, value))); }
   private fail(message: string): void { this.errorMessage = message; }
-  private apiError(error: any): string { return error?.error?.image || error?.error?.ingredients?.[0] || error?.error?.detail || 'Das Rezept konnte nicht gespeichert werden.'; }
+  private apiError(error: any): string { if (error?.status === 413) return 'Das Foto ist zu groß. Bitte wähle ein kleineres Bild (höchstens 10 MB).'; return error?.error?.image || error?.error?.ingredients?.[0] || error?.error?.detail || 'Das Rezept konnte nicht gespeichert werden.'; }
 }

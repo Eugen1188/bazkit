@@ -1,3 +1,4 @@
+import { QuantityPipe } from '../pipes/quantity.pipe';
 import {
   Component,
   HostListener,
@@ -63,6 +64,7 @@ interface ShoppingCategoryGroup {
   standalone: true,
 
   imports: [
+    QuantityPipe,
     CommonModule,
     FormsModule,
     AddToShoppingListModalComponent,

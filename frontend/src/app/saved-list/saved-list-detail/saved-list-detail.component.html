@@ -137,7 +137,7 @@
         <div class="product-content">
           <strong class="product-name">{{ getItemName(item) }}</strong>
           <div class="product-meta">
-            <span class="meta-chip" *ngIf="item.quantity !== null && item.quantity !== undefined">{{ item.quantity }}</span>
+            <span class="meta-chip" *ngIf="item.quantity !== null && item.quantity !== undefined">{{ item.quantity | quantity }}</span>
             <span class="meta-chip" *ngIf="item.unit">{{ item.unit }}</span>
             <span class="activity-chip" *ngIf="item.is_checked && item.checked_by_name">
               Abgehakt von {{ item.checked_by_name }}

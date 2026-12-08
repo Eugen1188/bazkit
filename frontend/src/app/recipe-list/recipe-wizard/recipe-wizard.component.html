@@ -418,7 +418,7 @@
                 <strong>{{ ingredient.name }}</strong>
                 <small *ngIf="ingredient.note?.trim()">{{ ingredient.note }}</small>
               </div>
-              <span>{{ ingredient.quantity | number:'1.0-2' }} {{ ingredient.unit }}</span>
+              <span>{{ ingredient.quantity | quantity }} {{ ingredient.unit }}</span>
             </div>
           </article>
 
