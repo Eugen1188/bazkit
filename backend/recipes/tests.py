@@ -267,7 +267,7 @@ class RecipeSerializerTests(TestCase):
             max_retries=0,
         )
         request = openai_mock.return_value.responses.create.call_args.kwargs
-        self.assertEqual(request["reasoning"], {"effort": "minimal"})
+        self.assertEqual(request["reasoning"], {"effort": "low"})
         self.assertEqual(request["max_output_tokens"], 3000)
         self.assertFalse(request["store"])
 

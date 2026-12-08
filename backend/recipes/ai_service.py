@@ -249,7 +249,7 @@ def generate_recipe_with_ai(data):
     try:
         response = client.responses.create(
             model=settings.OPENAI_RECIPE_MODEL,
-            reasoning={"effort": "minimal"},
+            reasoning={"effort": settings.OPENAI_RECIPE_REASONING_EFFORT},
             max_output_tokens=settings.OPENAI_RECIPE_MAX_OUTPUT_TOKENS,
             store=False,
             input=[

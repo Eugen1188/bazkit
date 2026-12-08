@@ -409,9 +409,18 @@ OPENAI_API_KEY = os.getenv(
 )
 
 
+# gpt-5-mini wird von OpenAI am 11.12.2026 abgeschaltet; empfohlener
+# Nachfolger ist gpt-6.1-terra.
 OPENAI_RECIPE_MODEL = os.getenv(
     "OPENAI_RECIPE_MODEL",
-    "gpt-5-mini"
+    "gpt-6.1-terra"
+)
+
+# Erlaubt bei gpt-6.1-terra: none, low, medium, high, xhigh, max.
+# "minimal" (gpt-5-mini) gibt es dort nicht mehr.
+OPENAI_RECIPE_REASONING_EFFORT = os.getenv(
+    "OPENAI_RECIPE_REASONING_EFFORT",
+    "low",
 )
 
 OPENAI_RECIPE_TIMEOUT_SECONDS = float(

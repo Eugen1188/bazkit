@@ -111,6 +111,7 @@ def plan_recipe_slots_with_ai(recipes, slots, preferences=None):
         )
         response = client.responses.create(
             model=getattr(settings, "OPENAI_PLANNER_MODEL", settings.OPENAI_RECIPE_MODEL),
+            reasoning={"effort": settings.OPENAI_RECIPE_REASONING_EFFORT},
             input=[
                 {
                     "role": "system",
