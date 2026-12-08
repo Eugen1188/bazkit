@@ -35,6 +35,7 @@ export interface Recipe {
   carbohydrates: RecipeNumberValue;
   fat: RecipeNumberValue;
   fiber: RecipeNumberValue;
+  nutrition_locked?: boolean;
   estimated_price: RecipeNumberValue;
   estimated_price_per_serving: RecipeNumberValue;
   price_ingredient_count: number;
@@ -63,6 +64,7 @@ export interface RecipeSummary {
   carbohydrates: RecipeNumberValue;
   fat: RecipeNumberValue;
   fiber: RecipeNumberValue;
+  nutrition_locked?: boolean;
   estimated_price: RecipeNumberValue;
   ingredient_count: number;
   created_at: string;
@@ -93,10 +95,11 @@ export interface GeneratedRecipe {
   notes: string;
   nutrition: {
     calories: number;
-    protein: number;
-    carbohydrates: number;
-    fat: number;
-    fiber: number;
+    protein: number | null;
+    carbohydrates: number | null;
+    fat: number | null;
+    fiber: number | null;
+    nutrition_locked?: boolean;
   };
   nutrition_complete: boolean;
   nutrition_source: string;

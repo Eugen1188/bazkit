@@ -6,6 +6,8 @@ from django.utils import timezone
 
 from rest_framework import serializers
 
+from users.entitlements import lock_premium_nutrition
+
 from lists.models import (
     SavedList,
     SavedListItem,
@@ -112,6 +114,14 @@ class CommunityRecipeSerializer(
 
     def get_image_url(self, obj):
         return get_recipe_image_url(obj.image_key)
+
+    def to_representation(self, instance):
+        # Kalorien sind frei; Eiweiß, Kohlenhydrate, Fett und Ballaststoffe
+        # sind Premium (siehe users/entitlements.py).
+        return lock_premium_nutrition(
+            super().to_representation(instance),
+            self.context.get("request"),
+        )
 
 
 class CommunitySavedListItemSerializer(

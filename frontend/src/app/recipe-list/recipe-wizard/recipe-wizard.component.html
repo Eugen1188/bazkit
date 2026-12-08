@@ -333,10 +333,10 @@
             </div>
             <div class="nutrition-stat-grid">
               <div><strong>{{ nutritionForDisplay('calories') ?? '–' }}</strong><span>kcal</span></div>
-              <div><strong>{{ nutritionForDisplay('protein') ?? '–' }}</strong><span>Protein</span></div>
-              <div><strong>{{ nutritionForDisplay('carbohydrates') ?? '–' }}</strong><span>Kohlenhydrate</span></div>
-              <div><strong>{{ nutritionForDisplay('fat') ?? '–' }}</strong><span>Fett</span></div>
-              <div><strong>{{ nutritionForDisplay('fiber') ?? '–' }}</strong><span>Ballaststoffe</span></div>
+              <div><strong>@if (hasPremium) { {{ nutritionForDisplay('protein') ?? '–' }} } @else { <app-premium-lock /> }</strong><span>Protein</span></div>
+              <div><strong>@if (hasPremium) { {{ nutritionForDisplay('carbohydrates') ?? '–' }} } @else { <app-premium-lock /> }</strong><span>Kohlenhydrate</span></div>
+              <div><strong>@if (hasPremium) { {{ nutritionForDisplay('fat') ?? '–' }} } @else { <app-premium-lock /> }</strong><span>Fett</span></div>
+              <div><strong>@if (hasPremium) { {{ nutritionForDisplay('fiber') ?? '–' }} } @else { <app-premium-lock /> }</strong><span>Ballaststoffe</span></div>
             </div>
             <p>Die Werte passen sich sofort an, wenn du Menge oder Einheit änderst.</p>
           </aside>
@@ -403,10 +403,10 @@
             <div class="review-section-heading"><div><span>AUTOMATISCH BERECHNET</span><h3>Nährwerte pro Portion</h3></div><button type="button" (click)="goToStep(2)">Bearbeiten</button></div>
             <div class="review-nutrition-grid">
               <div><strong>{{ nutritionForDisplay('calories') ?? '–' }}</strong><span>kcal</span></div>
-              <div><strong>{{ nutritionForDisplay('protein') ?? '–' }} g</strong><span>Protein</span></div>
-              <div><strong>{{ nutritionForDisplay('carbohydrates') ?? '–' }} g</strong><span>Kohlenhydrate</span></div>
-              <div><strong>{{ nutritionForDisplay('fat') ?? '–' }} g</strong><span>Fett</span></div>
-              <div><strong>{{ nutritionForDisplay('fiber') ?? '–' }} g</strong><span>Ballaststoffe</span></div>
+              <div><strong>@if (hasPremium) { {{ nutritionForDisplay('protein') ?? '–' }} g } @else { <app-premium-lock /> }</strong><span>Protein</span></div>
+              <div><strong>@if (hasPremium) { {{ nutritionForDisplay('carbohydrates') ?? '–' }} g } @else { <app-premium-lock /> }</strong><span>Kohlenhydrate</span></div>
+              <div><strong>@if (hasPremium) { {{ nutritionForDisplay('fat') ?? '–' }} g } @else { <app-premium-lock /> }</strong><span>Fett</span></div>
+              <div><strong>@if (hasPremium) { {{ nutritionForDisplay('fiber') ?? '–' }} g } @else { <app-premium-lock /> }</strong><span>Ballaststoffe</span></div>
             </div>
           </aside>
 

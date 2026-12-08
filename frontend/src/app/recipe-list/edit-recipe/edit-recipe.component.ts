@@ -5,7 +5,7 @@ import {
 import {
   Component,
   OnDestroy,
-  OnInit
+  OnInit, inject
 } from '@angular/core';
 
 import {
@@ -45,6 +45,8 @@ import {
 } from '../preparation-steps';
 import { UiQuantityInputComponent } from '../../components/ui-quantity-input/ui-quantity-input.component';
 import { UiNumberInputDirective } from '../../components/ui-primitives/ui-primitives.directive';
+import { PremiumLockComponent } from '../../components/premium-lock/premium-lock.component';
+import { PremiumService } from '../../services/premium.service';
 
 
 interface PreparationStep {
@@ -65,6 +67,7 @@ interface IngredientSearch {
     true,
 
   imports: [
+    PremiumLockComponent,
     CommonModule,
     FormsModule,
     UiQuantityInputComponent,
@@ -79,6 +82,13 @@ interface IngredientSearch {
 })
 export class EditRecipeComponent
 implements OnInit, OnDestroy {
+  private readonly premiumService = inject(PremiumService);
+
+  /** Basis-Konten sehen nur Kalorien; Makros sind Premium. */
+  get hasPremium(): boolean {
+    return this.premiumService.hasPremium;
+  }
+
 
   readonly isEditMode = true;
   readonly wizardSteps = [

@@ -6,7 +6,7 @@ import localeDe from '@angular/common/locales/de';
 
 import {
   Component,
-  OnInit
+  OnInit, inject
 } from '@angular/core';
 
 import {
@@ -34,6 +34,8 @@ import {
   serializePreparationSteps
 } from '../preparation-steps';
 import { UiNumberInputDirective } from '../../components/ui-primitives/ui-primitives.directive';
+import { PremiumLockComponent } from '../../components/premium-lock/premium-lock.component';
+import { PremiumService } from '../../services/premium.service';
 
 
 registerLocaleData(localeDe);
@@ -45,6 +47,7 @@ registerLocaleData(localeDe);
   standalone: true,
 
   imports: [
+    PremiumLockComponent,
     CommonModule,
     FormsModule,
     UiIconComponent,
@@ -58,6 +61,13 @@ registerLocaleData(localeDe);
     './generate-recipe.component.scss'
 })
 export class GenerateRecipeComponent implements OnInit {
+  private readonly premiumService = inject(PremiumService);
+
+  /** Basis-Konten sehen nur Kalorien; Makros sind Premium. */
+  get hasPremium(): boolean {
+    return this.premiumService.hasPremium;
+  }
+
 
   idea = '';
 

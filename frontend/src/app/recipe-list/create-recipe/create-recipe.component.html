@@ -257,28 +257,28 @@
 
           <div class="field nutrition-field nutrition-value">
             <label>Protein</label>
-            <strong>{{ nutritionPerServing('protein') ?? '–' }} g</strong>
+            <strong>@if (hasPremium) { {{ nutritionPerServing('protein') ?? '–' }} g } @else { <app-premium-lock /> }</strong>
             <small>pro Portion</small>
           </div>
 
 
           <div class="field nutrition-field nutrition-value">
             <label>Kohlenhydrate</label>
-            <strong>{{ nutritionPerServing('carbohydrates') ?? '–' }} g</strong>
+            <strong>@if (hasPremium) { {{ nutritionPerServing('carbohydrates') ?? '–' }} g } @else { <app-premium-lock /> }</strong>
             <small>pro Portion</small>
           </div>
 
 
           <div class="field nutrition-field nutrition-value">
             <label>Fett</label>
-            <strong>{{ nutritionPerServing('fat') ?? '–' }} g</strong>
+            <strong>@if (hasPremium) { {{ nutritionPerServing('fat') ?? '–' }} g } @else { <app-premium-lock /> }</strong>
             <small>pro Portion</small>
           </div>
 
 
           <div class="field nutrition-field nutrition-value">
             <label>Ballaststoffe</label>
-            <strong>{{ nutritionPerServing('fiber') ?? '–' }} g</strong>
+            <strong>@if (hasPremium) { {{ nutritionPerServing('fiber') ?? '–' }} g } @else { <app-premium-lock /> }</strong>
             <small>pro Portion</small>
           </div>
 
@@ -901,7 +901,7 @@
               <div>
 
                 <strong>
-                  {{ nutritionPerServing('protein') ?? '–' }} g
+                  @if (hasPremium) { {{ nutritionPerServing('protein') ?? '–' }} g } @else { <app-premium-lock /> }
                 </strong>
 
                 <small>
@@ -914,7 +914,7 @@
               <div>
 
                 <strong>
-                  {{ nutritionPerServing('carbohydrates') ?? '–' }} g
+                  @if (hasPremium) { {{ nutritionPerServing('carbohydrates') ?? '–' }} g } @else { <app-premium-lock /> }
                 </strong>
 
                 <small>
@@ -927,7 +927,7 @@
               <div>
 
                 <strong>
-                  {{ nutritionPerServing('fat') ?? '–' }} g
+                  @if (hasPremium) { {{ nutritionPerServing('fat') ?? '–' }} g } @else { <app-premium-lock /> }
                 </strong>
 
                 <small>
