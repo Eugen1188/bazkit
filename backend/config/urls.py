@@ -5,7 +5,7 @@ from django.urls import (
     path,
 )
 
-from .views import health_check
+from .views import health_check, public_config
 from users.views import ThrottledTokenRefreshView
 
 
@@ -15,6 +15,12 @@ urlpatterns = [
         "health/",
         health_check,
         name="health-check"
+    ),
+
+    path(
+        "public-config/",
+        public_config,
+        name="public-config"
     ),
 
     path(

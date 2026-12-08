@@ -540,3 +540,12 @@ R2_BUCKET_NAME = os.getenv("R2_BUCKET_NAME", "")
 R2_ENDPOINT_URL = os.getenv("R2_ENDPOINT_URL", "")
 R2_PRESIGNED_URL_TTL = int(os.getenv("R2_PRESIGNED_URL_TTL", "3600"))
 RECIPE_IMAGE_MAX_BYTES = int(os.getenv("RECIPE_IMAGE_MAX_BYTES", str(10 * 1024 * 1024)))
+
+
+# ==========================================
+# STATISTIK (Umami, selbst gehostet)
+# ==========================================
+
+# Bleiben beide Werte leer, lädt das Frontend kein Statistik-Skript.
+ANALYTICS_SCRIPT_URL = os.getenv("ANALYTICS_SCRIPT_URL", "").strip()
+ANALYTICS_WEBSITE_ID = os.getenv("ANALYTICS_WEBSITE_ID", "").strip()

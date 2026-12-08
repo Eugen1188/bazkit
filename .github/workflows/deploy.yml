@@ -127,6 +127,7 @@ jobs:
             # Websites ausliefert. Dann darf der eigene Caddy-Container nicht
             # starten, weil er die Ports 80/443 belegen würde.
             bazkit_proxy_mode="$(sed -n 's/^BAZKIT_PROXY_MODE=//p' .env | tail -n 1 | tr -d '\r' | xargs)"
+            bazkit_analytics_enabled="$(sed -n 's/^BAZKIT_ANALYTICS_ENABLED=//p' .env | tail -n 1 | tr -d '\r' | xargs)"
             if [ -n "$bazkit_domain" ]; then
               case "$bazkit_domain" in
                 *[!A-Za-z0-9.-]*) echo "BAZKIT_DOMAIN enthält ungültige Zeichen" >&2; exit 1 ;;
@@ -137,6 +138,12 @@ jobs:
                 deploy_services="$deploy_services gateway"
               fi
             fi
+            case "$bazkit_analytics_enabled" in
+              True|true|1|yes)
+                export COMPOSE_PROFILES="${COMPOSE_PROFILES:+$COMPOSE_PROFILES,}analytics"
+                deploy_services="$deploy_services umami-db umami"
+                ;;
+            esac
             docker compose build backend frontend backup
             docker compose up -d db
             docker compose run --rm -e BACKUP_ONCE=true backup

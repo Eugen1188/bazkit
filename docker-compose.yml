@@ -106,8 +106,39 @@ services:
       - caddy_config:/config
     logging: *default-logging
 
+  # Statistik (Umami). Startet nur mit BAZKIT_ANALYTICS_ENABLED=True,
+  # siehe ops/ANALYTICS.md. Umami setzt keine Cookies.
+  umami-db:
+    image: postgres:16-alpine
+    container_name: bazkit-umami-db
+    restart: unless-stopped
+    profiles: ["analytics"]
+    environment:
+      POSTGRES_DB: umami
+      POSTGRES_USER: umami
+      POSTGRES_PASSWORD: ${UMAMI_DB_PASSWORD:-}
+    volumes:
+      - umami_data:/var/lib/postgresql/data
+    logging: *default-logging
+
+  umami:
+    image: ghcr.io/umami-software/umami:${UMAMI_IMAGE_TAG:-latest}
+    container_name: bazkit-umami
+    restart: unless-stopped
+    profiles: ["analytics"]
+    environment:
+      DATABASE_URL: postgresql://umami:${UMAMI_DB_PASSWORD:-}@umami-db:5432/umami
+      APP_SECRET: ${UMAMI_APP_SECRET:-}
+      DISABLE_TELEMETRY: "1"
+    depends_on:
+      - umami-db
+    ports:
+      - "127.0.0.1:3001:3000"
+    logging: *default-logging
+
 volumes:
   postgres_data:
   redis_data:
   caddy_data:
   caddy_config:
+  umami_data:
