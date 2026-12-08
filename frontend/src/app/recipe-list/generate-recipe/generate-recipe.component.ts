@@ -1,3 +1,4 @@
+import { QuantityPipe } from '../../pipes/quantity.pipe';
 import {
   CommonModule,
   registerLocaleData,
@@ -47,6 +48,7 @@ registerLocaleData(localeDe);
   standalone: true,
 
   imports: [
+    QuantityPipe,
     PremiumLockComponent,
     CommonModule,
     FormsModule,

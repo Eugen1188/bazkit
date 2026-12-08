@@ -1,3 +1,4 @@
+import { QuantityPipe } from '../../pipes/quantity.pipe';
 import {
   Component,
   OnInit
@@ -30,6 +31,7 @@ import { PremiumLockComponent } from '../../components/premium-lock/premium-lock
   standalone: true,
 
   imports: [
+    QuantityPipe,
     PremiumLockComponent,
     CommonModule,
     UiStateComponent

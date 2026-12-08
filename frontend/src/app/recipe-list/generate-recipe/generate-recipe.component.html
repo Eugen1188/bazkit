@@ -697,8 +697,7 @@
             <span class="ingredient-amount">
 
               {{
-                ingredient.quantity
-                  ?? ''
+                ingredient.quantity | quantity
               }}
 
               {{ ingredient.unit }}

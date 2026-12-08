@@ -1,3 +1,4 @@
+import { QuantityPipe } from '../../pipes/quantity.pipe';
 import {
   Component,
   EventEmitter,
@@ -31,6 +32,7 @@ import {
   standalone: true,
 
   imports: [
+    QuantityPipe,
     CommonModule,
     UiIconComponent,
     UiDialogDirective
