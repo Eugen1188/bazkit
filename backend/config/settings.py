@@ -417,13 +417,13 @@ OPENAI_RECIPE_MAX_OUTPUT_TOKENS = int(
 
 # Während der Startphase erhalten alle Konten das Premium-Kontingent. Sobald
 # das Bezahlmodell verfügbar ist, genügt PREMIUM_ENFORCEMENT_ENABLED=True; dann
-# erhalten nur freigeschaltete Konten 50 und alle anderen 5 Generierungen.
+# erhalten nur freigeschaltete Konten 50 und alle anderen 3 Generierungen.
 PREMIUM_ENFORCEMENT_ENABLED = (
     os.getenv("PREMIUM_ENFORCEMENT_ENABLED", "False").lower()
     in {"1", "true", "yes", "on"}
 )
 AI_RECIPE_FREE_MONTHLY_LIMIT = int(
-    os.getenv("AI_RECIPE_FREE_MONTHLY_LIMIT", "5")
+    os.getenv("AI_RECIPE_FREE_MONTHLY_LIMIT", "3")
 )
 AI_RECIPE_PREMIUM_MONTHLY_LIMIT = int(
     os.getenv("AI_RECIPE_PREMIUM_MONTHLY_LIMIT", "50")

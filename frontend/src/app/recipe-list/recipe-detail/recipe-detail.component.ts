@@ -21,6 +21,7 @@ import {
   parsePreparationSteps
 } from '../preparation-steps';
 import { UiStateComponent } from '../../components/ui-state/ui-state.component';
+import { PremiumLockComponent } from '../../components/premium-lock/premium-lock.component';
 
 
 @Component({
@@ -29,6 +30,7 @@ import { UiStateComponent } from '../../components/ui-state/ui-state.component';
   standalone: true,
 
   imports: [
+    PremiumLockComponent,
     CommonModule,
     UiStateComponent
   ],

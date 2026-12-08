@@ -45,6 +45,7 @@
           </svg>
 
           {{ isGenerating ? 'Woche wird geplant…' : 'Woche automatisch planen' }}
+          @if (!hasPremium) { <app-premium-lock /> }
 
         </button>
 
@@ -194,7 +195,7 @@
           </span>
 
           <strong>
-            {{ averageProtein }} g
+            @if (hasPremium) { {{ averageProtein }} g } @else { <app-premium-lock /> }
           </strong>
 
         </div>
@@ -305,8 +306,9 @@
 
                   <span>
                     {{ meal.calories }} kcal
-                    ·
-                    {{ meal.protein }} g Protein
+                    @if (!meal.nutritionLocked) {
+                      · {{ meal.protein }} g Protein
+                    }
                   </span>
 
                 </div>
@@ -389,8 +391,9 @@
 
                   <span>
                     {{ meal.calories }} kcal
-                    ·
-                    {{ meal.protein }} g Protein
+                    @if (!meal.nutritionLocked) {
+                      · {{ meal.protein }} g Protein
+                    }
                   </span>
 
                 </div>
@@ -473,8 +476,9 @@
 
                   <span>
                     {{ meal.calories }} kcal
-                    ·
-                    {{ meal.protein }} g Protein
+                    @if (!meal.nutritionLocked) {
+                      · {{ meal.protein }} g Protein
+                    }
                   </span>
 
                 </div>
@@ -532,7 +536,7 @@
             </span>
 
             <strong>
-              {{ getDayProtein(day) }} g
+              @if (hasPremium) { {{ getDayProtein(day) }} g } @else { <app-premium-lock /> }
             </strong>
 
           </div>
@@ -657,8 +661,9 @@
 
                 <span>
                   {{ meal.calories }} kcal
-                  ·
-                  {{ meal.protein }} g Protein
+                  @if (!meal.nutritionLocked) {
+                    · {{ meal.protein }} g Protein
+                  }
                 </span>
 
               </div>
@@ -731,13 +736,17 @@
             Protein
           </span>
 
-          <strong>
-            {{ getDayProtein(selectedDay) }}
-          </strong>
+          @if (hasPremium) {
+            <strong>
+              {{ getDayProtein(selectedDay) }}
+            </strong>
 
-          <small>
-            g
-          </small>
+            <small>
+              g
+            </small>
+          } @else {
+            <strong><app-premium-lock /></strong>
+          }
 
         </div>
 
@@ -873,6 +882,7 @@
               ? 'Zutaten werden geladen…'
               : 'Zur Einkaufsliste hinzufügen'
         }}
+        @if (!hasPremium) { <app-premium-lock /> }
 
       </button>
 

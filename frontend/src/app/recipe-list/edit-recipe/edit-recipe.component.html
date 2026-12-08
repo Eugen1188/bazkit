@@ -264,28 +264,28 @@
 
             <div class="field nutrition-field nutrition-value">
               <label>Protein</label>
-              <strong>{{ protein ?? '–' }} g</strong>
+              <strong>@if (hasPremium) { {{ protein ?? '–' }} g } @else { <app-premium-lock /> }</strong>
               <small>pro Portion</small>
             </div>
 
 
             <div class="field nutrition-field nutrition-value">
               <label>Kohlenhydrate</label>
-              <strong>{{ carbohydrates ?? '–' }} g</strong>
+              <strong>@if (hasPremium) { {{ carbohydrates ?? '–' }} g } @else { <app-premium-lock /> }</strong>
               <small>pro Portion</small>
             </div>
 
 
             <div class="field nutrition-field nutrition-value">
               <label>Fett</label>
-              <strong>{{ fat ?? '–' }} g</strong>
+              <strong>@if (hasPremium) { {{ fat ?? '–' }} g } @else { <app-premium-lock /> }</strong>
               <small>pro Portion</small>
             </div>
 
 
             <div class="field nutrition-field nutrition-value">
               <label>Ballaststoffe</label>
-              <strong>{{ fiber ?? '–' }} g</strong>
+              <strong>@if (hasPremium) { {{ fiber ?? '–' }} g } @else { <app-premium-lock /> }</strong>
               <small>pro Portion</small>
             </div>
 
@@ -884,7 +884,7 @@
                 <div>
 
                   <strong>
-                    {{ protein ?? '–' }} g
+                    @if (hasPremium) { {{ protein ?? '–' }} g } @else { <app-premium-lock /> }
                   </strong>
 
                   <small>
@@ -897,7 +897,7 @@
                 <div>
 
                   <strong>
-                    {{ carbohydrates ?? '–' }} g
+                    @if (hasPremium) { {{ carbohydrates ?? '–' }} g } @else { <app-premium-lock /> }
                   </strong>
 
                   <small>
@@ -910,7 +910,7 @@
                 <div>
 
                   <strong>
-                    {{ fat ?? '–' }} g
+                    @if (hasPremium) { {{ fat ?? '–' }} g } @else { <app-premium-lock /> }
                   </strong>
 
                   <small>

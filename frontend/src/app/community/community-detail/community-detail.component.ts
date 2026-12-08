@@ -30,6 +30,7 @@ import {
   UiCardDirective,
   UiDialogDirective,
 } from '../../components/ui-primitives/ui-primitives.directive';
+import { PremiumLockComponent } from '../../components/premium-lock/premium-lock.component';
 
 
 @Component({
@@ -40,6 +41,7 @@ import {
     true,
 
   imports: [
+    PremiumLockComponent,
     CommonModule,
     FormsModule,
     UiStateComponent,

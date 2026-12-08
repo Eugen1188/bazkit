@@ -13,6 +13,12 @@ from lists.serializers import ShoppingListSerializer
 from products.pricing import scaled_price
 from recipes.models import Recipe
 
+from users.entitlements import (
+    premium_required_response,
+    request_has_premium,
+    within_free_planner_window,
+)
+
 from .ai_service import plan_recipe_slots_automatically, plan_recipe_slots_with_ai
 from .models import WeeklyPlanEntry
 from .serializers import WeeklyPlanEntrySerializer, WeeklyPlanGenerateSerializer
@@ -51,6 +57,16 @@ def request_range(request, default_days=7):
     return start, end
 
 
+PLANNER_WEEK_LOCK_MESSAGE = (
+    "Im Basis-Konto planst du die aktuelle Woche. Weitere Wochen sind "
+    "in Premium enthalten."
+)
+
+
+def planner_window_locked(request, start, end):
+    return not request_has_premium(request) and not within_free_planner_window(start, end)
+
+
 def entries_for_range(user, start, end, include_products=False):
     queryset = (
         WeeklyPlanEntry.objects
@@ -80,6 +96,8 @@ class WeeklyPlanEntryListCreateAPIView(APIView):
         except ValueError as error:
             return Response({"detail": str(error)}, status=status.HTTP_400_BAD_REQUEST)
 
+        if planner_window_locked(request, start, end):
+            return premium_required_response("planner_weeks", PLANNER_WEEK_LOCK_MESSAGE)
         entries = entries_for_range(request.user, start, end)
         return Response(serialize_entries(entries, request))
 
@@ -91,6 +109,8 @@ class WeeklyPlanEntryListCreateAPIView(APIView):
         )
         serializer.is_valid(raise_exception=True)
         values = serializer.validated_data
+        if planner_window_locked(request, values["date"], values["date"]):
+            return premium_required_response("planner_weeks", PLANNER_WEEK_LOCK_MESSAGE)
         entry = WeeklyPlanEntry.objects.create(
             user=request.user,
             date=values["date"],
@@ -136,6 +156,9 @@ class WeeklyPlanEntryDetailAPIView(APIView):
             context={"request": request},
         )
         serializer.is_valid(raise_exception=True)
+        target_date = serializer.validated_data.get("date", entry.date)
+        if planner_window_locked(request, target_date, target_date):
+            return premium_required_response("planner_weeks", PLANNER_WEEK_LOCK_MESSAGE)
         serializer.save(user=request.user)
         return Response(serializer.data)
 
@@ -155,6 +178,11 @@ class WeeklyPlanGenerateAPIView(APIView):
 
     @transaction.atomic
     def post(self, request):
+        if not request_has_premium(request):
+            return premium_required_response(
+                "planner_generate",
+                "Der automatische Wochenplan ist in Premium enthalten.",
+            )
         options = WeeklyPlanGenerateSerializer(data=request.data)
         options.is_valid(raise_exception=True)
         preferences = options.validated_data
@@ -261,6 +289,11 @@ class WeeklyPlanShoppingListAPIView(APIView):
 
     @transaction.atomic
     def post(self, request):
+        if not request_has_premium(request):
+            return premium_required_response(
+                "planner_shopping_list",
+                "Die Einkaufsliste aus dem Wochenplan ist in Premium enthalten.",
+            )
         try:
             start, end = request_range(request)
         except ValueError as error:

@@ -9,6 +9,8 @@ from rest_framework.permissions import (
 from rest_framework.response import Response
 
 from rest_framework.views import APIView
+
+from users.entitlements import lock_premium_nutrition
 from rest_framework.parsers import FormParser, MultiPartParser
 
 
@@ -204,6 +206,8 @@ class GenerateRecipeAPIView(
             )
 
             recipe["ai_usage"] = get_ai_recipe_usage(request.user)
+            if isinstance(recipe.get("nutrition"), dict):
+                lock_premium_nutrition(recipe["nutrition"], request)
 
             return Response(
                 recipe,

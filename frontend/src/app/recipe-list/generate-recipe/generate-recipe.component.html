@@ -628,19 +628,19 @@
               <small>kcal</small>
             </div>
             <div>
-              <strong>{{ generatedRecipe.nutrition.protein | number:'1.0-1':'de-DE' }}</strong>
+              <strong>@if (generatedRecipe.nutrition.nutrition_locked) { <app-premium-lock /> } @else { {{ generatedRecipe.nutrition.protein | number:'1.0-1':'de-DE' }} }</strong>
               <small>g Protein</small>
             </div>
             <div>
-              <strong>{{ generatedRecipe.nutrition.carbohydrates | number:'1.0-1':'de-DE' }}</strong>
+              <strong>@if (generatedRecipe.nutrition.nutrition_locked) { <app-premium-lock /> } @else { {{ generatedRecipe.nutrition.carbohydrates | number:'1.0-1':'de-DE' }} }</strong>
               <small>g Kohlenhydrate</small>
             </div>
             <div>
-              <strong>{{ generatedRecipe.nutrition.fat | number:'1.0-1':'de-DE' }}</strong>
+              <strong>@if (generatedRecipe.nutrition.nutrition_locked) { <app-premium-lock /> } @else { {{ generatedRecipe.nutrition.fat | number:'1.0-1':'de-DE' }} }</strong>
               <small>g Fett</small>
             </div>
             <div>
-              <strong>{{ generatedRecipe.nutrition.fiber | number:'1.0-1':'de-DE' }}</strong>
+              <strong>@if (generatedRecipe.nutrition.nutrition_locked) { <app-premium-lock /> } @else { {{ generatedRecipe.nutrition.fiber | number:'1.0-1':'de-DE' }} }</strong>
               <small>g Ballaststoffe</small>
             </div>
           </div>

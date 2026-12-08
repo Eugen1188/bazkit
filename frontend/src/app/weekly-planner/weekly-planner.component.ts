@@ -14,6 +14,8 @@ import {
   UiDialogDirective,
   UiNumberInputDirective,
 } from '../components/ui-primitives/ui-primitives.directive';
+import { PremiumLockComponent } from '../components/premium-lock/premium-lock.component';
+import { PremiumService } from '../services/premium.service';
 
 
 type MealType = PlannerMealType;
@@ -30,6 +32,7 @@ interface Meal {
   protein: number;
   carbohydrates: number;
   fat: number;
+  nutritionLocked: boolean;
   servings: number;
   ingredientCount: number;
 }
@@ -50,7 +53,7 @@ interface PlannerDay {
 @Component({
   selector: 'app-weekly-planner',
   standalone: true,
-  imports: [CommonModule, FormsModule, UiDialogDirective, UiNumberInputDirective],
+  imports: [PremiumLockComponent, CommonModule, FormsModule, UiDialogDirective, UiNumberInputDirective],
   templateUrl: './weekly-planner.component.html',
   styleUrl: './weekly-planner.component.scss'
 })
@@ -96,10 +99,17 @@ export class WeeklyPlannerComponent implements OnInit {
   constructor(
     private readonly router: Router,
     private readonly recipeService: RecipeService,
-    private readonly plannerService: WeeklyPlannerService
+    private readonly plannerService: WeeklyPlannerService,
+    private readonly premiumService: PremiumService
   ) {}
 
+  /** Basis-Konten: nur aktuelle Woche, keine Makros, kein Automatik-Plan. */
+  get hasPremium(): boolean {
+    return this.premiumService.hasPremium;
+  }
+
   ngOnInit(): void {
+    this.premiumService.ensureLoaded();
     this.buildDays();
     this.loadInitialData();
   }
@@ -352,11 +362,28 @@ export class WeeklyPlannerComponent implements OnInit {
   }
 
   previousWeek(): void {
+    if (!this.allowOtherWeeks()) return;
     this.changeWeek(-7);
   }
 
   nextWeek(): void {
+    if (!this.allowOtherWeeks()) return;
     this.changeWeek(7);
+  }
+
+  private allowOtherWeeks(): boolean {
+    if (this.hasPremium) return true;
+    this.showFeedback(
+      'Im Basis-Konto planst du die aktuelle Woche. Weitere Wochen sind in Premium enthalten.',
+      'error'
+    );
+    return false;
+  }
+
+  private requirePremium(message: string): boolean {
+    if (this.hasPremium) return true;
+    this.showFeedback(message, 'error');
+    return false;
   }
 
   goToCurrentWeek(): void {
@@ -367,6 +394,9 @@ export class WeeklyPlannerComponent implements OnInit {
   }
 
   openAiPlannerDialog(): void {
+    if (!this.requirePremium('Der automatische Wochenplan ist in Premium enthalten.')) {
+      return;
+    }
     if (!this.nutritionReadyRecipeCount) {
       this.showFeedback(
         'Für die automatische Planung brauchst du mindestens ein Rezept mit vollständig berechneten Nährwerten.',
@@ -416,6 +446,9 @@ export class WeeklyPlannerComponent implements OnInit {
   }
 
   createShoppingList(): void {
+    if (!this.requirePremium('Die Einkaufsliste aus dem Wochenplan ist in Premium enthalten.')) {
+      return;
+    }
     if (!this.totalMeals) {
       this.showFeedback('Plane zuerst mindestens eine Mahlzeit.', 'error');
       return;
@@ -508,10 +541,17 @@ export class WeeklyPlannerComponent implements OnInit {
     if (!this.hasCompleteNutrition(recipe)) {
       return 'Noch keine Nährwerte berechnet';
     }
+    if (recipe.nutrition_locked) {
+      return `${Math.round(calories)} kcal`;
+    }
     return `${Math.round(calories)} kcal · ${this.roundNumber(protein)} g Protein`;
   }
 
   hasCompleteNutrition(recipe: RecipeSummary): boolean {
+    if (recipe.nutrition_locked) {
+      // Im Basis-Konto liefert das Backend nur die Kalorien.
+      return recipe.calories !== null && recipe.calories !== undefined && recipe.calories !== '';
+    }
     return [
       recipe.calories,
       recipe.protein,
@@ -660,6 +700,7 @@ export class WeeklyPlannerComponent implements OnInit {
       protein: this.numberValue(recipe.protein),
       carbohydrates: this.numberValue(recipe.carbohydrates),
       fat: this.numberValue(recipe.fat),
+      nutritionLocked: Boolean(recipe.nutrition_locked),
       servings: entry.servings,
       ingredientCount: recipe.ingredient_count ?? 0
     };

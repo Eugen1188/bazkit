@@ -338,9 +338,9 @@
 
           <div class="community-nutrition-grid">
             <span><small>Kalorien</small><strong>{{ post.recipe.calories !== null ? (post.recipe.calories | number:'1.0-0') : '–' }} kcal</strong></span>
-            <span><small>Protein</small><strong>{{ post.recipe.protein !== null ? (post.recipe.protein | number:'1.0-2') : '–' }} g</strong></span>
-            <span><small>Kohlenhydrate</small><strong>{{ post.recipe.carbohydrates !== null ? (post.recipe.carbohydrates | number:'1.0-2') : '–' }} g</strong></span>
-            <span><small>Fett</small><strong>{{ post.recipe.fat !== null ? (post.recipe.fat | number:'1.0-2') : '–' }} g</strong></span>
+            <span><small>Protein</small><strong>@if (post.recipe.nutrition_locked) { <app-premium-lock /> } @else { {{ post.recipe.protein !== null ? (post.recipe.protein | number:'1.0-2') : '–' }} g }</strong></span>
+            <span><small>Kohlenhydrate</small><strong>@if (post.recipe.nutrition_locked) { <app-premium-lock /> } @else { {{ post.recipe.carbohydrates !== null ? (post.recipe.carbohydrates | number:'1.0-2') : '–' }} g }</strong></span>
+            <span><small>Fett</small><strong>@if (post.recipe.nutrition_locked) { <app-premium-lock /> } @else { {{ post.recipe.fat !== null ? (post.recipe.fat | number:'1.0-2') : '–' }} g }</strong></span>
           </div>
 
 

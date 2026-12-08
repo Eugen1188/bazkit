@@ -68,6 +68,8 @@ export interface CommunityRecipe {
 
   fiber: number | string | null;
 
+  nutrition_locked?: boolean;
+
   estimated_price: number | string | null;
 
   ingredients:

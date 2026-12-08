@@ -4,7 +4,8 @@ from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
-from users.models import AIRecipeUsage, UserSettings
+from users.entitlements import premium_enforcement_enabled, user_has_premium
+from users.models import AIRecipeUsage
 
 
 class AIRecipeQuotaExceeded(Exception):
@@ -25,9 +26,8 @@ def _next_period_start(period_start):
 
 
 def _plan_for(user):
-    user_settings, _created = UserSettings.objects.get_or_create(user=user)
-    enforcement_enabled = settings.PREMIUM_ENFORCEMENT_ENABLED
-    is_premium = not enforcement_enabled or user_settings.premium_active
+    enforcement_enabled = premium_enforcement_enabled()
+    is_premium = user_has_premium(user)
     if is_premium:
         return {
             "plan": "premium",

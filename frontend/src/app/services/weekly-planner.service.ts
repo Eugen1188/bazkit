@@ -23,6 +23,7 @@ export interface PlannerRecipeSummary {
   carbohydrates: RecipeNumberValue;
   fat: RecipeNumberValue;
   fiber: RecipeNumberValue;
+  nutrition_locked?: boolean;
   estimated_price: RecipeNumberValue;
   ingredient_count: number;
 }

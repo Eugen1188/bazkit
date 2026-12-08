@@ -4,6 +4,8 @@ from decimal import Decimal, ROUND_HALF_UP
 from django.db import transaction
 from rest_framework import serializers
 
+from users.entitlements import lock_premium_nutrition
+
 from products.catalog import ingredient_quantity_grams, recipe_ingredient_status
 from products.models import Product
 from products.pricing import estimate_product_price
@@ -201,6 +203,14 @@ class RecipeSummarySerializer(serializers.ModelSerializer):
     def get_image_url(self, obj):
         return get_recipe_image_url(obj.image_key)
 
+    def to_representation(self, instance):
+        # Kalorien sind frei; Eiweiß, Kohlenhydrate, Fett und Ballaststoffe
+        # sind Premium (siehe users/entitlements.py).
+        return lock_premium_nutrition(
+            super().to_representation(instance),
+            self.context.get("request"),
+        )
+
 
 class RecipeSerializer(serializers.ModelSerializer):
     ingredients = IngredientsSerializer(many=True, required=True)
@@ -231,6 +241,14 @@ class RecipeSerializer(serializers.ModelSerializer):
 
     def get_image_url(self, obj):
         return get_recipe_image_url(obj.image_key)
+
+    def to_representation(self, instance):
+        # Kalorien sind frei; Eiweiß, Kohlenhydrate, Fett und Ballaststoffe
+        # sind Premium (siehe users/entitlements.py).
+        return lock_premium_nutrition(
+            super().to_representation(instance),
+            self.context.get("request"),
+        )
 
     def get_price_coverage(self, obj):
         if not hasattr(obj, "_price_coverage_cache"):

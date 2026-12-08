@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subject, Subscription, debounceTime, map, of, switchMap, tap } from 'rxjs';
@@ -9,6 +9,8 @@ import { UserSettingsService } from '../../services/user-settings.service';
 import { serializePreparationSteps } from '../preparation-steps';
 import { UiQuantityInputComponent } from '../../components/ui-quantity-input/ui-quantity-input.component';
 import { UiNumberInputDirective } from '../../components/ui-primitives/ui-primitives.directive';
+import { PremiumLockComponent } from '../../components/premium-lock/premium-lock.component';
+import { PremiumService } from '../../services/premium.service';
 
 interface PreparationStep { text: string; }
 interface IngredientSearch { index: number; query: string; }
@@ -16,11 +18,18 @@ interface IngredientSearch { index: number; query: string; }
 @Component({
   selector: 'app-create-recipe',
   standalone: true,
-  imports: [CommonModule, FormsModule, UiQuantityInputComponent, UiNumberInputDirective],
+  imports: [PremiumLockComponent, CommonModule, FormsModule, UiQuantityInputComponent, UiNumberInputDirective],
   templateUrl: '../recipe-wizard/recipe-wizard.component.html',
   styleUrl: '../recipe-wizard/recipe-wizard.component.scss',
 })
 export class CreateRecipeComponent implements OnDestroy {
+  private readonly premiumService = inject(PremiumService);
+
+  /** Basis-Konten sehen nur Kalorien; Makros sind Premium. */
+  get hasPremium(): boolean {
+    return this.premiumService.hasPremium;
+  }
+
   readonly isEditMode = false;
   readonly wizardSteps = [
     { number: 1, label: 'Rezept', hint: 'Grunddaten' },
