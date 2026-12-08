@@ -1,0 +1,169 @@
+<div class="premium-page">
+  <header class="premium-hero">
+    <span class="hero-icon" aria-hidden="true"><app-ui-icon name="crown"></app-ui-icon></span>
+    <div>
+      <span class="eyebrow">bazkit Premium</span>
+      <h1>Mehr aus deiner Planung holen</h1>
+      <p>Alle Nährwerte, Wochenplanung ohne Grenzen und deutlich mehr KI-Rezepte.</p>
+    </div>
+  </header>
+
+  @if (loading) {
+    <app-ui-state kind="loading" message="Abo-Status wird geladen …"></app-ui-state>
+  } @else if (loadError) {
+    <app-ui-state
+      kind="error"
+      [message]="loadError"
+      actionLabel="Erneut versuchen"
+      (action)="load()"
+    ></app-ui-state>
+  } @else if (status) {
+    @if (purchaseSuccess) {
+      <div class="notice notice-success" role="status">
+        Danke! Premium ist jetzt freigeschaltet. Die Bestätigung kommt per E-Mail.
+      </div>
+    }
+
+    @if (status.subscription.active) {
+      <section appUiCard class="premium-card current-plan">
+        <h2>Dein Abo</h2>
+        <p>
+          Premium ist aktiv
+          @if (status.subscription.premium_until) {
+            bis {{ status.subscription.premium_until | date:'dd.MM.yyyy' }}
+          }.
+          @if (status.subscription.will_renew) {
+            Es verlängert sich automatisch.
+          } @else {
+            Es ist gekündigt und verlängert sich nicht.
+          }
+        </p>
+        <div class="actions">
+          @if (status.subscription.managed_on_web) {
+            <button appUiButton="secondary" type="button" (click)="openManagement()" [disabled]="managing">
+              Zahlungsart &amp; Abo verwalten
+            </button>
+          } @else {
+            <p class="hint">
+              Dein Abo läuft über den App Store bzw. Google Play und wird dort in den
+              Abo-Einstellungen deines Geräts verwaltet.
+            </p>
+          }
+          <a class="text-link" routerLink="/kuendigen">Verträge hier kündigen</a>
+        </div>
+      </section>
+    } @else if (status.manual_premium || !status.enforcement_enabled) {
+      <div class="notice" role="status">
+        @if (status.manual_premium) {
+          Für dein Konto ist Premium freigeschaltet.
+        } @else {
+          In der Startphase kannst du alle Premium-Funktionen kostenlos nutzen.
+        }
+      </div>
+    }
+
+    <section appUiCard class="premium-card">
+      <h2>Was ist enthalten?</h2>
+      <table class="feature-table">
+        <thead>
+          <tr><th scope="col">Funktion</th><th scope="col">Basis</th><th scope="col">Premium</th></tr>
+        </thead>
+        <tbody>
+          @for (feature of features; track feature.label) {
+            <tr>
+              <th scope="row">{{ feature.label }}</th>
+              <td>{{ feature.free }}</td>
+              <td class="premium-value">{{ feature.premium }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+
+    @if (!status.subscription.active) {
+      <section appUiCard class="premium-card checkout">
+        <h2>Abo wählen</h2>
+
+        @if (!webPurchaseAllowed) {
+          <p class="hint">
+            In der App kannst du Premium bald direkt über den App Store bzw. Google Play
+            abschließen.
+          </p>
+        } @else if (!status.billing_available) {
+          <p class="hint">Premium kann in Kürze hier abgeschlossen werden.</p>
+        } @else {
+          <div class="plans" role="radiogroup" aria-label="Abo-Laufzeit">
+            @for (offer of offers; track offer.plan) {
+              <label class="plan" [class.selected]="selectedPlan === offer.plan">
+                <input
+                  type="radio"
+                  name="plan"
+                  [value]="offer.plan"
+                  [(ngModel)]="selectedPlan"
+                  [disabled]="!offer.available"
+                />
+                <span class="plan-name">
+                  {{ planLabel(offer.plan) }}
+                  @if (offer.plan === 'yearly') { <small class="badge">Spart rund 30 %</small> }
+                </span>
+                <strong class="plan-price">
+                  {{ offer.priceLabel }}
+                  <small>/ {{ offer.plan === 'yearly' ? 'Jahr' : 'Monat' }}</small>
+                </strong>
+              </label>
+            }
+          </div>
+
+          @if (offersError) {
+            <p class="error" role="alert">{{ offersError }}</p>
+          }
+
+          @if (selectedOffer; as offer) {
+            <ul class="terms">
+              <li>
+                Preis: {{ offer.priceLabel }} pro {{ offer.plan === 'yearly' ? 'Jahr' : 'Monat' }}.
+                Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.
+              </li>
+              <li>{{ planTerm(offer.plan) }}</li>
+              <li>Jederzeit zum Ende der laufenden Laufzeit kündbar, z. B. über „Verträge hier kündigen“.</li>
+              <li>Die Zahlung wird über unseren Zahlungsdienstleister Stripe abgewickelt.</li>
+            </ul>
+          }
+
+          <label class="consent">
+            <input type="checkbox" name="consentEarlyStart" [(ngModel)]="consentEarlyStart" />
+            <span>
+              Ich verlange ausdrücklich, dass bazkit vor Ablauf der Widerrufsfrist mit der
+              Leistung beginnt. Mir ist bekannt, dass ich bei einem Widerruf für die bis dahin
+              erbrachte Leistung einen anteiligen Betrag zahle. Es gelten die
+              <a routerLink="/agb" fragment="premium">Nutzungsbedingungen</a> und die
+              <a routerLink="/agb" fragment="widerruf">Widerrufsbelehrung</a>.
+            </span>
+          </label>
+
+          @if (purchaseError) {
+            <p class="error" role="alert">{{ purchaseError }}</p>
+          }
+
+          <button
+            appUiButton="primary"
+            class="buy-button"
+            type="button"
+            [disabled]="!canPurchase"
+            (click)="purchase()"
+          >
+            {{ purchasing ? 'Bezahlung wird geöffnet …' : 'Zahlungspflichtig abonnieren' }}
+          </button>
+        }
+      </section>
+    }
+
+    <p class="footer-links">
+      <a routerLink="/kuendigen">Verträge hier kündigen</a>
+      <span aria-hidden="true">·</span>
+      <a routerLink="/agb">Nutzungsbedingungen</a>
+      <span aria-hidden="true">·</span>
+      <a routerLink="/datenschutz">Datenschutz</a>
+    </p>
+  }
+</div>

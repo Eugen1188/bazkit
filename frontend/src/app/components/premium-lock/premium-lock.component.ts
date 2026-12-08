@@ -1,4 +1,6 @@
 import { Component, Input } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { NgTemplateOutlet } from '@angular/common';
 
 
 /**
@@ -8,14 +10,24 @@ import { Component, Input } from '@angular/core';
 @Component({
   selector: 'app-premium-lock',
   standalone: true,
+  imports: [RouterLink, NgTemplateOutlet],
   template: `
-    <span class="premium-lock" [attr.title]="title" [attr.aria-label]="title">
+    @if (linked) {
+      <a class="premium-lock" routerLink="/main/premium" [attr.title]="title" [attr.aria-label]="title + ' – mehr erfahren'" (click)="$event.stopPropagation()">
+        <ng-container *ngTemplateOutlet="content"></ng-container>
+      </a>
+    } @else {
+      <span class="premium-lock" [attr.title]="title" [attr.aria-label]="title">
+        <ng-container *ngTemplateOutlet="content"></ng-container>
+      </span>
+    }
+    <ng-template #content>
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <rect x="5" y="11" width="14" height="10" rx="2"></rect>
         <path d="M8 11V8a4 4 0 0 1 8 0v3"></path>
       </svg>
       {{ label }}
-    </span>
+    </ng-template>
   `,
   styles: [`
     .premium-lock {
@@ -26,6 +38,7 @@ import { Component, Input } from '@angular/core';
       font-weight: 600;
       white-space: nowrap;
       color: var(--accent-color, #c77d2b);
+      text-decoration: none;
     }
 
     svg {
@@ -42,4 +55,6 @@ import { Component, Input } from '@angular/core';
 export class PremiumLockComponent {
   @Input() label = 'Premium';
   @Input() title = 'In Premium enthalten';
+  /** In Buttons auf false setzen: Links in Buttons sind kein gültiges HTML. */
+  @Input() linked = true;
 }

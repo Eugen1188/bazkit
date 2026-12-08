@@ -35,7 +35,15 @@ def user_has_premium(user):
     from .models import UserSettings
 
     user_settings, _created = UserSettings.objects.get_or_create(user=user)
-    return bool(user_settings.premium_active)
+    # premium_active ist die manuelle Freischaltung im Admin (z. B. für
+    # Tester), das Abo kommt über RevenueCat.
+    if user_settings.premium_active:
+        return True
+
+    from billing.models import BillingAccount
+
+    account = BillingAccount.objects.filter(user=user).only("premium_until").first()
+    return bool(account and account.has_active_subscription())
 
 
 def request_has_premium(request):

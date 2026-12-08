@@ -72,6 +72,13 @@ urlpatterns = [
     ),
 
     path(
+        "billing/",
+        include(
+            "billing.urls"
+        )
+    ),
+
+    path(
         "api/token/refresh/",
         ThrottledTokenRefreshView.as_view(),
         name="token_refresh"
