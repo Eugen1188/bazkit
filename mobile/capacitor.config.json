@@ -1,0 +1,14 @@
+{
+  "appId": "de.bazkit.app",
+  "appName": "bazkit",
+  "webDir": "../frontend/dist/frontend/browser",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "automatic"
+  }
+}
