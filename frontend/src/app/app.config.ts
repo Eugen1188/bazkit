@@ -6,6 +6,7 @@ import {
   provideZoneChangeDetection
 } from '@angular/core';
 import { provideServiceWorker } from '@angular/service-worker';
+import { isNativeApp } from './config/api.config';
 
 import {
   provideRouter
@@ -47,7 +48,9 @@ export const appConfig: ApplicationConfig = {
     ),
 
     provideServiceWorker('ngsw-worker.js', {
-      enabled: !isDevMode(),
+      // In der iOS-/Android-App liefert das App-Paket die Dateien aus;
+      // dort braucht es keinen (und unter iOS keinen funktionierenden) Service Worker.
+      enabled: !isDevMode() && !isNativeApp(),
       registrationStrategy: 'registerWhenStable:30000'
     }),
 

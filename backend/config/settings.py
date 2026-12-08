@@ -175,6 +175,22 @@ CORS_ALLOWED_ORIGINS = env_list(
     ["http://178.104.47.231", "http://178.104.47.231:8080"],
 )
 
+# Origins der iOS-App (capacitor://localhost) und der Android-App
+# (https://localhost). Die Apps laden ihre Dateien lokal und rufen die API
+# auf bazkit.de auf. Mit DJANGO_NATIVE_APP_ORIGINS= (leer) bleibt der
+# Standard, mit "none" werden sie abgeschaltet.
+NATIVE_APP_ORIGINS = [
+    origin
+    for origin in env_list(
+        "DJANGO_NATIVE_APP_ORIGINS",
+        ["capacitor://localhost", "https://localhost"],
+    )
+    if origin.lower() != "none"
+]
+CORS_ALLOWED_ORIGINS += [
+    origin for origin in NATIVE_APP_ORIGINS if origin not in CORS_ALLOWED_ORIGINS
+]
+
 
 # ==========================================
 # URLS / TEMPLATES
