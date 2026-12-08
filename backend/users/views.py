@@ -253,6 +253,32 @@ class UserMeView(APIView):
         return Response(response_data)
 
     def delete(self, request):
+        # Ein laufendes Web-Abo vorher kündigen, sonst würde nach dem Löschen
+        # weiter abgebucht.
+        from billing import revenuecat
+        from billing.models import BillingAccount
+        from billing.services import WEB_STORES, cancel_web_subscription
+
+        account = BillingAccount.objects.filter(user=request.user).first()
+        if (
+            account is not None
+            and account.has_active_subscription()
+            and account.store in WEB_STORES
+            and account.will_renew is not False
+        ):
+            try:
+                cancel_web_subscription(account)
+            except revenuecat.RevenueCatError:
+                logger.warning("Abo vor Kontolöschung nicht kündbar", exc_info=True)
+                return Response(
+                    {
+                        "detail": (
+                            "Dein Abo konnte gerade nicht gekündigt werden. Bitte "
+                            "versuche es in ein paar Minuten noch einmal."
+                        )
+                    },
+                    status=status.HTTP_503_SERVICE_UNAVAILABLE,
+                )
         request.user.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 

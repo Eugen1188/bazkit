@@ -132,6 +132,8 @@ INSTALLED_APPS = [
     "community",
 
     "monitoring",
+
+    "billing",
 ]
 
 
@@ -447,6 +449,35 @@ PREMIUM_ENFORCEMENT_ENABLED = (
     os.getenv("PREMIUM_ENFORCEMENT_ENABLED", "False").lower()
     in {"1", "true", "yes", "on"}
 )
+# ==========================================
+# BEZAHLUNG (RevenueCat)
+# ==========================================
+# Alle Werte kommen aus der .env. Ohne sie bleibt die Bezahlung abgeschaltet.
+# - REVENUECAT_WEB_API_KEY: öffentlicher Key der Web-Billing-App (darf in den
+#   Browser).
+# - REVENUECAT_SECRET_API_KEY: geheimer v2-Key mit den Rechten
+#   customer_information:customers:read und
+#   customer_information:subscriptions:read_write. Nur auf dem Server.
+# - REVENUECAT_PROJECT_ID: Projekt-ID aus der RevenueCat-URL (proj...).
+# - REVENUECAT_WEBHOOK_AUTH: frei gewählter, langer Zufallswert. Derselbe Wert
+#   wird in RevenueCat beim Webhook als "Authorization header" eingetragen.
+REVENUECAT_WEB_API_KEY = os.getenv("REVENUECAT_WEB_API_KEY", "")
+REVENUECAT_SECRET_API_KEY = os.getenv("REVENUECAT_SECRET_API_KEY", "")
+REVENUECAT_PROJECT_ID = os.getenv("REVENUECAT_PROJECT_ID", "")
+REVENUECAT_WEBHOOK_AUTH = os.getenv("REVENUECAT_WEBHOOK_AUTH", "")
+REVENUECAT_ENTITLEMENT = os.getenv("REVENUECAT_ENTITLEMENT", "bazkit_premium")
+REVENUECAT_API_TIMEOUT_SECONDS = float(
+    os.getenv("REVENUECAT_API_TIMEOUT_SECONDS", "10")
+)
+# Testkäufe (Sandbox) schalten Premium nur frei, wenn das ausdrücklich
+# erlaubt ist. Auf dem Live-Server während der Testphase True, danach False.
+REVENUECAT_ACCEPT_SANDBOX = (
+    os.getenv("REVENUECAT_ACCEPT_SANDBOX", "False").lower()
+    in {"1", "true", "yes", "on"}
+)
+BILLING_MONTHLY_PRICE_LABEL = os.getenv("BILLING_MONTHLY_PRICE_LABEL", "2,99 €")
+BILLING_YEARLY_PRICE_LABEL = os.getenv("BILLING_YEARLY_PRICE_LABEL", "24,99 €")
+
 AI_RECIPE_FREE_MONTHLY_LIMIT = int(
     os.getenv("AI_RECIPE_FREE_MONTHLY_LIMIT", "3")
 )
