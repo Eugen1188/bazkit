@@ -9,7 +9,7 @@ from rest_framework.views import APIView
 
 from users.entitlements import premium_enforcement_enabled, user_has_premium
 
-from . import revenuecat, services
+from . import revenuecat, services, stripe_api
 from .serializers import CancellationRequestSerializer, WithdrawalRequestSerializer
 from .throttles import BillingSyncThrottle, CancellationThrottle, PromoRedeemThrottle
 
@@ -24,6 +24,7 @@ def billing_status_payload(user):
     account = services.get_account(user)
     return {
         "billing_available": services.billing_configured(),
+        "checkout": services.checkout_provider(),
         "enforcement_enabled": premium_enforcement_enabled(),
         "premium": user_has_premium(user),
         "manual_premium": bool(getattr(getattr(user, "settings", None), "premium_active", False)),
@@ -68,9 +69,23 @@ class BillingSyncView(APIView):
         return super().get_throttles() if _throttles_enabled() else []
 
     def post(self, request):
-        if revenuecat.api_configured():
+        account = services.get_account(request.user)
+        session_id = str(request.data.get("session_id") or "")
+        if stripe_api.configured() and (session_id or account.stripe_customer_id):
             try:
-                services.sync_account(services.get_account(request.user))
+                if session_id:
+                    services.sync_checkout_session(account, session_id)
+                else:
+                    services.sync_stripe_customer(account)
+            except stripe_api.StripeError as exc:
+                logger.warning("Stripe-Abgleich fehlgeschlagen: %s", exc)
+                return Response(
+                    {"detail": "Der Abo-Status konnte gerade nicht abgerufen werden."},
+                    status=status.HTTP_503_SERVICE_UNAVAILABLE,
+                )
+        elif revenuecat.api_configured():
+            try:
+                services.sync_account(account)
             except revenuecat.RevenueCatError as exc:
                 logger.warning("Abo-Abgleich fehlgeschlagen: %s", exc)
                 return Response(
@@ -78,6 +93,69 @@ class BillingSyncView(APIView):
                     status=status.HTTP_503_SERVICE_UNAVAILABLE,
                 )
         return Response(billing_status_payload(request.user))
+
+
+class StripeCheckoutView(APIView):
+    """Startet den Stripe-Checkout und gibt die Adresse des Bezahlfensters zurück."""
+
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [BillingSyncThrottle]
+
+    def get_throttles(self):
+        return super().get_throttles() if _throttles_enabled() else []
+
+    def post(self, request):
+        plan = request.data.get("plan")
+        if plan not in {"monthly", "yearly"}:
+            return Response({"plan": ["Bitte wähle ein Abo."]}, status=status.HTTP_400_BAD_REQUEST)
+        if not stripe_api.configured():
+            return Response(
+                {"detail": "Der Kauf ist gerade nicht verfügbar."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+        account = services.get_account(request.user)
+        if account.has_active_subscription():
+            return Response(
+                {"detail": "Du hast bereits ein laufendes Abo."},
+                status=status.HTTP_409_CONFLICT,
+            )
+        try:
+            url = services.start_stripe_checkout(request.user, plan)
+        except stripe_api.StripeError as exc:
+            logger.warning("Stripe-Checkout fehlgeschlagen: %s", exc)
+            url = None
+        if not url:
+            return Response(
+                {"detail": "Das Bezahlfenster konnte nicht geöffnet werden."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+        return Response({"url": url})
+
+
+class StripeWebhookView(APIView):
+    authentication_classes = []
+    permission_classes = []
+
+    def post(self, request):
+        if not settings.STRIPE_WEBHOOK_SECRET:
+            return Response(status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        payload = request.body
+        signature = request.headers.get("Stripe-Signature", "")
+        if not stripe_api.verify_webhook(payload, signature, settings.STRIPE_WEBHOOK_SECRET):
+            return Response(status=status.HTTP_400_BAD_REQUEST)
+        try:
+            import json
+
+            event = json.loads(payload.decode("utf-8"))
+        except (ValueError, UnicodeDecodeError):
+            return Response(status=status.HTTP_400_BAD_REQUEST)
+        try:
+            result = services.process_stripe_webhook(event)
+        except stripe_api.StripeError:
+            return Response(status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        if result == "invalid":
+            return Response(status=status.HTTP_400_BAD_REQUEST)
+        return Response({"result": result})
 
 
 class PromoRedeemView(APIView):
@@ -100,6 +178,18 @@ class BillingManageUrlView(APIView):
 
     def post(self, request):
         account = services.get_account(request.user)
+        if account.store == "stripe" and account.stripe_customer_id:
+            try:
+                url = stripe_api.create_portal_session(account.stripe_customer_id)
+            except stripe_api.StripeError as exc:
+                logger.warning("Stripe-Kundenportal fehlgeschlagen: %s", exc)
+                url = None
+            if not url:
+                return Response(
+                    {"detail": "Die Abo-Verwaltung ist gerade nicht verfügbar."},
+                    status=status.HTTP_503_SERVICE_UNAVAILABLE,
+                )
+            return Response({"url": url})
         if not account.subscription_id or account.store not in services.WEB_STORES:
             return Response(
                 {"detail": "Für dieses Konto gibt es kein Web-Abo zum Verwalten."},

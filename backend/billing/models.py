@@ -19,6 +19,7 @@ class BillingAccount(models.Model):
         related_name="billing_account",
     )
     customer_id = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    stripe_customer_id = models.CharField(max_length=80, blank=True, db_index=True)
     premium_until = models.DateTimeField(null=True, blank=True)
     will_renew = models.BooleanField(null=True, blank=True)
     store = models.CharField(max_length=30, blank=True)

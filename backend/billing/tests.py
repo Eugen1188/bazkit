@@ -434,3 +434,165 @@ class PromoCodeCommandTests(TestCase):
         call_command("promo_codes", "disable", "BAZKIT-TEST", stdout=out)
         promo.refresh_from_db()
         self.assertFalse(promo.active)
+
+
+STRIPE_SETTINGS = dict(
+    PREMIUM_ENFORCEMENT_ENABLED=True,
+    STRIPE_SECRET_KEY="rk_test_abc",
+    STRIPE_WEBHOOK_SECRET="whsec_test",
+    STRIPE_PRICE_MONTHLY="price_month",
+    STRIPE_PRICE_YEARLY="price_year",
+    REVENUECAT_WEB_API_KEY="",
+    AUTH_THROTTLES_ENABLED=False,
+    FRONTEND_URL="https://bazkit.de",
+)
+
+
+def stripe_subscription(account, **overrides):
+    data = {
+        "id": "sub_s1",
+        "object": "subscription",
+        "status": "active",
+        "customer": "cus_1",
+        "livemode": False,
+        "cancel_at_period_end": False,
+        "metadata": {"bazkit_customer": str(account.customer_id)},
+        "items": {"data": [{
+            "price": {"id": "price_month"},
+            "current_period_end": int((timezone.now() + timedelta(days=30)).timestamp()),
+        }]},
+    }
+    data.update(overrides)
+    return data
+
+
+@override_settings(**STRIPE_SETTINGS)
+class StripeCheckoutTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.user = User.objects.create_user(
+            username="pia", email="pia@example.com", password="secret-pass-123"
+        )
+        self.account = BillingAccount.objects.create(user=self.user)
+
+    def signed_post(self, event, secret="whsec_test"):
+        import hashlib
+        import hmac
+        import json
+        import time
+
+        body = json.dumps(event).encode()
+        stamp = int(time.time())
+        signature = hmac.new(secret.encode(), f"{stamp}.".encode() + body, hashlib.sha256).hexdigest()
+        return self.client.post(
+            reverse("billing-stripe-webhook"),
+            data=body,
+            content_type="application/json",
+            HTTP_STRIPE_SIGNATURE=f"t={stamp},v1={signature}",
+        )
+
+    def test_status_reports_stripe_checkout(self):
+        self.client.force_authenticate(self.user)
+        data = self.client.get(reverse("billing-status")).json()
+        self.assertEqual(data["checkout"], "stripe")
+        self.assertTrue(data["billing_available"])
+
+    def test_checkout_session_contains_customer_reference(self):
+        from . import stripe_api
+
+        self.client.force_authenticate(self.user)
+        with patch.object(stripe_api, "_request", return_value={"url": "https://checkout.stripe.com/x"}) as req:
+            response = self.client.post(reverse("billing-checkout"), {"plan": "yearly"}, format="json")
+        self.assertEqual(response.json()["url"], "https://checkout.stripe.com/x")
+        data = req.call_args[0][2]
+        self.assertEqual(data["mode"], "subscription")
+        self.assertEqual(data["line_items[0][price]"], "price_year")
+        self.assertEqual(data["client_reference_id"], str(self.account.customer_id))
+        self.assertEqual(data["customer_email"], "pia@example.com")
+        self.assertIn("session_id={CHECKOUT_SESSION_ID}", data["success_url"])
+
+    def test_rejects_unknown_plan_and_existing_subscription(self):
+        self.client.force_authenticate(self.user)
+        self.assertEqual(
+            self.client.post(reverse("billing-checkout"), {"plan": "x"}, format="json").status_code, 400
+        )
+        self.account.premium_until = timezone.now() + timedelta(days=3)
+        self.account.save()
+        self.assertEqual(
+            self.client.post(reverse("billing-checkout"), {"plan": "monthly"}, format="json").status_code,
+            409,
+        )
+
+    def test_webhook_requires_valid_signature(self):
+        event = {"id": "evt_1", "type": "customer.subscription.created", "livemode": False,
+                 "data": {"object": stripe_subscription(self.account)}}
+        self.assertEqual(self.signed_post(event, secret="whsec_wrong").status_code, 400)
+        self.assertFalse(user_has_premium(self.user))
+
+    def test_subscription_webhook_grants_premium(self):
+        event = {"id": "evt_1", "type": "customer.subscription.created", "livemode": False,
+                 "data": {"object": stripe_subscription(self.account)}}
+        response = self.signed_post(event)
+        self.assertEqual(response.json()["result"], "synced")
+        self.account.refresh_from_db()
+        self.assertEqual(self.account.store, "stripe")
+        self.assertEqual(self.account.product_id, "monthly")
+        self.assertEqual(self.account.stripe_customer_id, "cus_1")
+        self.assertTrue(user_has_premium(self.user))
+        self.assertEqual(self.signed_post(event).json()["result"], "duplicate")
+
+    def test_live_event_with_test_key_is_ignored(self):
+        event = {"id": "evt_2", "type": "customer.subscription.created", "livemode": True,
+                 "data": {"object": stripe_subscription(self.account, livemode=True)}}
+        self.assertEqual(self.signed_post(event).json()["result"], "mode_mismatch_ignored")
+        self.assertFalse(user_has_premium(self.user))
+
+    def test_deleted_subscription_removes_access(self):
+        self.signed_post({"id": "evt_1", "type": "customer.subscription.created", "livemode": False,
+                          "data": {"object": stripe_subscription(self.account)}})
+        self.signed_post({"id": "evt_3", "type": "customer.subscription.deleted", "livemode": False,
+                          "data": {"object": stripe_subscription(self.account, status="canceled")}})
+        self.assertFalse(user_has_premium(self.user))
+
+    def test_cancel_sets_cancel_at_period_end(self):
+        from . import stripe_api
+
+        self.signed_post({"id": "evt_1", "type": "customer.subscription.created", "livemode": False,
+                          "data": {"object": stripe_subscription(self.account)}})
+        self.client.force_authenticate(self.user)
+        with patch.object(stripe_api, "_request", return_value={}) as req:
+            response = self.client.post(
+                reverse("billing-cancellation"), {"name": "Pia"}, format="json"
+            )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(req.call_args[0][1], "subscriptions/sub_s1")
+        self.assertEqual(req.call_args[0][2], {"cancel_at_period_end": "true"})
+        self.assertEqual(CancellationRequest.objects.get().status, CancellationRequest.STATUS_CANCELLED)
+        self.assertTrue(user_has_premium(self.user))
+
+    def test_sync_after_redirect_checks_owner(self):
+        from . import stripe_api
+
+        self.client.force_authenticate(self.user)
+        session = {"client_reference_id": "someone-else", "customer": "cus_x", "subscription": "sub_x"}
+        with patch.object(stripe_api, "retrieve_checkout_session", return_value=session):
+            response = self.client.post(reverse("billing-sync"), {"session_id": "cs_1"}, format="json")
+        self.assertEqual(response.status_code, 503)
+        self.assertFalse(user_has_premium(self.user))
+
+        session["client_reference_id"] = str(self.account.customer_id)
+        with patch.object(stripe_api, "retrieve_checkout_session", return_value=session), \
+             patch.object(stripe_api, "retrieve_subscription", return_value=stripe_subscription(self.account, id="sub_x")):
+            data = self.client.post(reverse("billing-sync"), {"session_id": "cs_1"}, format="json").json()
+        self.assertTrue(data["premium"])
+
+    def test_portal_link(self):
+        from . import stripe_api
+
+        self.account.store = "stripe"
+        self.account.stripe_customer_id = "cus_1"
+        self.account.save()
+        self.client.force_authenticate(self.user)
+        with patch.object(stripe_api, "_request", return_value={"url": "https://billing.stripe.com/p"}):
+            data = self.client.post(reverse("billing-manage-url")).json()
+        self.assertEqual(data["url"], "https://billing.stripe.com/p")

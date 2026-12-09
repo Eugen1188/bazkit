@@ -475,6 +475,19 @@ REVENUECAT_ACCEPT_SANDBOX = (
     os.getenv("REVENUECAT_ACCEPT_SANDBOX", "False").lower()
     in {"1", "true", "yes", "on"}
 )
+# Eigener Stripe-Checkout (Karte, PayPal, Apple/Google Pay). Hat Vorrang vor
+# dem RevenueCat-Bezahlfenster, sobald Schlüssel und Preise eingetragen sind.
+# - STRIPE_SECRET_KEY: eingeschränkter Schlüssel (rk_live_/rk_test_) mit
+#   Schreibrecht auf Checkout Sessions, Customers, Subscriptions und
+#   Customer Portal. Ein Test-Schlüssel schaltet automatisch den Testmodus.
+# - STRIPE_WEBHOOK_SECRET: whsec_… des Webhook-Endpunkts
+# - STRIPE_PRICE_MONTHLY / STRIPE_PRICE_YEARLY: price_… der beiden Abos
+STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY", "")
+STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET", "")
+STRIPE_PRICE_MONTHLY = os.getenv("STRIPE_PRICE_MONTHLY", "")
+STRIPE_PRICE_YEARLY = os.getenv("STRIPE_PRICE_YEARLY", "")
+STRIPE_API_TIMEOUT_SECONDS = float(os.getenv("STRIPE_API_TIMEOUT_SECONDS", "15"))
+
 BILLING_MONTHLY_PRICE_LABEL = os.getenv("BILLING_MONTHLY_PRICE_LABEL", "2,99 €")
 BILLING_YEARLY_PRICE_LABEL = os.getenv("BILLING_YEARLY_PRICE_LABEL", "24,99 €")
 

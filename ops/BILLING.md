@@ -1,4 +1,69 @@
-# Bezahlung mit RevenueCat + Stripe einrichten
+# Bezahlung einrichten
+
+bazkit verkauft Premium im Web über einen **eigenen Stripe-Checkout** (Karte,
+PayPal, Apple Pay, Google Pay). RevenueCat ist für spätere Käufe in den
+iOS-/Android-Apps gedacht; der RevenueCat-Teil weiter unten bleibt als
+Alternative bestehen.
+
+Geheime Werte (Schlüssel, Webhook-Secret) **nie** in den Chat, in GitHub oder
+in Screenshots, nur in `/opt/bazkit/.env` auf dem Server.
+
+Nach jeder Änderung an der `.env`: in GitHub unter Actions das letzte
+"Deploy Bazkit" öffnen und **Re-run all jobs**. **Nicht** von Hand
+`docker compose up --force-recreate backend` – der OpenAI-Schlüssel kommt nur
+über das Deployment und würde fehlen.
+
+## Stripe-Checkout (empfohlen)
+
+Alles zuerst im **Testmodus** (Schalter „Testmodus“ bzw. Sandbox im
+Stripe-Dashboard), später dasselbe noch einmal im Live-Modus.
+
+1. **Produkte:** Produktkatalog → Produkt hinzufügen
+   - „bazkit Premium (monatlich)“, wiederkehrend, monatlich, 2,99 EUR
+   - „bazkit Premium (jährlich)“, wiederkehrend, jährlich, 24,99 EUR
+   - Steuerverhalten: keine Steuer (Kleinunternehmer).
+   - Von beiden die **Preis-ID** (`price_…`) notieren.
+2. **Zahlungsmethoden:** Einstellungen → Zahlungen → Zahlungsmethoden →
+   **PayPal aktivieren** (PayPal-Konto verbinden, ggf. wiederkehrende Zahlungen
+   freischalten lassen). Karten, Apple Pay, Google Pay sind meist schon an.
+   SEPA-Lastschrift und Klarna vorerst **aus** lassen.
+3. **Kundenportal:** Einstellungen → Billing → Kundenportal → aktivieren:
+   Zahlungsmethode ändern, Rechnungen anzeigen, **Abos kündigen (zum Ende des
+   Abrechnungszeitraums)**. Kein Wechsel zwischen Abos nötig.
+4. **Eingeschränkter Schlüssel:** Entwickler → API-Schlüssel →
+   „Eingeschränkten Schlüssel erstellen“, Name `bazkit-server`, Rechte
+   **Schreiben** für: Checkout Sessions, Customers, Subscriptions,
+   Customer portal; **Lesen** für: Prices, Products. Alles andere „Keine“.
+5. **Webhook:** Entwickler → Webhooks → Endpunkt hinzufügen
+   - URL: `https://bazkit.de/api/billing/stripe/webhook/`
+   - Ereignisse: `checkout.session.completed`,
+     `customer.subscription.created`, `customer.subscription.updated`,
+     `customer.subscription.deleted`, `invoice.paid`,
+     `invoice.payment_failed`
+   - Danach das **Signing secret** (`whsec_…`) anzeigen lassen.
+6. **`.env` auf dem Server:**
+   ```
+   STRIPE_SECRET_KEY=rk_test_…
+   STRIPE_WEBHOOK_SECRET=whsec_…
+   STRIPE_PRICE_MONTHLY=price_…
+   STRIPE_PRICE_YEARLY=price_…
+   ```
+   Dann Deployment erneut ausführen.
+7. **Testkauf:** Premium-Seite → Abo wählen → Häkchen → „Zahlungspflichtig
+   abonnieren“ → Stripe-Checkout: Karte `4242 4242 4242 4242` oder PayPal
+   (im Testmodus ohne echtes Geld). Danach „Dein Abo“ auf der Premium-Seite,
+   „Zahlungsart & Abo verwalten“ öffnet das Stripe-Kundenportal.
+
+**Live schalten:** Schritte 1–5 im Live-Modus wiederholen, die Live-Werte
+(`rk_live_…`, neues `whsec_…`, neue `price_…`) in die `.env`, dazu
+`PREMIUM_ENFORCEMENT_ENABLED=True`, dann Deployment erneut ausführen.
+Ein Test-Schlüssel akzeptiert nur Test-Ereignisse, ein Live-Schlüssel nur
+Live-Ereignisse – Testkäufe können echtes Premium also nie freischalten.
+
+---
+
+## Alternative: RevenueCat-Bezahlfenster (ohne PayPal)
+
 
 Solange die Werte unten nicht in der Server-`.env` stehen, zeigt bazkit nur
 „Premium kann in Kürze hier abgeschlossen werden“. Es wird nichts verkauft.

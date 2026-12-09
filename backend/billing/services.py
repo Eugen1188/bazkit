@@ -6,7 +6,7 @@ from django.core.mail import EmailMessage
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
-from . import revenuecat
+from . import revenuecat, stripe_api
 from .models import BillingAccount, BillingEvent, CancellationRequest
 
 logger = logging.getLogger(__name__)
@@ -40,8 +40,17 @@ IGNORED_EVENTS = {
 }
 
 
+def checkout_provider():
+    """Welcher Kaufweg im Web angeboten wird."""
+    if stripe_api.configured():
+        return "stripe"
+    if settings.REVENUECAT_WEB_API_KEY:
+        return "revenuecat"
+    return ""
+
+
 def billing_configured():
-    return bool(settings.REVENUECAT_WEB_API_KEY)
+    return bool(checkout_provider())
 
 
 def get_account(user):
@@ -220,7 +229,12 @@ def cancel_web_subscription(account):
     Gibt (status, effective_at, detail) zurück.
     """
     if not account.has_active_subscription():
-        if revenuecat.api_configured():
+        if account.stripe_customer_id and stripe_api.configured():
+            try:
+                sync_stripe_customer(account)
+            except stripe_api.StripeError as exc:
+                raise revenuecat.RevenueCatError(str(exc)) from exc
+        elif revenuecat.api_configured():
             sync_account(account)
         if not account.has_active_subscription():
             return CancellationRequest.STATUS_NO_SUBSCRIPTION, None, ""
@@ -231,6 +245,17 @@ def cancel_web_subscription(account):
             account.premium_until,
             "Abo läuft über App Store/Google Play und muss dort gekündigt werden.",
         )
+
+    if account.store == "stripe":
+        if not stripe_api.configured() or not account.subscription_id:
+            return CancellationRequest.STATUS_MANUAL, account.premium_until, "Stripe nicht eingerichtet"
+        try:
+            stripe_api.cancel_at_period_end(account.subscription_id)
+        except stripe_api.StripeError as exc:
+            raise revenuecat.RevenueCatError(str(exc)) from exc
+        account.will_renew = False
+        account.save(update_fields=["will_renew", "updated_at"])
+        return CancellationRequest.STATUS_CANCELLED, account.premium_until, ""
 
     if not revenuecat.api_configured() or not account.subscription_id:
         return CancellationRequest.STATUS_MANUAL, account.premium_until, "API nicht eingerichtet"
@@ -491,3 +516,163 @@ def redeem_promo_code(user, raw_code):
             premium_until=start + timedelta(days=promo.duration_days),
         )
     return redemption
+
+
+
+# ------------------------------------------------------------------
+# Eigener Stripe-Checkout
+# ------------------------------------------------------------------
+
+STRIPE_ACCESS_STATUSES = {"active", "trialing", "past_due"}
+
+
+def apply_stripe_subscription(account, subscription):
+    """Übernimmt den Zustand eines Stripe-Abos in das Abo-Konto."""
+    status = subscription.get("status")
+    period_end = stripe_api.subscription_period_end(subscription)
+    customer = subscription.get("customer")
+    if isinstance(customer, dict):
+        customer = customer.get("id")
+    if customer and not account.stripe_customer_id:
+        account.stripe_customer_id = str(customer)[:80]
+
+    if status in STRIPE_ACCESS_STATUSES and period_end:
+        account.premium_until = period_end
+        account.will_renew = not subscription.get("cancel_at_period_end") and not subscription.get("cancel_at")
+    elif account.subscription_id in ("", subscription.get("id")):
+        # Beendet, unbezahlt oder nie abgeschlossen: Zugang endet sofort.
+        account.premium_until = None
+        account.will_renew = False
+    else:
+        account.synced_at = timezone.now()
+        account.save()
+        return account
+
+    account.store = "stripe"
+    account.subscription_id = str(subscription.get("id") or "")[:120]
+    account.product_id = stripe_api.plan_for_price(stripe_api.subscription_price_id(subscription))
+    account.environment = "production" if subscription.get("livemode") else "sandbox"
+    account.synced_at = timezone.now()
+    account.save()
+    return account
+
+
+def sync_stripe_customer(account):
+    """Lädt alle Abos des Kunden und übernimmt das mit dem spätesten Ende."""
+    subscriptions = stripe_api.list_customer_subscriptions(account.stripe_customer_id)
+    best = None
+    for subscription in subscriptions:
+        if subscription.get("status") not in STRIPE_ACCESS_STATUSES:
+            continue
+        end = stripe_api.subscription_period_end(subscription)
+        if best is None or (end and end > stripe_api.subscription_period_end(best)):
+            best = subscription
+    if best is not None:
+        return apply_stripe_subscription(account, best)
+    if account.store == "stripe":
+        account.premium_until = None
+        account.will_renew = False
+        account.synced_at = timezone.now()
+        account.save()
+    return account
+
+
+def sync_checkout_session(account, session_id):
+    session = stripe_api.retrieve_checkout_session(session_id)
+    if str(session.get("client_reference_id") or "") != account.app_user_id:
+        raise stripe_api.StripeError("Dieser Bezahlvorgang gehört zu einem anderen Konto.")
+    customer = session.get("customer")
+    if customer:
+        account.stripe_customer_id = str(customer)[:80]
+        account.save(update_fields=["stripe_customer_id", "updated_at"])
+    subscription_id = session.get("subscription")
+    if subscription_id:
+        apply_stripe_subscription(account, stripe_api.retrieve_subscription(subscription_id))
+    return account
+
+
+def start_stripe_checkout(user, plan):
+    account = get_account(user)
+    session = stripe_api.create_checkout_session(
+        plan=plan,
+        customer_ref=account.app_user_id,
+        email=user.email,
+        customer_id=account.stripe_customer_id,
+    )
+    return session.get("url")
+
+
+def _account_for_stripe_object(obj):
+    metadata = obj.get("metadata") or {}
+    reference = metadata.get("bazkit_customer") or obj.get("client_reference_id")
+    accounts = accounts_for_ids([reference]) if reference else []
+    if accounts:
+        return accounts[0]
+    customer = obj.get("customer")
+    if isinstance(customer, dict):
+        customer = customer.get("id")
+    if customer:
+        return BillingAccount.objects.filter(stripe_customer_id=customer).first()
+    return None
+
+
+def process_stripe_webhook(event):
+    event_id = str(event.get("id") or "")[:120]
+    event_type = str(event.get("type") or "")[:60]
+    obj = (event.get("data") or {}).get("object") or {}
+    if not event_id or not event_type:
+        return "invalid"
+
+    try:
+        with transaction.atomic():
+            record = BillingEvent.objects.create(
+                event_id=f"stripe:{event_id}",
+                event_type=event_type,
+                app_user_id=str((obj.get("metadata") or {}).get("bazkit_customer") or "")[:120],
+                environment="production" if event.get("livemode") else "sandbox",
+                payload=event,
+            )
+    except IntegrityError:
+        return "duplicate"
+
+    def finish(result):
+        record.processed_at = timezone.now()
+        record.result = result[:255]
+        record.save(update_fields=["processed_at", "result"])
+        return result
+
+    # Ein Test-Ereignis darf nie ein echtes Konto freischalten und umgekehrt.
+    if bool(event.get("livemode")) != stripe_api.live_mode():
+        return finish("mode_mismatch_ignored")
+
+    try:
+        if event_type == "checkout.session.completed":
+            account = _account_for_stripe_object(obj)
+            if account is None:
+                return finish("unknown_customer")
+            if obj.get("customer"):
+                account.stripe_customer_id = str(obj["customer"])[:80]
+                account.save(update_fields=["stripe_customer_id", "updated_at"])
+            if obj.get("subscription"):
+                apply_stripe_subscription(account, stripe_api.retrieve_subscription(obj["subscription"]))
+            return finish("synced")
+
+        if event_type.startswith("customer.subscription."):
+            account = _account_for_stripe_object(obj)
+            if account is None:
+                return finish("unknown_customer")
+            apply_stripe_subscription(account, obj)
+            return finish("synced")
+
+        if event_type in {"invoice.paid", "invoice.payment_failed"}:
+            customer = obj.get("customer")
+            account = BillingAccount.objects.filter(stripe_customer_id=customer).first() if customer else None
+            if account is None:
+                return finish("unknown_customer")
+            sync_stripe_customer(account)
+            return finish("synced")
+    except stripe_api.StripeError:
+        record.delete()
+        raise
+
+    return finish("ignored")

@@ -18,6 +18,10 @@
       (action)="load()"
     ></app-ui-state>
   } @else if (status) {
+    @if (checkoutCancelled) {
+      <div class="notice" role="status">Der Bezahlvorgang wurde abgebrochen. Es wurde nichts abgebucht.</div>
+    }
+
     @if (purchaseSuccess) {
       <div class="notice notice-success" role="status">
         Danke! Premium ist jetzt freigeschaltet. Die Bestätigung kommt per E-Mail.
@@ -129,7 +133,10 @@
               </li>
               <li>{{ planTerm(offer.plan) }}</li>
               <li>Kündigen jederzeit über „Verträge hier kündigen“; 14 Tage Widerrufsrecht über „Vertrag widerrufen“.</li>
-              <li>Die Zahlung wird über unseren Zahlungsdienstleister Stripe abgewickelt.</li>
+              <li>
+                Die Zahlung wird über unseren Zahlungsdienstleister Stripe abgewickelt
+                @if (status.checkout === 'stripe') { – mit Karte, PayPal, Apple Pay oder Google Pay }.
+              </li>
             </ul>
           }
 

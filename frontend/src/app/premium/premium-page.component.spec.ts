@@ -9,6 +9,7 @@ import { PremiumPageComponent } from './premium-page.component';
 function status(overrides: Partial<BillingStatus> = {}): BillingStatus {
   return {
     billing_available: true,
+    checkout: 'revenuecat',
     enforcement_enabled: true,
     premium: false,
     manual_premium: false,
@@ -35,7 +36,7 @@ describe('PremiumPageComponent', () => {
   async function setup(billingStatus: BillingStatus): Promise<void> {
     billing = jasmine.createSpyObj<BillingService>(
       'BillingService',
-      ['getStatus', 'loadOffers', 'purchase', 'managementUrl', 'redeemCode'],
+      ['getStatus', 'loadOffers', 'purchase', 'managementUrl', 'redeemCode', 'startStripeCheckout', 'redirectTo', 'sync'],
       { webPurchaseAllowed: true },
     );
     billing.getStatus.and.returnValue(of(billingStatus));
@@ -119,5 +120,17 @@ describe('PremiumPageComponent', () => {
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('Freischalt-Code aktiv bis');
     expect(text).toContain('09.03.2027');
+  });
+
+  it('opens the Stripe checkout when Stripe is configured', async () => {
+    await setup(status({ checkout: 'stripe' }));
+    billing.startStripeCheckout.and.returnValue(of({ url: 'https://checkout.stripe.com/c' }));
+    const component = fixture.componentInstance;
+    component.consentEarlyStart = true;
+    await component.purchase();
+
+    expect(billing.startStripeCheckout).toHaveBeenCalledWith('yearly');
+    expect(billing.redirectTo).toHaveBeenCalledWith('https://checkout.stripe.com/c');
+    expect(billing.purchase).not.toHaveBeenCalled();
   });
 });

@@ -7,12 +7,16 @@ from .views import (
     CancellationView,
     PromoRedeemView,
     RevenueCatWebhookView,
+    StripeCheckoutView,
+    StripeWebhookView,
     WithdrawalView,
 )
 
 urlpatterns = [
     path("status/", BillingStatusView.as_view(), name="billing-status"),
     path("sync/", BillingSyncView.as_view(), name="billing-sync"),
+    path("checkout/", StripeCheckoutView.as_view(), name="billing-checkout"),
+    path("stripe/webhook/", StripeWebhookView.as_view(), name="billing-stripe-webhook"),
     path("redeem/", PromoRedeemView.as_view(), name="billing-redeem"),
     path("manage-url/", BillingManageUrlView.as_view(), name="billing-manage-url"),
     path("cancellations/", CancellationView.as_view(), name="billing-cancellation"),

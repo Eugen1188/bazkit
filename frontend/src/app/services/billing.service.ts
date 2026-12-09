@@ -8,6 +8,7 @@ import { AIUsageService } from './ai-usage.service';
 
 export interface BillingStatus {
   billing_available: boolean;
+  checkout: 'stripe' | 'revenuecat' | '';
   enforcement_enabled: boolean;
   premium: boolean;
   manual_premium: boolean;
@@ -88,10 +89,20 @@ export class BillingService {
     return this.http.get<BillingStatus>(`${this.apiUrl}/status/`);
   }
 
-  sync(): Observable<BillingStatus> {
-    return this.http.post<BillingStatus>(`${this.apiUrl}/sync/`, {}).pipe(
+  sync(sessionId?: string): Observable<BillingStatus> {
+    const body = sessionId ? { session_id: sessionId } : {};
+    return this.http.post<BillingStatus>(`${this.apiUrl}/sync/`, body).pipe(
       tap(() => this.refreshUsage()),
     );
+  }
+
+  /** Öffnet den Stripe-Checkout (Karte, PayPal, Apple/Google Pay). */
+  startStripeCheckout(plan: BillingPlan): Observable<{ url: string }> {
+    return this.http.post<{ url: string }>(`${this.apiUrl}/checkout/`, { plan });
+  }
+
+  redirectTo(url: string): void {
+    window.location.assign(url);
   }
 
   redeemCode(code: string): Observable<BillingStatus> {
@@ -124,6 +135,10 @@ export class BillingService {
       { plan: 'yearly', priceLabel: status.prices.yearly, available: false },
     ];
     if (!status.billing_available || !this.webPurchaseAllowed) return offers;
+    if (status.checkout === 'stripe') {
+      // Preise kommen aus dem Backend, bezahlt wird im Stripe-Checkout.
+      return offers.map(offer => ({ ...offer, available: true }));
+    }
 
     const purchases = await this.ensureConfigured(status);
     const offerings = await purchases.getOfferings({ currency: 'EUR' });

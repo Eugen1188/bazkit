@@ -2,7 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 
 import { UiIconComponent } from '../components/ui-icon/ui-icon.component';
 import {
@@ -67,15 +68,46 @@ export class PremiumPageComponent implements OnInit {
   promoError = '';
   promoSuccess = '';
 
+  checkoutCancelled = false;
+
   constructor(
     private readonly billingService: BillingService,
+    private readonly route: ActivatedRoute,
+    private readonly router: Router,
     title: Title,
   ) {
     title.setTitle('Premium | bazkit');
   }
 
   ngOnInit(): void {
+    const params = this.route.snapshot.queryParamMap;
+    const checkout = params.get('checkout');
+    const sessionId = params.get('session_id');
+    if (checkout) {
+      // Parameter aus der Adresse entfernen, damit ein Neuladen nichts wiederholt.
+      this.router.navigate([], { queryParams: {}, replaceUrl: true });
+    }
+    if (checkout === 'success' && sessionId) {
+      this.confirmCheckout(sessionId);
+      return;
+    }
+    this.checkoutCancelled = checkout === 'cancelled';
     this.load();
+  }
+
+  private confirmCheckout(sessionId: string): void {
+    this.loading = true;
+    this.billingService.sync(sessionId).subscribe({
+      next: status => {
+        this.purchaseSuccess = status.subscription.active;
+        this.load();
+      },
+      error: () => {
+        // Der Webhook schaltet Premium trotzdem frei, nur etwas später.
+        this.purchaseSuccess = true;
+        this.load();
+      },
+    });
   }
 
   get webPurchaseAllowed(): boolean {
@@ -131,6 +163,13 @@ export class PremiumPageComponent implements OnInit {
     this.purchasing = true;
     this.purchaseError = '';
     try {
+      if (this.status?.checkout === 'stripe') {
+        const { url } = await firstValueFrom(
+          this.billingService.startStripeCheckout(this.selectedPlan),
+        );
+        this.billingService.redirectTo(url);
+        return;
+      }
       const outcome = await this.billingService.purchase(this.selectedPlan);
       if (outcome === 'purchased') {
         this.purchaseSuccess = true;
