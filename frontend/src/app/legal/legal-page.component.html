@@ -17,7 +17,7 @@
     <article class="legal-card" *ngIf="page === 'impressum'">
       <span class="eyebrow">Rechtliche Informationen</span>
       <h1>Impressum</h1>
-      <p class="updated">Stand: 1. Oktober 2026</p>
+      <p class="updated">Stand: 9. Dezember 2026</p>
 
       <section>
         <h2>Angaben gemäß § 5 DDG</h2>
@@ -28,6 +28,7 @@
       </section>
       <section>
         <h2>Kontakt</h2>
+        <p>Telefon: <a [href]="'tel:' + legalPhone.replaceAll(' ', '')">{{ legalPhone }}</a></p>
         <p>
           E-Mail:
           <a href="mailto:kontakt@ferchow-eugen.de">kontakt&#64;ferchow-eugen.de</a>
@@ -58,6 +59,11 @@
           <p class="form-success" role="status" *ngIf="contactSuccess">{{ contactSuccess }}</p>
           <p class="form-error" role="alert" *ngIf="contactError">{{ contactError }}</p>
         </form>
+      </section>
+      <section>
+        <h2>Wirtschafts-Identifikationsnummer</h2>
+        <p>Wirtschafts-Identifikationsnummer gemäß § 139c AO: DE463640858-00001</p>
+        <p>Kleinunternehmer gemäß § 19 UStG.</p>
       </section>
       <section>
         <h2>Vertretung</h2>
