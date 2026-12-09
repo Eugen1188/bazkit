@@ -49,6 +49,12 @@
           <a class="text-link" routerLink="/kuendigen">Verträge hier kündigen</a>
         </div>
       </section>
+    } @else if (status.promo.premium_until) {
+      <div class="notice" role="status">
+        Premium ist über einen Freischalt-Code aktiv bis
+        {{ status.promo.premium_until | date:'dd.MM.yyyy' }}. Danach endet es automatisch –
+        es entstehen keine Kosten.
+      </div>
     } @else if (status.manual_premium || !status.enforcement_enabled) {
       <div class="notice" role="status">
         @if (status.manual_premium) {
@@ -154,6 +160,31 @@
         }
       </section>
     }
+
+    <section appUiCard class="premium-card promo-card">
+      <h2>Freischalt-Code</h2>
+      <p class="hint">Du hast einen Code bekommen, z. B. als Tester? Hier einlösen.</p>
+      <form class="promo-form" (ngSubmit)="redeem()">
+        <input
+          name="promoCode"
+          [(ngModel)]="promoCode"
+          maxlength="40"
+          autocomplete="off"
+          autocapitalize="characters"
+          placeholder="z. B. BAZKIT-TEST"
+          aria-label="Freischalt-Code"
+        />
+        <button appUiButton="secondary" type="submit" [disabled]="redeeming || !promoCode.trim()">
+          {{ redeeming ? 'Wird geprüft …' : 'Einlösen' }}
+        </button>
+      </form>
+      @if (promoError) {
+        <p class="error" role="alert">{{ promoError }}</p>
+      }
+      @if (promoSuccess) {
+        <p class="promo-success" role="status">{{ promoSuccess }}</p>
+      }
+    </section>
 
     <p class="footer-links">
       <a routerLink="/kuendigen">Verträge hier kündigen</a>

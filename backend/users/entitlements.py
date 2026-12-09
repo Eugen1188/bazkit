@@ -43,7 +43,12 @@ def user_has_premium(user):
     from billing.models import BillingAccount
 
     account = BillingAccount.objects.filter(user=user).only("premium_until").first()
-    return bool(account and account.has_active_subscription())
+    if account and account.has_active_subscription():
+        return True
+
+    from billing.services import active_promo_until
+
+    return active_promo_until(user) is not None
 
 
 def request_has_premium(request):

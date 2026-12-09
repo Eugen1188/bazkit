@@ -62,6 +62,10 @@ export class PremiumPageComponent implements OnInit {
   purchaseSuccess = false;
   consentEarlyStart = false;
   managing = false;
+  promoCode = '';
+  redeeming = false;
+  promoError = '';
+  promoSuccess = '';
 
   constructor(
     private readonly billingService: BillingService,
@@ -139,6 +143,29 @@ export class PremiumPageComponent implements OnInit {
     } finally {
       this.purchasing = false;
     }
+  }
+
+  redeem(): void {
+    const code = this.promoCode.trim();
+    if (!code || this.redeeming) return;
+    this.redeeming = true;
+    this.promoError = '';
+    this.promoSuccess = '';
+    this.billingService.redeemCode(code).subscribe({
+      next: status => {
+        this.redeeming = false;
+        this.status = status;
+        this.promoCode = '';
+        this.promoSuccess = 'Code eingelöst – Premium ist freigeschaltet.';
+      },
+      error: error => {
+        this.redeeming = false;
+        this.promoError = error?.error?.code?.[0]
+          || (error?.status === 429
+            ? 'Zu viele Versuche. Bitte versuche es später erneut.'
+            : 'Der Code konnte gerade nicht eingelöst werden.');
+      },
+    });
   }
 
   openManagement(): void {

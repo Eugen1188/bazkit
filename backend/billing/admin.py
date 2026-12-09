@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import BillingAccount, BillingEvent, CancellationRequest
+from .models import BillingAccount, BillingEvent, CancellationRequest, PromoCode, PromoRedemption
 
 
 @admin.register(BillingAccount)
@@ -25,3 +25,29 @@ class CancellationRequestAdmin(admin.ModelAdmin):
     list_filter = ("kind", "status", "cancellation_type")
     search_fields = ("email", "name")
     readonly_fields = ("created_at",)
+
+
+class PromoRedemptionInline(admin.TabularInline):
+    model = PromoRedemption
+    extra = 0
+    can_delete = False
+    readonly_fields = ("user", "redeemed_at", "premium_until")
+
+
+@admin.register(PromoCode)
+class PromoCodeAdmin(admin.ModelAdmin):
+    list_display = ("code", "label", "duration_days", "used", "max_redemptions", "valid_until", "active")
+    list_filter = ("active",)
+    search_fields = ("code", "label")
+    inlines = [PromoRedemptionInline]
+
+    @admin.display(description="Eingelöst")
+    def used(self, obj):
+        return obj.redemptions.count()
+
+
+@admin.register(PromoRedemption)
+class PromoRedemptionAdmin(admin.ModelAdmin):
+    list_display = ("promo_code", "user", "redeemed_at", "premium_until")
+    list_filter = ("promo_code",)
+    search_fields = ("user__email", "promo_code__code")
