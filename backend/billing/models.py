@@ -131,3 +131,58 @@ class CancellationRequest(models.Model):
 
     def __str__(self):
         return f"{self.get_kind_display()}: {self.email} ({self.get_status_display()})"
+
+
+class PromoCode(models.Model):
+    """Freischalt-Code für kostenloses, befristetes Premium – für Tester und
+    später für Creator-Aktionen („KOCHMITANNA“)."""
+
+    code = models.CharField(max_length=40, unique=True)
+    label = models.CharField(
+        max_length=120, blank=True, help_text="Interne Notiz, z. B. Tester-Runde oder Creator-Name."
+    )
+    duration_days = models.PositiveIntegerField(default=90)
+    max_redemptions = models.PositiveIntegerField(
+        null=True, blank=True, help_text="Leer = unbegrenzt."
+    )
+    valid_until = models.DateTimeField(
+        null=True, blank=True, help_text="Bis wann der Code eingelöst werden kann. Leer = unbegrenzt."
+    )
+    active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Freischalt-Code"
+        verbose_name_plural = "Freischalt-Codes"
+
+    def __str__(self):
+        return self.code
+
+    @staticmethod
+    def normalize(value):
+        return "".join(str(value or "").split()).upper()
+
+    def save(self, *args, **kwargs):
+        self.code = self.normalize(self.code)
+        super().save(*args, **kwargs)
+
+
+class PromoRedemption(models.Model):
+    promo_code = models.ForeignKey(PromoCode, on_delete=models.PROTECT, related_name="redemptions")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="promo_redemptions"
+    )
+    redeemed_at = models.DateTimeField(auto_now_add=True)
+    premium_until = models.DateTimeField()
+
+    class Meta:
+        ordering = ["-redeemed_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["promo_code", "user"], name="unique_promo_per_user"),
+        ]
+        verbose_name = "Eingelöster Code"
+        verbose_name_plural = "Eingelöste Codes"
+
+    def __str__(self):
+        return f"{self.promo_code} – {self.user}"

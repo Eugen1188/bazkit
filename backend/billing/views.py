@@ -11,7 +11,7 @@ from users.entitlements import premium_enforcement_enabled, user_has_premium
 
 from . import revenuecat, services
 from .serializers import CancellationRequestSerializer, WithdrawalRequestSerializer
-from .throttles import BillingSyncThrottle, CancellationThrottle
+from .throttles import BillingSyncThrottle, CancellationThrottle, PromoRedeemThrottle
 
 logger = logging.getLogger(__name__)
 
@@ -39,6 +39,9 @@ def billing_status_payload(user):
             "web_api_key": settings.REVENUECAT_WEB_API_KEY,
             "app_user_id": account.app_user_id,
             "entitlement": settings.REVENUECAT_ENTITLEMENT,
+        },
+        "promo": {
+            "premium_until": services.active_promo_until(user),
         },
         "prices": {
             "monthly": settings.BILLING_MONTHLY_PRICE_LABEL,
@@ -75,6 +78,21 @@ class BillingSyncView(APIView):
                     status=status.HTTP_503_SERVICE_UNAVAILABLE,
                 )
         return Response(billing_status_payload(request.user))
+
+
+class PromoRedeemView(APIView):
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [PromoRedeemThrottle]
+
+    def get_throttles(self):
+        return super().get_throttles() if _throttles_enabled() else []
+
+    def post(self, request):
+        try:
+            services.redeem_promo_code(request.user, request.data.get("code", ""))
+        except services.PromoCodeError as exc:
+            return Response({"code": [str(exc)]}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(billing_status_payload(request.user), status=status.HTTP_201_CREATED)
 
 
 class BillingManageUrlView(APIView):

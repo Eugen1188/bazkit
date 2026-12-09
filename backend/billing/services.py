@@ -441,3 +441,53 @@ def handle_withdrawal(*, name, email, contract_key, user=None):
     )
     send_withdrawal_confirmation(request_obj)
     return request_obj
+
+
+
+# ------------------------------------------------------------------
+# Freischalt-Codes
+# ------------------------------------------------------------------
+
+class PromoCodeError(Exception):
+    pass
+
+
+def active_promo_until(user, now=None):
+    from .models import PromoRedemption
+
+    now = now or timezone.now()
+    redemption = (
+        PromoRedemption.objects.filter(user=user, premium_until__gt=now)
+        .order_by("-premium_until")
+        .only("premium_until")
+        .first()
+    )
+    return redemption.premium_until if redemption else None
+
+
+def redeem_promo_code(user, raw_code):
+    from datetime import timedelta
+
+    from .models import PromoCode, PromoRedemption
+
+    code = PromoCode.normalize(raw_code)
+    if not code:
+        raise PromoCodeError("Bitte gib einen Code ein.")
+
+    with transaction.atomic():
+        promo = PromoCode.objects.select_for_update().filter(code=code, active=True).first()
+        now = timezone.now()
+        if promo is None or (promo.valid_until and promo.valid_until < now):
+            raise PromoCodeError("Dieser Code ist ungültig oder abgelaufen.")
+        if PromoRedemption.objects.filter(promo_code=promo, user=user).exists():
+            raise PromoCodeError("Diesen Code hast du bereits eingelöst.")
+        if promo.max_redemptions is not None and promo.redemptions.count() >= promo.max_redemptions:
+            raise PromoCodeError("Dieser Code wurde bereits zu oft eingelöst.")
+
+        start = max(now, active_promo_until(user, now) or now)
+        redemption = PromoRedemption.objects.create(
+            promo_code=promo,
+            user=user,
+            premium_until=start + timedelta(days=promo.duration_days),
+        )
+    return redemption

@@ -349,3 +349,69 @@ class WithdrawalTests(TestCase):
     def test_withdrawal_requires_email_without_login(self):
         response = self.client.post(reverse("billing-withdrawal"), {"name": "X"}, format="json")
         self.assertEqual(response.status_code, 400)
+
+
+@override_settings(PREMIUM_ENFORCEMENT_ENABLED=True, AUTH_THROTTLES_ENABLED=False)
+class PromoCodeTests(TestCase):
+    def setUp(self):
+        from .models import PromoCode
+
+        self.client = APIClient()
+        self.user = User.objects.create_user(
+            username="tom", email="tom@example.com", password="secret-pass-123"
+        )
+        self.client.force_authenticate(self.user)
+        self.promo = PromoCode.objects.create(code="bazkit-test", duration_days=90, max_redemptions=2)
+
+    def redeem(self, code="BAZKIT-TEST"):
+        return self.client.post(reverse("billing-redeem"), {"code": code}, format="json")
+
+    def test_code_is_normalized_and_grants_premium(self):
+        self.assertEqual(self.promo.code, "BAZKIT-TEST")
+        self.assertFalse(user_has_premium(self.user))
+        response = self.redeem(" bazkit-test ")
+        self.assertEqual(response.status_code, 201)
+        self.assertTrue(response.json()["premium"])
+        self.assertIsNotNone(response.json()["promo"]["premium_until"])
+        self.assertTrue(user_has_premium(self.user))
+
+    def test_code_once_per_user(self):
+        self.redeem()
+        response = self.redeem()
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("bereits", response.json()["code"][0])
+
+    def test_max_redemptions(self):
+        for index in range(2):
+            other = User.objects.create_user(
+                username=f"u{index}", email=f"u{index}@example.com", password="secret-pass-123"
+            )
+            self.client.force_authenticate(other)
+            self.assertEqual(self.redeem().status_code, 201)
+        self.client.force_authenticate(self.user)
+        self.assertEqual(self.redeem().status_code, 400)
+
+    def test_unknown_inactive_and_expired_codes(self):
+        from .models import PromoCode
+
+        self.assertEqual(self.redeem("NOPE").status_code, 400)
+        PromoCode.objects.create(code="OLD", valid_until=timezone.now() - timedelta(days=1))
+        self.assertEqual(self.redeem("OLD").status_code, 400)
+        PromoCode.objects.create(code="OFF", active=False)
+        self.assertEqual(self.redeem("OFF").status_code, 400)
+
+    def test_premium_ends_after_duration(self):
+        from .models import PromoRedemption
+
+        self.redeem()
+        PromoRedemption.objects.update(premium_until=timezone.now() - timedelta(minutes=1))
+        self.assertFalse(user_has_premium(self.user))
+
+    def test_second_code_extends(self):
+        from .models import PromoCode, PromoRedemption
+
+        PromoCode.objects.create(code="CREATOR", duration_days=30)
+        self.redeem()
+        self.redeem("CREATOR")
+        latest = PromoRedemption.objects.order_by("-premium_until").first()
+        self.assertGreater(latest.premium_until, timezone.now() + timedelta(days=115))

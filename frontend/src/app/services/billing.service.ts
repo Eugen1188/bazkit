@@ -24,6 +24,9 @@ export interface BillingStatus {
     app_user_id: string;
     entitlement: string;
   };
+  promo: {
+    premium_until: string | null;
+  };
   prices: {
     monthly: string;
     yearly: string;
@@ -87,6 +90,12 @@ export class BillingService {
 
   sync(): Observable<BillingStatus> {
     return this.http.post<BillingStatus>(`${this.apiUrl}/sync/`, {}).pipe(
+      tap(() => this.refreshUsage()),
+    );
+  }
+
+  redeemCode(code: string): Observable<BillingStatus> {
+    return this.http.post<BillingStatus>(`${this.apiUrl}/redeem/`, { code }).pipe(
       tap(() => this.refreshUsage()),
     );
   }

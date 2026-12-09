@@ -21,6 +21,7 @@ function status(overrides: Partial<BillingStatus> = {}): BillingStatus {
       managed_on_web: false,
     },
     revenuecat: { web_api_key: 'rcb_test', app_user_id: 'abc', entitlement: 'bazkit_premium' },
+    promo: { premium_until: null },
     prices: { monthly: '2,99 €', yearly: '24,99 €' },
     ...overrides,
   };
@@ -34,7 +35,7 @@ describe('PremiumPageComponent', () => {
   async function setup(billingStatus: BillingStatus): Promise<void> {
     billing = jasmine.createSpyObj<BillingService>(
       'BillingService',
-      ['getStatus', 'loadOffers', 'purchase', 'managementUrl'],
+      ['getStatus', 'loadOffers', 'purchase', 'managementUrl', 'redeemCode'],
       { webPurchaseAllowed: true },
     );
     billing.getStatus.and.returnValue(of(billingStatus));
@@ -101,5 +102,22 @@ describe('PremiumPageComponent', () => {
     await setup(status({ billing_available: false }));
     expect(fixture.nativeElement.querySelector('.buy-button')).toBeNull();
     expect(fixture.nativeElement.textContent).toContain('in Kürze');
+  });
+
+  it('redeems a promo code and shows the promo status', async () => {
+    await setup(status());
+    billing.redeemCode.and.returnValue(of(status({
+      premium: true,
+      promo: { premium_until: '2027-03-09T10:00:00Z' },
+    })));
+    const component = fixture.componentInstance;
+    component.promoCode = ' bazkit-test ';
+    component.redeem();
+    fixture.detectChanges();
+
+    expect(billing.redeemCode).toHaveBeenCalledWith('bazkit-test');
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Freischalt-Code aktiv bis');
+    expect(text).toContain('09.03.2027');
   });
 });
