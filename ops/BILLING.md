@@ -56,12 +56,10 @@ REVENUECAT_ENTITLEMENT=bazkit_premium
 REVENUECAT_ACCEPT_SANDBOX=True      # nur während der Testphase
 ```
 
-Danach:
-
-```bash
-cd /opt/bazkit
-docker compose up -d --force-recreate backend
-```
+Danach das letzte Deployment in GitHub Actions erneut ausführen ("Re-run all
+jobs"). **Nicht** `docker compose up --force-recreate backend` von Hand: Der
+OpenAI-Schlüssel steht nicht in der `.env`, sondern kommt nur beim Deploy aus
+den GitHub-Secrets; ein manueller Neustart würde ihn leeren.
 
 ## 5. Testkauf (Sandbox)
 
@@ -80,7 +78,7 @@ docker compose up -d --force-recreate backend
 1. In RevenueCat den Produktions-Key der Web-Billing-App verwenden.
 2. `.env`: `REVENUECAT_WEB_API_KEY=<Produktions-Key>`,
    `REVENUECAT_ACCEPT_SANDBOX=False`, `PREMIUM_ENFORCEMENT_ENABLED=True`.
-3. Backend neu erstellen (siehe oben).
+3. Deployment erneut ausführen (siehe oben).
 
 Ab jetzt gelten die Grenzen des Basistarifs für alle ohne Abo. Einzelnen
 Konten kann man im Django-Admin (Benutzereinstellungen → „premium active“)
@@ -88,5 +86,5 @@ Premium manuell schenken, z. B. Testern.
 
 ## Zurückrollen
 
-`PREMIUM_ENFORCEMENT_ENABLED=False` setzen und das Backend neu erstellen. Dann
+`PREMIUM_ENFORCEMENT_ENABLED=False` setzen und das Deployment erneut ausführen. Dann
 hat wieder jeder alles; laufende Abos bleiben in RevenueCat bestehen.
