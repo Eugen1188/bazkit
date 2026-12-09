@@ -19,7 +19,7 @@ type LegalPage = 'impressum' | 'datenschutz' | 'agb';
 })
 export class LegalPageComponent {
   /** Telefonnummer für die Widerrufsbelehrung (Pflichtangabe). */
-  readonly legalPhone = '+49 PLATZHALTER';
+  readonly legalPhone = '+49 176 43898165';
 
   page: LegalPage = 'impressum';
   readonly backTarget: string;
