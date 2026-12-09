@@ -21,7 +21,7 @@ class BillingEventAdmin(admin.ModelAdmin):
 
 @admin.register(CancellationRequest)
 class CancellationRequestAdmin(admin.ModelAdmin):
-    list_display = ("created_at", "email", "cancellation_type", "status", "effective_at")
-    list_filter = ("status", "cancellation_type")
+    list_display = ("created_at", "kind", "email", "contract", "status", "effective_at", "detail")
+    list_filter = ("kind", "status", "cancellation_type")
     search_fields = ("email", "name")
     readonly_fields = ("created_at",)

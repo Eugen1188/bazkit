@@ -484,7 +484,7 @@ AI_RECIPE_FREE_MONTHLY_LIMIT = int(
 AI_RECIPE_PREMIUM_MONTHLY_LIMIT = int(
     os.getenv("AI_RECIPE_PREMIUM_MONTHLY_LIMIT", "50")
 )
-LEGAL_TERMS_VERSION = os.getenv("LEGAL_TERMS_VERSION", "2026-10-01")
+LEGAL_TERMS_VERSION = os.getenv("LEGAL_TERMS_VERSION", "2026-12-09")
 
 
 # ==========================================

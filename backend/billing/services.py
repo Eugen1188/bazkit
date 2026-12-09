@@ -263,6 +263,12 @@ def send_cancellation_confirmation(request_obj):
             f"Dein Abo endet am {_format_date(request_obj.effective_at)}. Bis dahin kannst du "
             "Premium weiter nutzen. Es wird nichts mehr abgebucht."
         )
+        if "year" in (request_obj.detail or ""):
+            lines.append(
+                "Hat sich dein Jahresabo bereits über das erste Jahr hinaus verlängert, endet "
+                "es spätestens einen Monat nach Eingang dieser Kündigung. Den bereits bezahlten "
+                "Betrag für die Zeit danach erstatten wir dir anteilig."
+            )
     elif request_obj.status == CancellationRequest.STATUS_STORE:
         lines.append(
             "Dein Abo wurde über den App Store bzw. Google Play abgeschlossen. Diese Abos "
@@ -314,6 +320,14 @@ def handle_cancellation(*, name, email, cancellation_type, reason, user=None):
             logger.warning("Automatische Kündigung fehlgeschlagen: %s", exc)
             status, detail = CancellationRequest.STATUS_MANUAL, str(exc)[:255]
 
+    if user is not None and status == CancellationRequest.STATUS_CANCELLED:
+        product_id = getattr(getattr(user, "billing_account", None), "product_id", "") or ""
+        if "year" in product_id.lower():
+            detail = (
+                "yearly: Falls bereits über das 1. Jahr verlängert, Vertragsende = Eingang + "
+                "1 Monat und Rest anteilig in Stripe erstatten (§ 309 Nr. 9 BGB)."
+            )
+
     request_obj = CancellationRequest.objects.create(
         user=user,
         name=name,
@@ -325,4 +339,105 @@ def handle_cancellation(*, name, email, cancellation_type, reason, user=None):
         detail=detail,
     )
     send_cancellation_confirmation(request_obj)
+    return request_obj
+
+
+# ------------------------------------------------------------------
+# Widerruf (§ 356a BGB)
+# ------------------------------------------------------------------
+
+WITHDRAWAL_CONTRACTS = {
+    "premium_monthly": "bazkit Premium – Monatsabo",
+    "premium_yearly": "bazkit Premium – Jahresabo",
+    "premium": "bazkit Premium (Laufzeit nicht angegeben)",
+}
+
+
+def send_withdrawal_confirmation(request_obj):
+    """Eingangsbestätigung nach § 356a Abs. 3 BGB: Inhalt der Erklärung sowie
+    Datum und Uhrzeit des Eingangs, auf einem dauerhaften Datenträger."""
+    received = timezone.localtime(request_obj.created_at).strftime("%d.%m.%Y um %H:%M:%S Uhr")
+    lines = [
+        f"Hallo {request_obj.name},",
+        "",
+        f"wir haben deinen Widerruf am {received} erhalten.",
+        "",
+        "Inhalt deiner Widerrufserklärung:",
+        f"- Name: {request_obj.name}",
+        f"- Vertrag: {request_obj.contract}",
+        f"- E-Mail-Adresse für diese Bestätigung: {request_obj.email}",
+        "- Erklärung: Hiermit widerrufe ich den genannten Vertrag.",
+        "",
+        "Wir erstatten dir alle erhaltenen Zahlungen unverzüglich, spätestens binnen "
+        "14 Tagen, über dasselbe Zahlungsmittel. Hast du verlangt, dass wir schon "
+        "während der Widerrufsfrist mit der Leistung beginnen, ziehen wir einen "
+        "anteiligen Betrag für die bis heute genutzte Zeit ab.",
+    ]
+    if request_obj.status == CancellationRequest.STATUS_STORE:
+        lines += [
+            "",
+            "Dein Abo wurde über den App Store bzw. Google Play abgeschlossen. Den Widerruf "
+            "bzw. die Erstattung musst du dort beantragen (Apple: reportaproblem.apple.com, "
+            "Google: im Google Play Store unter Zahlungen und Abos).",
+        ]
+    elif request_obj.status == CancellationRequest.STATUS_NO_SUBSCRIPTION:
+        lines += [
+            "",
+            "Zu dieser E-Mail-Adresse haben wir kein laufendes Abo gefunden. Wir prüfen deinen "
+            "Widerruf und melden uns, falls wir weitere Angaben brauchen.",
+        ]
+    lines += ["", "Viele Grüße", "bazkit"]
+
+    try:
+        EmailMessage(
+            subject="Eingangsbestätigung deines Widerrufs – bazkit Premium",
+            body="\n".join(lines),
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            to=[request_obj.email],
+            bcc=[settings.CONTACT_EMAIL] if settings.CONTACT_EMAIL else None,
+            reply_to=[settings.CONTACT_EMAIL] if settings.CONTACT_EMAIL else None,
+        ).send(fail_silently=False)
+        return True
+    except Exception:
+        logger.exception(
+            "Widerrufsbestätigung konnte nicht gesendet werden",
+            extra={"monitoring_source": "email"},
+        )
+        return False
+
+
+def handle_withdrawal(*, name, email, contract_key, user=None):
+    """Nimmt einen Widerruf an. Die Verlängerung des Web-Abos wird sofort
+    beendet; die Erstattung (ggf. anteilig) erfolgt manuell in Stripe, deshalb
+    steht der Widerruf danach immer im Admin zur Bearbeitung."""
+    from django.contrib.auth import get_user_model
+
+    if user is None:
+        user = get_user_model().objects.filter(email__iexact=email).first()
+
+    status = CancellationRequest.STATUS_NO_SUBSCRIPTION
+    effective_at = None
+    detail = "Widerruf: Zahlung in Stripe erstatten (ggf. anteilig) und Zugang beenden."
+    if user is not None:
+        try:
+            status, effective_at, _ = cancel_web_subscription(get_account(user))
+        except revenuecat.RevenueCatError as exc:
+            logger.warning("Abo bei Widerruf nicht kündbar: %s", exc)
+            status = CancellationRequest.STATUS_MANUAL
+        if status == CancellationRequest.STATUS_CANCELLED:
+            # Kündigung allein reicht beim Widerruf nicht: die Erstattung fehlt noch.
+            status = CancellationRequest.STATUS_MANUAL
+
+    request_obj = CancellationRequest.objects.create(
+        user=user,
+        kind=CancellationRequest.KIND_WITHDRAWAL,
+        name=name,
+        email=email,
+        contract=WITHDRAWAL_CONTRACTS.get(contract_key, WITHDRAWAL_CONTRACTS["premium"]),
+        cancellation_type="",
+        status=status,
+        effective_at=effective_at,
+        detail=detail,
+    )
+    send_withdrawal_confirmation(request_obj)
     return request_obj

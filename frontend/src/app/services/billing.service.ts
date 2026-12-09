@@ -45,6 +45,12 @@ export interface CancellationPayload {
   reason?: string;
 }
 
+export interface WithdrawalPayload {
+  name: string;
+  email: string;
+  contract: 'premium_monthly' | 'premium_yearly' | 'premium';
+}
+
 export type PurchaseOutcome = 'purchased' | 'cancelled';
 
 // Nur der Typ, damit das RevenueCat-SDK (rund 1 MB) erst auf der
@@ -91,6 +97,12 @@ export class BillingService {
 
   cancel(payload: CancellationPayload): Observable<{ message: string }> {
     return this.http.post<{ message: string }>(`${this.apiUrl}/cancellations/`, payload);
+  }
+
+  withdraw(payload: WithdrawalPayload): Observable<{ message: string; received_at: string }> {
+    return this.http.post<{ message: string; received_at: string }>(
+      `${this.apiUrl}/withdrawals/`, payload,
+    );
   }
 
   /**

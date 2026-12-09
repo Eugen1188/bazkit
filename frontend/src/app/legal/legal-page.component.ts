@@ -18,6 +18,9 @@ type LegalPage = 'impressum' | 'datenschutz' | 'agb';
   styleUrl: './legal-page.component.scss',
 })
 export class LegalPageComponent {
+  /** Telefonnummer für die Widerrufsbelehrung (Pflichtangabe). */
+  readonly legalPhone = '+49 176 43898165';
+
   page: LegalPage = 'impressum';
   readonly backTarget: string;
   readonly backLabel: string;
