@@ -115,7 +115,12 @@ class CancellationView(APIView):
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
         user = request.user if getattr(request.user, "is_authenticated", False) else None
-        email = user.email if user is not None else data["email"]
+        email = user.email if user is not None else data.get("email", "")
+        if not email:
+            return Response(
+                {"email": ["Bitte gib die E-Mail-Adresse deines bazkit-Kontos an."]},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         services.handle_cancellation(
             name=data["name"],
             email=email,

@@ -224,6 +224,30 @@ class BillingEndpointTests(TestCase):
         self.assertFalse(account.will_renew)
         self.assertTrue(user_has_premium(self.user))
 
+    def test_logged_in_cancellation_without_email_field(self):
+        BillingAccount.objects.create(
+            user=self.user,
+            premium_until=timezone.now() + timedelta(days=10),
+            store="rc_billing",
+            subscription_id="sub_123",
+            will_renew=True,
+        )
+        self.client.force_authenticate(self.user)
+        with patch.object(revenuecat, "cancel_subscription", return_value={}):
+            response = self.client.post(
+                reverse("billing-cancellation"),
+                {"name": "Max", "email": "", "cancellation_type": "ordinary"},
+                format="json",
+            )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(CancellationRequest.objects.get().email, "max@example.com")
+
+    def test_anonymous_cancellation_requires_email(self):
+        response = self.client.post(
+            reverse("billing-cancellation"), {"name": "Niemand", "email": ""}, format="json"
+        )
+        self.assertEqual(response.status_code, 400)
+
     def test_anonymous_cancellation_gives_same_answer_for_unknown_email(self):
         response = self.client.post(
             reverse("billing-cancellation"),

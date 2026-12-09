@@ -28,10 +28,7 @@
       <section appUiCard class="premium-card current-plan">
         <h2>Dein Abo</h2>
         <p>
-          Premium ist aktiv
-          @if (status.subscription.premium_until) {
-            bis {{ status.subscription.premium_until | date:'dd.MM.yyyy' }}
-          }.
+          Premium ist aktiv{{ status.subscription.premium_until ? ' bis ' + (status.subscription.premium_until | date:'dd.MM.yyyy') : '' }}.
           @if (status.subscription.will_renew) {
             Es verlängert sich automatisch.
           } @else {
