@@ -32,3 +32,5 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 .confirmation { margin-top: 8px; padding: 18px; border: 1px solid var(--color-primary); border-radius: 12px; background: var(--color-primary-soft-bg); }
 :host-context([data-theme='dark']) .confirmation { background: rgba(139, 163, 149, 0.16); }
 :host-context([data-theme='dark']) .error { color: #e08a84; }
+select { width: 100%; padding: 11px 12px; border: 1px solid var(--color-border); border-radius: 9px; background: var(--color-surface); color: var(--color-text-primary); font: inherit; font-size: 14px; }
+.hint a { color: var(--color-primary); font-weight: 650; }

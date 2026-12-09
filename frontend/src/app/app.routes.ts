@@ -55,6 +55,10 @@ import {
 } from './premium/premium-page.component';
 
 import {
+  WithdrawalPageComponent
+} from './withdrawal/withdrawal-page.component';
+
+import {
   SavedListDetailComponent
 } from './saved-list/saved-list-detail/saved-list-detail.component';
 
@@ -159,6 +163,10 @@ export const routes:
     {
       path: 'kuendigen',
       component: CancellationPageComponent
+    },
+    {
+      path: 'widerrufen',
+      component: WithdrawalPageComponent
     },
 
     {

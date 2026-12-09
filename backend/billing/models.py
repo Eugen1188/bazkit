@@ -76,7 +76,15 @@ class BillingEvent(models.Model):
 
 
 class CancellationRequest(models.Model):
-    """Kündigung über den Kündigungsbutton (§ 312k BGB)."""
+    """Kündigung (§ 312k BGB) oder Widerruf (§ 356a BGB) über die Schaltflächen
+    „Verträge hier kündigen“ bzw. „Vertrag widerrufen“."""
+
+    KIND_CANCELLATION = "cancellation"
+    KIND_WITHDRAWAL = "withdrawal"
+    KIND_CHOICES = [
+        (KIND_CANCELLATION, "Kündigung"),
+        (KIND_WITHDRAWAL, "Widerruf"),
+    ]
 
     TYPE_ORDINARY = "ordinary"
     TYPE_EXTRAORDINARY = "extraordinary"
@@ -103,10 +111,12 @@ class CancellationRequest(models.Model):
         on_delete=models.SET_NULL,
         related_name="cancellation_requests",
     )
+    kind = models.CharField(max_length=20, choices=KIND_CHOICES, default=KIND_CANCELLATION)
+    contract = models.CharField(max_length=120, blank=True)
     name = models.CharField(max_length=150)
     email = models.EmailField()
     cancellation_type = models.CharField(
-        max_length=20, choices=TYPE_CHOICES, default=TYPE_ORDINARY
+        max_length=20, choices=TYPE_CHOICES, default=TYPE_ORDINARY, blank=True
     )
     reason = models.TextField(blank=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_MANUAL)
@@ -116,8 +126,8 @@ class CancellationRequest(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
-        verbose_name = "Kündigung"
-        verbose_name_plural = "Kündigungen"
+        verbose_name = "Kündigung/Widerruf"
+        verbose_name_plural = "Kündigungen und Widerrufe"
 
     def __str__(self):
-        return f"{self.email} ({self.get_status_display()})"
+        return f"{self.get_kind_display()}: {self.email} ({self.get_status_display()})"

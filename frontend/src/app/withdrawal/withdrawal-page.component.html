@@ -1,0 +1,75 @@
+<div class="cancel-page">
+  <header class="cancel-header">
+    <a class="cancel-logo" routerLink="/" aria-label="Zur bazkit Startseite">
+      <app-brand-logo></app-brand-logo>
+    </a>
+    <a class="back-link" [routerLink]="backTarget">Zurück</a>
+  </header>
+
+  <main class="cancel-card">
+    <span class="eyebrow">bazkit Premium</span>
+    <h1>Vertrag widerrufen</h1>
+
+    @if (confirmation) {
+      <div class="confirmation" role="status">
+        <h2>Widerruf eingegangen</h2>
+        <p>
+          Eingegangen am {{ submittedAt | date:'dd.MM.yyyy' }} um
+          {{ submittedAt | date:'HH:mm' }} Uhr.
+        </p>
+        <p>{{ confirmation }}</p>
+      </div>
+    } @else {
+      <p>
+        Innerhalb von 14 Tagen nach Abschluss kannst du deinen Vertrag über bazkit Premium
+        ohne Angabe von Gründen widerrufen. Einen Grund musst du nicht angeben.
+      </p>
+      <p class="hint">
+        Abos aus dem App Store oder von Google Play rechnen Apple bzw. Google ab; dort
+        beantragst du auch die Erstattung. Möchtest du das Abo nur zum Laufzeitende beenden,
+        nutze <a routerLink="/kuendigen">Verträge hier kündigen</a>.
+      </p>
+
+      <form (ngSubmit)="submit()" #withdrawForm="ngForm">
+        <label>
+          Vor- und Nachname
+          <input name="name" [(ngModel)]="form.name" maxlength="150" autocomplete="name" required />
+        </label>
+
+        <label>
+          Welcher Vertrag?
+          <select name="contract" [(ngModel)]="form.contract">
+            <option value="premium">bazkit Premium</option>
+            <option value="premium_monthly">bazkit Premium – Monatsabo</option>
+            <option value="premium_yearly">bazkit Premium – Jahresabo</option>
+          </select>
+        </label>
+
+        @if (!loggedIn) {
+          <label>
+            E-Mail-Adresse für die Eingangsbestätigung
+            <input
+              name="email"
+              type="email"
+              [(ngModel)]="form.email"
+              maxlength="254"
+              autocomplete="email"
+              required
+              email
+            />
+          </label>
+        } @else {
+          <p class="hint">Du bist angemeldet. Die Bestätigung geht an die E-Mail-Adresse deines Kontos.</p>
+        }
+
+        @if (error) {
+          <p class="error" role="alert">{{ error }}</p>
+        }
+
+        <button type="submit" [disabled]="sending || withdrawForm.invalid || (!loggedIn && !form.email)">
+          {{ sending ? 'Wird übermittelt …' : 'Widerruf bestätigen' }}
+        </button>
+      </form>
+    }
+  </main>
+</div>

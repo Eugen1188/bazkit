@@ -11,6 +11,7 @@
       <a routerLink="/impressum" routerLinkActive="active">Impressum</a>
       <a routerLink="/datenschutz" routerLinkActive="active">Datenschutz</a>
       <a routerLink="/agb" routerLinkActive="active">Nutzungsbedingungen</a>
+      <a routerLink="/agb" fragment="widerruf">Widerrufsbelehrung</a>
     </nav>
 
     <article class="legal-card" *ngIf="page === 'impressum'">
@@ -94,7 +95,7 @@
     <article class="legal-card" *ngIf="page === 'datenschutz'">
       <span class="eyebrow">Schutz deiner Daten</span>
       <h1>Datenschutzerklärung</h1>
-      <p class="updated">Stand: 1. Oktober 2026</p>
+      <p class="updated">Stand: 9. Dezember 2026</p>
 
       <section>
         <h2>1. Verantwortlicher</h2>
@@ -196,14 +197,28 @@
           Die Zahlung wickelt Stripe Payments Europe, Limited (Dublin, Irland) ab.
           Zahlungsdaten wie Kartennummern gibst du direkt bei Stripe ein; wir erhalten
           sie nicht. Das Abo verwaltet RevenueCat, Inc. (USA) als Auftragsverarbeiter;
-          für Übermittlungen in die USA werden Standardvertragsklauseln bzw. das
-          EU-US Data Privacy Framework genutzt. Abos aus der iOS- oder Android-App
+          für Übermittlungen in die USA werden die EU-Standardvertragsklauseln
+          eingesetzt. Abos aus der iOS- oder Android-App
           rechnen Apple bzw. Google in eigener Verantwortung ab.
         </p>
         <p>
-          Kündigungen über „Verträge hier kündigen“ speichern wir mit Name,
-          E-Mail-Adresse, Art der Kündigung und Zeitpunkt, um sie bearbeiten und
-          nachweisen zu können.
+          Kündigungen über „Verträge hier kündigen“ und Widerrufe über „Vertrag
+          widerrufen“ speichern wir mit Name, E-Mail-Adresse, betroffenem Vertrag, Art
+          der Erklärung sowie Datum und Uhrzeit des Eingangs. Wir nutzen diese Angaben,
+          um die Erklärung umzusetzen, dir eine Eingangsbestätigung per E-Mail zu senden
+          und den Eingang nachweisen zu können (Art. 6 Abs. 1 lit. b und lit. c DSGVO).
+        </p>
+        <p>
+          Stripe verarbeitet bestimmte Zahlungs- und Gerätedaten (z. B. IP-Adresse)
+          zusätzlich in eigener Verantwortung, etwa zur Betrugsvorbeugung und zur
+          Erfüllung gesetzlicher Pflichten. Näheres findest du in der
+          Datenschutzerklärung von Stripe.
+        </p>
+        <p>
+          Vertrags-, Zahlungs- und Kündigungsunterlagen bewahren wir so lange auf, wie es
+          gesetzliche Aufbewahrungspflichten (insbesondere nach Handels- und
+          Steuerrecht, in der Regel bis zu zehn Jahre) oder die Verjährungsfristen für
+          mögliche Ansprüche erfordern.
         </p>
       </section>
       <section>
@@ -282,7 +297,7 @@
     <article class="legal-card" *ngIf="page === 'agb'">
       <span class="eyebrow">Regeln für die Nutzung</span>
       <h1>Nutzungsbedingungen</h1>
-      <p class="updated">Version 2026-10-01 · Stand: 1. Oktober 2026</p>
+      <p class="updated">Version 2026-12-09 · Stand: 9. Dezember 2026</p>
 
       <section>
         <h2>1. Anbieter und Geltungsbereich</h2>
@@ -389,84 +404,111 @@
       <section id="premium">
         <h2>11. Premium-Abo</h2>
         <p>
-          Premium kann als Monatsabo oder Jahresabo abgeschlossen werden. Es gelten
-          die vor dem Kauf angezeigten Preise. Als Kleinunternehmer im Sinne von
-          § 19 UStG berechnet der Anbieter keine Umsatzsteuer. Der Vertrag kommt
-          zustande, wenn du auf „Zahlungspflichtig abonnieren“ klickst und die
-          Zahlung im anschließenden Bezahlfenster bestätigst.
+          <strong>Vertragsschluss und Preis.</strong> Premium kann als Monatsabo oder
+          Jahresabo abgeschlossen werden. Es gelten die vor dem Kauf angezeigten Preise.
+          Als Kleinunternehmer im Sinne von § 19 UStG berechnet der Anbieter keine
+          Umsatzsteuer. Mit „Zahlungspflichtig abonnieren“ öffnet sich das Bezahlfenster;
+          der Vertrag kommt zustande, wenn du dort die Zahlung abschließend bestätigst.
+          Das Entgelt wird jeweils zu Beginn eines Abrechnungszeitraums im Voraus fällig.
+          Die Zahlungsabwicklung erfolgt über den Zahlungsdienstleister Stripe, die
+          Abo-Verwaltung über RevenueCat.
         </p>
         <p>
-          Das Monatsabo läuft einen Monat, das Jahresabo zwölf Monate. Das Abo
-          verlängert sich automatisch um die jeweils gleiche Laufzeit, wenn es nicht
-          vor Ablauf gekündigt wird. Der Preis wird zu Beginn jeder Laufzeit im Voraus
-          abgebucht. Die Zahlungsabwicklung erfolgt über den Zahlungsdienstleister
-          Stripe; die Abo-Verwaltung über RevenueCat.
+          <strong>Monatsabo.</strong> Das Monatsabo läuft zunächst einen Monat und
+          verlängert sich danach auf unbestimmte Zeit. Es kann jederzeit zum Ende des
+          jeweils laufenden Abrechnungsmonats gekündigt werden.
         </p>
         <p>
-          Du kannst jederzeit zum Ende der laufenden Laufzeit kündigen, zum Beispiel
-          über die Schaltfläche „Verträge hier kündigen“, in den Einstellungen oder
-          per E-Mail. Bereits bezahlte Laufzeiten werden nicht anteilig erstattet,
-          soweit kein Widerruf und kein gesetzlicher Anspruch besteht. Das Recht zur
-          außerordentlichen Kündigung aus wichtigem Grund bleibt unberührt.
+          <strong>Jahresabo.</strong> Das Jahresabo hat eine Erstlaufzeit von zwölf
+          Monaten und kann jederzeit bis zum Ende der Erstlaufzeit gekündigt werden.
+          Wird es nicht gekündigt, verlängert es sich auf unbestimmte Zeit und kann dann
+          jederzeit mit einer Frist von einem Monat gekündigt werden. Das Entgelt wird
+          auch nach der Erstlaufzeit jährlich im Voraus berechnet; endet der Vertrag vor
+          Ablauf eines bereits bezahlten Jahres, erstatten wir den Anteil für die Zeit
+          nach Vertragsende.
         </p>
         <p>
-          In der iOS- oder Android-App abgeschlossene Abos werden über Apple bzw.
-          Google abgerechnet. Für sie gelten zusätzlich deren Bedingungen; sie werden
-          in den Abo-Einstellungen des jeweiligen Geräts verwaltet und gekündigt.
+          <strong>Kündigung.</strong> Du kannst über die Schaltfläche
+          „Verträge hier kündigen“, in den Einstellungen oder per E-Mail kündigen. Bis
+          zum Vertragsende bleibt Premium aktiv. Soweit nicht anders geregelt, werden
+          bereits bezahlte Zeiträume nicht anteilig erstattet; gesetzliche Rechte,
+          insbesondere das Widerrufsrecht, bleiben unberührt. Das Recht zur
+          außerordentlichen Kündigung aus wichtigem Grund bleibt für beide Seiten
+          unberührt.
         </p>
         <p>
-          Preisänderungen für laufende Abos werden mindestens sechs Wochen vor ihrem
-          Wirksamwerden per E-Mail angekündigt und gelten erst ab der nächsten
-          Laufzeit. Du kannst bis dahin kündigen.
+          <strong>Preisänderungen.</strong> Preise für laufende Abos ändern wir nur mit
+          deiner ausdrücklichen Zustimmung. Stimmst du einer angekündigten Preisänderung
+          nicht zu, läuft dein Abo zum bisherigen Preis weiter; wir können es dann mit
+          einer Frist von einem Monat zum Ende eines Abrechnungszeitraums kündigen.
+        </p>
+        <p>
+          <strong>Abos über Apple und Google.</strong> In der iOS- oder Android-App
+          abgeschlossene Abos werden über Apple bzw. Google abgerechnet. Für sie gelten
+          zusätzlich deren Bedingungen; sie werden in den Abo-Einstellungen des
+          jeweiligen Geräts verwaltet und gekündigt.
         </p>
       </section>
       <section id="widerruf">
         <h2>12. Widerrufsbelehrung</h2>
+        <p>Verbrauchern steht ein Widerrufsrecht nach folgender Maßgabe zu:</p>
         <p><strong>Widerrufsrecht</strong></p>
         <p>
-          Du hast das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen
-          Vertrag zu widerrufen. Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag
-          des Vertragsabschlusses.
+          Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen
+          Vertrag zu widerrufen.
+        </p>
+        <p>Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag des Vertragsabschlusses.</p>
+        <p>
+          Um Ihr Widerrufsrecht auszuüben, müssen Sie uns (Eugen Ferchow,
+          Marianne-Kirchgessnerstr. 2, 76646 Bruchsal, Deutschland, Telefon:
+          {{ legalPhone }}, E-Mail: kontakt&#64;ferchow-eugen.de) mittels einer eindeutigen
+          Erklärung (z. B. ein mit der Post versandter Brief oder E-Mail) über Ihren
+          Entschluss, diesen Vertrag zu widerrufen, informieren. Sie können dafür das
+          beigefügte Muster-Widerrufsformular verwenden, das jedoch nicht vorgeschrieben
+          ist.
         </p>
         <p>
-          Um dein Widerrufsrecht auszuüben, musst du uns (Eugen Ferchow,
-          Marianne-Kirchgessnerstr. 2, 76646 Bruchsal, Deutschland, E-Mail:
-          kontakt&#64;ferchow-eugen.de) mittels einer eindeutigen Erklärung (z. B. ein
-          mit der Post versandter Brief oder eine E-Mail) über deinen Entschluss,
-          diesen Vertrag zu widerrufen, informieren. Du kannst dafür das unten
-          stehende Muster-Widerrufsformular verwenden, das jedoch nicht
-          vorgeschrieben ist. Zur Wahrung der Widerrufsfrist reicht es aus, dass du
-          die Mitteilung über die Ausübung des Widerrufsrechts vor Ablauf der
-          Widerrufsfrist absendest.
+          Sie können Ihr Widerrufsrecht auch online unter
+          <a routerLink="/widerrufen">https://bazkit.de/widerrufen</a> („Vertrag
+          widerrufen“) ausüben. Wir übermitteln Ihnen dann unverzüglich (z. B. per
+          E-Mail) eine Eingangsbestätigung über den Inhalt Ihres Widerrufs sowie Datum
+          und Uhrzeit seines Eingangs.
+        </p>
+        <p>
+          Zur Wahrung der Widerrufsfrist reicht es aus, dass Sie die Mitteilung über die
+          Ausübung des Widerrufsrechts vor Ablauf der Widerrufsfrist absenden.
         </p>
         <p><strong>Folgen des Widerrufs</strong></p>
         <p>
-          Wenn du diesen Vertrag widerrufst, haben wir dir alle Zahlungen, die wir
-          von dir erhalten haben, unverzüglich und spätestens binnen vierzehn Tagen
-          ab dem Tag zurückzuzahlen, an dem die Mitteilung über deinen Widerruf
-          dieses Vertrags bei uns eingegangen ist. Für diese Rückzahlung verwenden
-          wir dasselbe Zahlungsmittel, das du bei der ursprünglichen Transaktion
-          eingesetzt hast, es sei denn, mit dir wurde ausdrücklich etwas anderes
-          vereinbart; in keinem Fall werden dir wegen dieser Rückzahlung Entgelte
-          berechnet.
+          Wenn Sie diesen Vertrag widerrufen, haben wir Ihnen alle Zahlungen, die wir von
+          Ihnen erhalten haben, einschließlich der Lieferkosten (mit Ausnahme der
+          zusätzlichen Kosten, die sich daraus ergeben, dass Sie eine andere Art der
+          Lieferung als die von uns angebotene, günstigste Standardlieferung gewählt
+          haben), unverzüglich und spätestens binnen vierzehn Tagen ab dem Tag
+          zurückzuzahlen, an dem die Mitteilung über Ihren Widerruf dieses Vertrags bei
+          uns eingegangen ist. Für diese Rückzahlung verwenden wir dasselbe
+          Zahlungsmittel, das Sie bei der ursprünglichen Transaktion eingesetzt haben, es
+          sei denn, mit Ihnen wurde ausdrücklich etwas anderes vereinbart; in keinem Fall
+          werden Ihnen wegen dieser Rückzahlung Entgelte berechnet.
         </p>
         <p>
-          Hast du verlangt, dass die Dienstleistungen während der Widerrufsfrist
-          beginnen sollen, so hast du uns einen angemessenen Betrag zu zahlen, der
-          dem Anteil der bis zu dem Zeitpunkt, zu dem du uns von der Ausübung des
-          Widerrufsrechts hinsichtlich dieses Vertrags unterrichtest, bereits
-          erbrachten Dienstleistungen im Vergleich zum Gesamtumfang der im Vertrag
-          vorgesehenen Dienstleistungen entspricht.
+          Haben Sie verlangt, dass die Dienstleistungen während der Widerrufsfrist
+          beginnen sollen, so haben Sie uns einen angemessenen Betrag zu zahlen, der dem
+          Anteil der bis zu dem Zeitpunkt, zu dem Sie uns von der Ausübung des
+          Widerrufsrechts hinsichtlich dieses Vertrags unterrichten, bereits erbrachten
+          Dienstleistungen im Vergleich zum Gesamtumfang der im Vertrag vorgesehenen
+          Dienstleistungen entspricht.
         </p>
         <p><strong>Muster-Widerrufsformular</strong></p>
         <p>
-          (Wenn du den Vertrag widerrufen willst, dann fülle bitte dieses Formular
-          aus und sende es zurück.)<br />
-          – An Eugen Ferchow, Marianne-Kirchgessnerstr. 2, 76646 Bruchsal,
-          kontakt&#64;ferchow-eugen.de:<br />
-          – Hiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen
-          Vertrag über die Erbringung der folgenden Dienstleistung: bazkit Premium<br />
-          – Bestellt am (*)<br />
+          (Wenn Sie den Vertrag widerrufen wollen, dann füllen Sie bitte dieses Formular
+          aus und senden Sie es zurück.)<br />
+          – An Eugen Ferchow, Marianne-Kirchgessnerstr. 2, 76646 Bruchsal, Deutschland,
+          E-Mail: kontakt&#64;ferchow-eugen.de:<br />
+          – Hiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag
+          über den Kauf der folgenden Waren (*)/die Erbringung der folgenden
+          Dienstleistung (*)<br />
+          – Bestellt am (*)/erhalten am (*)<br />
           – Name des/der Verbraucher(s)<br />
           – Anschrift des/der Verbraucher(s)<br />
           – Unterschrift des/der Verbraucher(s) (nur bei Mitteilung auf Papier)<br />
@@ -481,6 +523,7 @@
       <a routerLink="/datenschutz">Datenschutz</a>
       <a routerLink="/agb">Nutzungsbedingungen</a>
       <a routerLink="/kuendigen">Verträge hier kündigen</a>
+      <a routerLink="/widerrufen">Vertrag widerrufen</a>
     </footer>
   </main>
 </div>

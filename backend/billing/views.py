@@ -10,7 +10,7 @@ from rest_framework.views import APIView
 from users.entitlements import premium_enforcement_enabled, user_has_premium
 
 from . import revenuecat, services
-from .serializers import CancellationRequestSerializer
+from .serializers import CancellationRequestSerializer, WithdrawalRequestSerializer
 from .throttles import BillingSyncThrottle, CancellationThrottle
 
 logger = logging.getLogger(__name__)
@@ -136,6 +136,42 @@ class CancellationView(APIView):
                     "Deine Kündigung ist eingegangen. Die Bestätigung mit Datum und "
                     "Uhrzeit haben wir an deine E-Mail-Adresse geschickt."
                 ),
+            },
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class WithdrawalView(APIView):
+    """Widerrufsfunktion nach § 356a BGB („Vertrag widerrufen“). Auch ohne
+    Anmeldung erreichbar."""
+
+    permission_classes = []
+    throttle_classes = [CancellationThrottle]
+
+    def get_throttles(self):
+        return super().get_throttles() if _throttles_enabled() else []
+
+    def post(self, request):
+        serializer = WithdrawalRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        user = request.user if getattr(request.user, "is_authenticated", False) else None
+        email = user.email if user is not None else data.get("email", "")
+        if not email:
+            return Response(
+                {"email": ["Bitte gib die E-Mail-Adresse für die Eingangsbestätigung an."]},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        request_obj = services.handle_withdrawal(
+            name=data["name"], email=email, contract_key=data["contract"], user=user
+        )
+        return Response(
+            {
+                "message": (
+                    "Dein Widerruf ist eingegangen. Die Eingangsbestätigung mit Datum und "
+                    "Uhrzeit haben wir an deine E-Mail-Adresse geschickt."
+                ),
+                "received_at": request_obj.created_at,
             },
             status=status.HTTP_201_CREATED,
         )

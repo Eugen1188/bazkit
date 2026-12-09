@@ -96,8 +96,10 @@ export class PremiumPageComponent implements OnInit {
 
   planTerm(plan: BillingPlan): string {
     return plan === 'yearly'
-      ? 'Laufzeit 12 Monate, verlängert sich automatisch um jeweils 12 Monate.'
-      : 'Laufzeit 1 Monat, verlängert sich automatisch um jeweils 1 Monat.';
+      ? 'Erstlaufzeit 12 Monate, bis zum Ende der Erstlaufzeit jederzeit kündbar. '
+        + 'Danach läuft das Abo unbefristet weiter, ist jederzeit mit einem Monat Frist kündbar '
+        + 'und wird jährlich im Voraus berechnet; zu viel Bezahltes erstatten wir anteilig.'
+      : 'Läuft monatlich und ist jederzeit zum Ende des laufenden Monats kündbar.';
   }
 
   load(): void {

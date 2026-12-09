@@ -6,6 +6,7 @@ from .views import (
     BillingSyncView,
     CancellationView,
     RevenueCatWebhookView,
+    WithdrawalView,
 )
 
 urlpatterns = [
@@ -13,5 +14,6 @@ urlpatterns = [
     path("sync/", BillingSyncView.as_view(), name="billing-sync"),
     path("manage-url/", BillingManageUrlView.as_view(), name="billing-manage-url"),
     path("cancellations/", CancellationView.as_view(), name="billing-cancellation"),
+    path("withdrawals/", WithdrawalView.as_view(), name="billing-withdrawal"),
     path("revenuecat/webhook/", RevenueCatWebhookView.as_view(), name="billing-revenuecat-webhook"),
 ]

@@ -297,3 +297,55 @@ class BillingEndpointTests(TestCase):
 
         UserSettings.objects.update_or_create(user=self.user, defaults={"premium_active": True})
         self.assertTrue(user_has_premium(self.user))
+
+
+@override_settings(
+    REVENUECAT_SECRET_API_KEY="sk_test",
+    REVENUECAT_PROJECT_ID="proj1",
+    AUTH_THROTTLES_ENABLED=False,
+    CONTACT_EMAIL="kontakt@example.com",
+)
+class WithdrawalTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.user = User.objects.create_user(
+            username="lena", email="lena@example.com", password="secret-pass-123"
+        )
+
+    def test_anonymous_withdrawal_sends_confirmation_with_content_and_time(self):
+        BillingAccount.objects.create(
+            user=self.user,
+            premium_until=timezone.now() + timedelta(days=20),
+            store="rc_billing",
+            subscription_id="sub_9",
+            will_renew=True,
+        )
+        with patch.object(revenuecat, "cancel_subscription", return_value={}) as cancel:
+            response = self.client.post(
+                reverse("billing-withdrawal"),
+                {"name": "Lena Test", "email": "LENA@example.com", "contract": "premium_monthly"},
+                format="json",
+            )
+        self.assertEqual(response.status_code, 201)
+        cancel.assert_called_once_with("sub_9")
+        request_obj = CancellationRequest.objects.get()
+        self.assertEqual(request_obj.kind, CancellationRequest.KIND_WITHDRAWAL)
+        # Erstattung ist immer Handarbeit.
+        self.assertEqual(request_obj.status, CancellationRequest.STATUS_MANUAL)
+        body = mail.outbox[0].body
+        self.assertIn("Monatsabo", body)
+        self.assertIn("Uhr", body)
+        self.assertIn("widerrufe", body)
+
+    def test_withdrawal_does_not_ask_for_a_reason(self):
+        response = self.client.post(
+            reverse("billing-withdrawal"),
+            {"name": "X", "email": "x@example.com", "reason": "egal"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(CancellationRequest.objects.get().reason, "")
+
+    def test_withdrawal_requires_email_without_login(self):
+        response = self.client.post(reverse("billing-withdrawal"), {"name": "X"}, format="json")
+        self.assertEqual(response.status_code, 400)
