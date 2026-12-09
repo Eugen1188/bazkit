@@ -415,3 +415,22 @@ class PromoCodeTests(TestCase):
         self.redeem("CREATOR")
         latest = PromoRedemption.objects.order_by("-premium_until").first()
         self.assertGreater(latest.premium_until, timezone.now() + timedelta(days=115))
+
+
+class PromoCodeCommandTests(TestCase):
+    def test_create_list_disable(self):
+        from io import StringIO
+
+        from django.core.management import call_command
+
+        from .models import PromoCode
+
+        out = StringIO()
+        call_command("promo_codes", "create", "bazkit-test", "--days", "90", "--max", "20", stdout=out)
+        promo = PromoCode.objects.get()
+        self.assertEqual((promo.code, promo.duration_days, promo.max_redemptions), ("BAZKIT-TEST", 90, 20))
+        call_command("promo_codes", "list", stdout=out)
+        self.assertIn("0/20 eingelöst", out.getvalue())
+        call_command("promo_codes", "disable", "BAZKIT-TEST", stdout=out)
+        promo.refresh_from_db()
+        self.assertFalse(promo.active)
