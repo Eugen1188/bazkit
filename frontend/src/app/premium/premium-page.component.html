@@ -50,7 +50,9 @@
               Abo-Einstellungen deines Geräts verwaltet.
             </p>
           }
-          <a class="text-link" routerLink="/kuendigen">Verträge hier kündigen</a>
+          @if (status.subscription.will_renew) {
+            <a class="text-link" routerLink="/kuendigen">Verträge hier kündigen</a>
+          }
         </div>
       </section>
     } @else if (status.promo.premium_until) {
