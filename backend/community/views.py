@@ -197,6 +197,10 @@ class CommunityPostListCreateAPIView(
                 post_type=post_type
             )
 
+        author_id = request.query_params.get("author")
+        if author_id and str(author_id).isdigit():
+            queryset = queryset.filter(author_id=int(author_id))
+
         if search:
 
             queryset = queryset.filter(
@@ -954,3 +958,33 @@ class CommunityBlockAPIView(WriteThrottleMixin, APIView):
             blocked_id=user_id,
         ).delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+
+EDITORIAL_EMAIL_DOMAIN = "@redaktion.bazkit.local"
+
+
+class CommunityUserProfileAPIView(APIView):
+    """Öffentliches Kurzprofil: nur Name, Bild, Mitglied seit und Beiträge.
+
+    E-Mail, Nachname und private Rezepte bleiben verborgen. Gesperrte Konten
+    und Nutzer, die sich gegenseitig blockiert haben, sehen kein Profil.
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, user_id):
+        user = get_user_model().objects.filter(pk=user_id, is_active=True).first()
+        if user is None or user.id in blocked_user_ids(request.user):
+            return Response({"detail": "Profil nicht gefunden."}, status=status.HTTP_404_NOT_FOUND)
+        posts = CommunityPost.objects.filter(author=user)
+        return Response({
+            "id": user.id,
+            "name": user.first_name or user.username,
+            "avatar_url": get_avatar_url(user.avatar_key),
+            "member_since": user.date_joined.date().isoformat(),
+            "is_editorial": user.email.endswith(EDITORIAL_EMAIL_DOMAIN),
+            "is_me": user.id == request.user.id,
+            "post_count": posts.count(),
+            "recipe_count": posts.filter(post_type=CommunityPost.POST_TYPE_RECIPE).count(),
+        })

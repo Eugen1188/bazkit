@@ -363,3 +363,36 @@ class CommunitySnapshotTests(APITestCase):
             ).status_code,
             400,
         )
+
+
+class CommunityUserProfileTests(APITestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.viewer = User.objects.create_user(username="viewer", email="viewer@example.com", password="pw")
+        self.author = User.objects.create_user(
+            username="author", email="author@example.com", password="pw", first_name="Anna", last_name="Geheim",
+        )
+        self.client = APIClient()
+        self.client.force_authenticate(self.viewer)
+        CommunityPost.objects.create(author=self.author, post_type="thread", title="Hallo", content="Text")
+
+    def test_profile_shows_public_data_only(self):
+        response = self.client.get(f"/community/users/{self.author.id}/profile/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["name"], "Anna")
+        self.assertEqual(response.data["post_count"], 1)
+        self.assertNotIn("email", response.data)
+        self.assertNotIn("Geheim", str(response.data))
+
+    def test_blocked_and_inactive_profiles_are_hidden(self):
+        CommunityBlock.objects.create(blocker=self.author, blocked=self.viewer)
+        self.assertEqual(self.client.get(f"/community/users/{self.author.id}/profile/").status_code, 404)
+        CommunityBlock.objects.all().delete()
+        self.author.is_active = False
+        self.author.save()
+        self.assertEqual(self.client.get(f"/community/users/{self.author.id}/profile/").status_code, 404)
+
+    def test_posts_can_be_filtered_by_author(self):
+        CommunityPost.objects.create(author=self.viewer, post_type="thread", title="Andere", content="x")
+        response = self.client.get("/community/posts/", {"author": self.author.id})
+        self.assertEqual([post["id"] for post in response.data], [CommunityPost.objects.get(title="Hallo").id])

@@ -14,7 +14,8 @@ import {
 
 import {
   ActivatedRoute,
-  Router
+  Router,
+  RouterLink
 } from '@angular/router';
 
 import {
@@ -49,7 +50,8 @@ import { PremiumLockComponent } from '../../components/premium-lock/premium-lock
     UiStateComponent,
     UiButtonDirective,
     UiCardDirective,
-    UiDialogDirective
+    UiDialogDirective,
+    RouterLink
   ],
 
   templateUrl:

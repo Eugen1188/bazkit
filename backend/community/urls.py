@@ -12,6 +12,7 @@ from .views import (
     CommunityRatingAPIView,
     CommunityReportAPIView,
     CommunityShareOptionsAPIView,
+    CommunityUserProfileAPIView,
 )
 
 
@@ -21,6 +22,12 @@ urlpatterns = [
         "blocks/",
         CommunityBlockedUsersAPIView.as_view(),
         name="community-blocked-users"
+    ),
+
+    path(
+        "users/<int:user_id>/profile/",
+        CommunityUserProfileAPIView.as_view(),
+        name="community-user-profile"
     ),
 
     path(

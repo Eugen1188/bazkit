@@ -266,3 +266,15 @@ export interface UpdateCommunityPostPayload {
   content?: string;
   thread_category?: string;
 }
+
+
+export interface CommunityUserProfile {
+  id: number;
+  name: string;
+  avatar_url: string | null;
+  member_since: string;
+  is_editorial: boolean;
+  is_me: boolean;
+  post_count: number;
+  recipe_count: number;
+}

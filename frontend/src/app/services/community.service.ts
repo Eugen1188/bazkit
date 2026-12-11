@@ -11,6 +11,7 @@ import {
   CommunityPostType,
   CommunityRatingResponse,
   CommunityShareOptions,
+  CommunityUserProfile,
   CreateCommunityPostPayload,
   UpdateCommunityPostPayload
 } from '../models/community.model';
@@ -219,5 +220,15 @@ export class CommunityService {
     return this.http.delete<void>(`${this.apiUrl}users/${userId}/block/`).pipe(
       tap(() => this.invalidatePostCache())
     );
+  }
+
+  getUserProfile(userId: number): Observable<CommunityUserProfile> {
+    return this.http.get<CommunityUserProfile>(`${this.apiUrl}users/${userId}/profile/`);
+  }
+
+
+  getPostsByAuthor(userId: number, limit = 50): Observable<CommunityPost[]> {
+    const params = new HttpParams().set('author', userId).set('limit', limit);
+    return this.http.get<CommunityPost[]>(`${this.apiUrl}posts/`, { params });
   }
 }

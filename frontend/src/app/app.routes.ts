@@ -59,6 +59,10 @@ import {
 } from './staff/staff-page.component';
 
 import {
+  CommunityProfileComponent
+} from './community/community-profile/community-profile.component';
+
+import {
   WithdrawalPageComponent
 } from './withdrawal/withdrawal-page.component';
 
@@ -238,6 +242,11 @@ export const routes:
         {
           path: 'recipe-list',
           component: RecipeListComponent
+        },
+
+        {
+          path: 'community/nutzer/:id',
+          component: CommunityProfileComponent
         },
 
         {

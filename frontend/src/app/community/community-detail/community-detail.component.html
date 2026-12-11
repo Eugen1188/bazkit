@@ -245,9 +245,9 @@
 
             <div class="author-info">
 
-              <strong>
-                {{ post.author.name }}
-              </strong>
+              <a class="author-link" [routerLink]="['/main/community/nutzer', post.author.id]">
+                <strong>{{ post.author.name }}</strong>
+              </a>
 
               <span>
                 Community-Beitrag

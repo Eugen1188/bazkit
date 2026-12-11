@@ -1,0 +1,48 @@
+<div class="profile-page">
+  <a class="back" routerLink="/main/community">← Zur Community</a>
+
+  @if (loading) {
+    <app-ui-state kind="loading" message="Profil wird geladen …" />
+  } @else if (notFound || !profile) {
+    <app-ui-state kind="empty" title="Profil nicht verfügbar"
+      message="Dieses Profil gibt es nicht oder es ist für dich nicht sichtbar." />
+  } @else {
+    <section appUiCard class="profile-head">
+      <span class="avatar">
+        @if (profile.avatar_url) {
+          <img [src]="profile.avatar_url" alt="" />
+        } @else {
+          {{ profile.name.charAt(0).toUpperCase() }}
+        }
+      </span>
+      <div>
+        <h1>{{ profile.name }}</h1>
+        @if (profile.is_editorial) {
+          <span class="tag">Bazkit-Redaktion</span>
+        }
+        <p>
+          Dabei seit {{ profile.member_since | date:'MMMM yyyy':'':'de-DE' }} ·
+          {{ profile.post_count }} {{ profile.post_count === 1 ? 'Beitrag' : 'Beiträge' }}
+          @if (profile.recipe_count) { · {{ profile.recipe_count }} Rezepte }
+        </p>
+      </div>
+    </section>
+
+    <section class="posts" aria-label="Beiträge">
+      @for (post of posts; track post.id) {
+        <a appUiCard class="post" [routerLink]="['/main/community', post.id]">
+          @if (post.recipe?.image_url) {
+            <img [src]="post.recipe?.image_url" alt="" loading="lazy" />
+          }
+          <div>
+            <span class="type">{{ typeLabels[post.post_type] || 'Beitrag' }}</span>
+            <strong>{{ post.display_title }}</strong>
+            <small>{{ post.created_at | date:'dd.MM.yyyy' }}</small>
+          </div>
+        </a>
+      } @empty {
+        <app-ui-state kind="empty" message="Noch keine Beiträge." />
+      }
+    </section>
+  }
+</div>
