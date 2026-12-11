@@ -1364,3 +1364,59 @@ KONTOMENÜ (Pfeil neben dem Namen)
     outline: none;
   }
 }
+
+
+/* =====================================
+   BENACHRICHTIGUNGEN (Freunde & Nachrichten)
+===================================== */
+
+.avatar,
+.mobile-avatar {
+  position: relative;
+  overflow: visible;
+
+  img {
+    border-radius: 50%;
+  }
+}
+
+.notify-badge {
+  position: absolute;
+  top: -5px;
+  right: -7px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  border: 2px solid var(--color-surface, #fff);
+  background: #d9483b;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 15px;
+  text-align: center;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.mobile-avatar .notify-badge {
+  top: -7px;
+  right: -11px;
+}
+
+.menu-count,
+.nav-count {
+  margin-left: auto;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: #d9483b;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 22px;
+  text-align: center;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}

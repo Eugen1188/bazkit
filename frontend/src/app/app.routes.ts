@@ -65,6 +65,7 @@ import {
 import {
   FriendsPageComponent
 } from './friends/friends-page.component';
+import { FriendChatComponent } from './friends/friend-chat/friend-chat.component';
 
 import {
   WithdrawalPageComponent
@@ -278,6 +279,11 @@ export const routes:
         {
           path: 'freunde',
           component: FriendsPageComponent
+        },
+
+        {
+          path: 'freunde/:id',
+          component: FriendChatComponent
         },
 
         {

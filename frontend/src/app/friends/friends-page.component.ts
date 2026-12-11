@@ -6,7 +6,8 @@ import { RouterLink } from '@angular/router';
 import { UiCardDirective } from '../components/ui-primitives/ui-primitives.directive';
 import { UiIconComponent } from '../components/ui-icon/ui-icon.component';
 import { UiStateComponent } from '../components/ui-state/ui-state.component';
-import { FriendEntry, FriendsService } from '../services/friends.service';
+import { FriendNotificationsService } from '../services/friend-notifications.service';
+import { Conversation, FriendEntry, FriendsService } from '../services/friends.service';
 
 
 /** Freunde verwalten: Anfragen senden und annehmen, Freunde entfernen. */
@@ -21,13 +22,18 @@ export class FriendsPageComponent implements OnInit {
   friends: FriendEntry[] = [];
   incoming: FriendEntry[] = [];
   outgoing: FriendEntry[] = [];
+  /** Letzte Nachricht und ungelesene Nachrichten je Freund (nach user.id). */
+  conversations = new Map<number, Conversation>();
   loading = true;
   email = '';
   sending = false;
   notice = '';
   error = '';
 
-  constructor(private readonly friendsService: FriendsService) {}
+  constructor(
+    private readonly friendsService: FriendsService,
+    private readonly notifications: FriendNotificationsService,
+  ) {}
 
   ngOnInit(): void {
     this.load();
@@ -40,12 +46,37 @@ export class FriendsPageComponent implements OnInit {
         this.incoming = overview.incoming;
         this.outgoing = overview.outgoing;
         this.loading = false;
+        this.sortFriends();
       },
       error: () => {
         this.loading = false;
         this.error = 'Deine Freunde konnten nicht geladen werden.';
       },
     });
+    this.friendsService.conversations().subscribe({
+      next: conversations => {
+        this.conversations = new Map(conversations.map(item => [item.user.id, item]));
+        this.sortFriends();
+      },
+      error: () => undefined,
+    });
+    this.notifications.refresh();
+  }
+
+  conversation(entry: FriendEntry): Conversation | undefined {
+    return this.conversations.get(entry.user.id);
+  }
+
+  /** Freunde mit neuen Nachrichten zuerst, danach zuletzt geschrieben, dann alphabetisch. */
+  private sortFriends(): void {
+    const time = (entry: FriendEntry) => {
+      const last = this.conversation(entry)?.last_message;
+      return last ? new Date(last.created_at).getTime() : 0;
+    };
+    this.friends = [...this.friends].sort((a, b) =>
+      (this.conversation(b)?.unread ?? 0) - (this.conversation(a)?.unread ?? 0)
+      || time(b) - time(a)
+      || a.user.name.localeCompare(b.user.name, 'de'));
   }
 
   sendRequest(): void {

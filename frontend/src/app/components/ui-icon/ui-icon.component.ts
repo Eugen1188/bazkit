@@ -43,6 +43,7 @@ export type UiIconName =
   | 'log-out'
   | 'message-square'
   | 'message-circle'
+  | 'send'
   | 'messages-square'
   | 'flag'
   | 'ban'
@@ -122,6 +123,7 @@ export type UiIconName =
         <ng-container *ngSwitchCase="'log-out'"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path></ng-container>
         <ng-container *ngSwitchCase="'message-square'"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" style="fill:currentColor;fill-opacity:.22"></path></ng-container>
         <ng-container *ngSwitchCase="'message-circle'"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" style="fill:currentColor;fill-opacity:.22"></path></ng-container>
+        <ng-container *ngSwitchCase="'send'"><path d="M14.5 21.7a.5.5 0 0 0 .9-.1l6.5-19a.5.5 0 0 0-.6-.6l-19 6.5a.5.5 0 0 0-.1.9l7.9 3.2a2 2 0 0 1 1.1 1.1z" style="fill:currentColor;fill-opacity:.22"></path><path d="m21.9 2.1-10.9 10.9"></path></ng-container>
         <ng-container *ngSwitchCase="'messages-square'"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z" style="fill:currentColor;fill-opacity:.22"></path><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"></path></ng-container>
         <ng-container *ngSwitchCase="'flag'"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" style="fill:currentColor;fill-opacity:.22"></path><path d="M4 22v-7"></path></ng-container>
         <ng-container *ngSwitchCase="'ban'"><circle cx="12" cy="12" r="10"></circle><path d="m4.9 4.9 14.2 14.2"></path></ng-container>

@@ -53,3 +53,34 @@ class Friendship(models.Model):
         accepted = cls.objects.filter(status=cls.ACCEPTED).filter(Q(requester=user) | Q(addressee=user))
         ids = {f.addressee_id if f.requester_id == user.id else f.requester_id for f in accepted}
         return get_user_model().objects.filter(id__in=ids, is_active=True)
+
+
+class DirectMessage(models.Model):
+    """Private Nachricht zwischen zwei befreundeten Konten."""
+
+    MAX_LENGTH = 2000
+
+    sender = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="direct_messages_sent",
+    )
+    recipient = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="direct_messages_received",
+    )
+    body = models.TextField(max_length=MAX_LENGTH)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    read_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["created_at", "id"]
+        indexes = [
+            models.Index(fields=["recipient", "read_at"], name="dm_unread_idx"),
+            models.Index(fields=["sender", "recipient", "created_at"], name="dm_thread_idx"),
+        ]
+        verbose_name = "Nachricht"
+        verbose_name_plural = "Nachrichten"
+
+    @classmethod
+    def thread(cls, user_a, user_b):
+        return cls.objects.filter(
+            Q(sender=user_a, recipient=user_b) | Q(sender=user_b, recipient=user_a)
+        )

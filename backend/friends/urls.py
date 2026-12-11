@@ -13,4 +13,7 @@ urlpatterns = [
     ),
     path("users/<int:user_id>/", views.FriendDeleteAPIView.as_view(), name="friend-delete"),
     path("users/<int:user_id>/status/", views.FriendStatusAPIView.as_view(), name="friend-status"),
+    path("notifications/", views.NotificationCountAPIView.as_view(), name="friend-notifications"),
+    path("messages/", views.ConversationListAPIView.as_view(), name="friend-conversations"),
+    path("messages/<int:user_id>/", views.ConversationAPIView.as_view(), name="friend-conversation"),
 ]

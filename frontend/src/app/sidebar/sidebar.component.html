@@ -15,6 +15,7 @@
       <span class="avatar">
         <img *ngIf="user?.avatar_url; else desktopInitial" [src]="user?.avatar_url" alt="" />
         <ng-template #desktopInitial>{{ userInitial }}</ng-template>
+        <span class="notify-badge" *ngIf="notificationCount" aria-hidden="true">{{ notificationLabel }}</span>
       </span>
       <span class="user-name">{{ userName }}</span>
       <span class="chevron" [class.open]="isUserMenuOpen"><app-ui-icon name="chevron-down"></app-ui-icon></span>
@@ -25,7 +26,8 @@
         <app-ui-icon name="settings"></app-ui-icon> Einstellungen
       </a>
       <a role="menuitem" routerLink="/main/freunde" (click)="closeUserMenu()">
-        <app-ui-icon name="users"></app-ui-icon> Freunde
+        <app-ui-icon name="users"></app-ui-icon> Freunde &amp; Nachrichten
+        <span class="menu-count" *ngIf="notificationCount">{{ notificationLabel }}</span>
       </a>
       <a role="menuitem" routerLink="/main/premium" (click)="closeUserMenu()">
         <app-ui-icon name="crown"></app-ui-icon> Premium &amp; Abo
@@ -63,6 +65,11 @@
     <a class="nav-item" routerLink="/main/community" routerLinkActive="active">
       <span class="nav-icon"><app-ui-icon name="users-round"></app-ui-icon></span>
       <span>Community</span>
+    </a>
+    <a class="nav-item" routerLink="/main/freunde" routerLinkActive="active">
+      <span class="nav-icon"><app-ui-icon name="users"></app-ui-icon></span>
+      <span>Freunde</span>
+      <span class="nav-count" *ngIf="notificationCount">{{ notificationLabel }}</span>
     </a>
     <a class="nav-item" routerLink="/main/settings" routerLinkActive="active">
       <span class="nav-icon"><app-ui-icon name="settings"></app-ui-icon></span>
@@ -115,11 +122,13 @@
     class="mobile-nav-item mobile-profile-button"
     type="button"
     [class.active]="isMobileMoreOpen"
+    [attr.aria-label]="notificationCount ? notificationCount + ' neue Benachrichtigungen' : null"
     (click)="toggleMobileMore($event)"
   >
     <span class="mobile-avatar">
       <img *ngIf="user?.avatar_url; else mobileInitial" [src]="user?.avatar_url" alt="" />
       <ng-template #mobileInitial>{{ userInitial }}</ng-template>
+      <span class="notify-badge" *ngIf="notificationCount" aria-hidden="true">{{ notificationLabel }}</span>
     </span>
     <span>Profil</span>
   </button>
@@ -149,7 +158,8 @@
       (click)="isMobileMoreOpen = false"
     >
       <span class="mobile-popup-icon"><app-ui-icon name="users"></app-ui-icon></span>
-      <div><strong>Freunde</strong><small>Für gemeinsame Listen</small></div>
+      <div><strong>Freunde &amp; Nachrichten</strong><small>Anfragen, Freunde und Chats</small></div>
+      <span class="menu-count" *ngIf="notificationCount">{{ notificationLabel }}</span>
     </a>
     <a
       class="mobile-popup-action"

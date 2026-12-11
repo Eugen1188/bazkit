@@ -1,0 +1,48 @@
+<div class="chat-page">
+  <header class="chat-header">
+    <a class="back" routerLink="/main/freunde" aria-label="Zurück zu Freunden">
+      <app-ui-icon name="chevron-left"></app-ui-icon>
+    </a>
+    @if (friend) {
+      <a class="who" [routerLink]="['/main/community/nutzer', friend.id]">
+        <span class="avatar">
+          @if (friend.avatar_url) { <img [src]="friend.avatar_url" alt="" /> } @else { {{ friend.name.charAt(0).toUpperCase() }} }
+        </span>
+        <strong>{{ friend.name }}</strong>
+      </a>
+    }
+  </header>
+
+  @if (loading) {
+    <app-ui-state kind="loading" message="Chat wird geladen …" />
+  } @else if (!friend) {
+    <app-ui-state kind="error" title="Chat nicht verfügbar" [message]="error" />
+  } @else {
+    <div class="messages" #scroller aria-live="polite">
+      @for (message of messages; track message.id; let i = $index) {
+        @if (showDay(i)) {
+          <div class="day">{{ message.created_at | date: 'EEEE, d. MMMM' }}</div>
+        }
+        <div class="bubble" [class.mine]="message.mine">
+          <p>{{ message.body }}</p>
+          <time>{{ message.created_at | date: 'HH:mm' }}</time>
+        </div>
+      } @empty {
+        <div class="empty">
+          <app-ui-icon name="message-circle"></app-ui-icon>
+          <p>Noch keine Nachrichten. Schreib {{ friend.name }} etwas!</p>
+        </div>
+      }
+    </div>
+
+    @if (error) { <p class="error" role="alert">{{ error }}</p> }
+
+    <form class="composer" (ngSubmit)="send()">
+      <textarea name="draft" [(ngModel)]="draft" rows="1" [maxlength]="maxLength"
+        placeholder="Nachricht schreiben …" aria-label="Nachricht" (keydown)="onKeydown($event)"></textarea>
+      <button type="submit" [disabled]="sending || !draft.trim()" aria-label="Senden">
+        <app-ui-icon name="send"></app-ui-icon>
+      </button>
+    </form>
+  }
+</div>

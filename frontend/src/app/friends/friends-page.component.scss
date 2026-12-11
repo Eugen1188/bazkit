@@ -178,3 +178,74 @@ button:disabled {
   font-weight: 700;
   text-decoration: none;
 }
+
+
+/* Freunde mit Chat */
+.count {
+  margin-left: 6px;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--color-primary-soft-bg);
+  color: var(--color-primary);
+  font-size: 0.8rem;
+}
+
+.friend-row {
+  flex-wrap: wrap;
+}
+
+.friend-link {
+  flex: 1 1 220px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.friend-text {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+
+  small {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--color-text-secondary);
+  }
+
+  small.unread {
+    color: var(--color-text-primary);
+    font-weight: 700;
+  }
+}
+
+.unread-badge {
+  margin-left: auto;
+  background: #d9483b;
+  color: #fff;
+}
+
+.chat-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: var(--radius-control, 12px);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+@media (max-width: 520px) {
+  .friend-row .actions {
+    width: 100%;
+    margin-left: 0;
+
+    > * {
+      flex: 1;
+      justify-content: center;
+    }
+  }
+}

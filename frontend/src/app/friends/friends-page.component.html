@@ -1,10 +1,10 @@
 <div class="friends-page">
   <header class="page-header">
     <span class="eyebrow">Gemeinsam einkaufen</span>
-    <h1>Freunde</h1>
+    <h1>Freunde &amp; Nachrichten</h1>
     <p>
-      Füge Familie, Partner oder Mitbewohner als Freunde hinzu. Danach kannst du sie
-      mit einem Klick zu einer gemeinsamen Liste hinzufügen – ganz ohne Einladungslink.
+      Füge Familie, Partner oder Mitbewohner als Freunde hinzu. Danach könnt ihr euch
+      Nachrichten schreiben und du kannst sie mit einem Klick zu gemeinsamen Listen hinzufügen.
     </p>
   </header>
 
@@ -46,21 +46,36 @@
     }
 
     <section appUiCard class="card">
-      <h2><app-ui-icon name="users"></app-ui-icon> Deine Freunde</h2>
+      <h2><app-ui-icon name="users"></app-ui-icon> Deine Freunde @if (friends.length) { <span class="count">{{ friends.length }}</span> }</h2>
       @for (entry of friends; track entry.request_id) {
-        <div class="person">
-          <span class="avatar">
-            @if (entry.user.avatar_url) { <img [src]="entry.user.avatar_url" alt="" /> } @else { {{ entry.user.name.charAt(0).toUpperCase() }} }
-          </span>
-          <strong>{{ entry.user.name }}</strong>
+        <div class="person friend-row">
+          <a class="friend-link" [routerLink]="['/main/freunde', entry.user.id]">
+            <span class="avatar">
+              @if (entry.user.avatar_url) { <img [src]="entry.user.avatar_url" alt="" /> } @else { {{ entry.user.name.charAt(0).toUpperCase() }} }
+            </span>
+            <span class="friend-text">
+              <strong>{{ entry.user.name }}</strong>
+              @if (conversation(entry)?.last_message; as last) {
+                <small [class.unread]="conversation(entry)?.unread">{{ last.mine ? 'Du: ' : '' }}{{ last.body }}</small>
+              } @else {
+                <small>Noch keine Nachrichten</small>
+              }
+            </span>
+            @if (conversation(entry)?.unread) {
+              <span class="badge unread-badge" [attr.aria-label]="conversation(entry)?.unread + ' ungelesen'">{{ conversation(entry)?.unread }}</span>
+            }
+          </a>
           <div class="actions">
+            <a class="primary chat-button" [routerLink]="['/main/freunde', entry.user.id]">
+              <app-ui-icon name="message-circle"></app-ui-icon> <span>Nachricht</span>
+            </a>
             <button class="ghost" type="button" (click)="remove(entry)">Entfernen</button>
           </div>
         </div>
       } @empty {
         <p class="empty">
-          Noch keine Freunde. Schick oben eine Anfrage – sobald sie angenommen ist, erscheint die Person hier
-          und in jeder Liste unter „Personen einladen“.
+          Noch keine Freunde. Schick oben eine Anfrage – sobald sie angenommen ist, erscheint die Person hier.
+          Dann könnt ihr euch schreiben und gemeinsame Listen nutzen.
         </p>
       }
     </section>

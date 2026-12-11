@@ -1,0 +1,175 @@
+.chat-page {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 64px);
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 16px 20px 20px;
+  box-sizing: border-box;
+}
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--color-border);
+
+  .back {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    color: var(--color-text-primary);
+    background: var(--color-primary-soft-bg);
+  }
+
+  .who {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--color-text-primary);
+    text-decoration: none;
+    font-size: 1.1rem;
+  }
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 700;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 2px;
+}
+
+.day {
+  align-self: center;
+  margin: 10px 0 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--color-primary-soft-bg);
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+.bubble {
+  align-self: flex-start;
+  max-width: min(78%, 520px);
+  padding: 8px 12px 6px;
+  border-radius: 16px 16px 16px 4px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-primary);
+
+  p {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.45;
+  }
+
+  time {
+    display: block;
+    margin-top: 2px;
+    text-align: right;
+    font-size: 11px;
+    opacity: 0.65;
+  }
+
+  &.mine {
+    align-self: flex-end;
+    border-radius: 16px 16px 4px 16px;
+    border-color: transparent;
+    background: var(--color-primary);
+    color: #fff;
+  }
+}
+
+.empty {
+  margin: auto;
+  text-align: center;
+  color: var(--color-text-secondary);
+
+  app-ui-icon {
+    font-size: 32px;
+  }
+}
+
+.error {
+  margin: 0 0 8px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #fff0f0;
+  color: #b53f3f;
+  font-size: 13px;
+}
+
+.composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border);
+
+  textarea {
+    flex: 1;
+    min-height: 44px;
+    max-height: 140px;
+    padding: 11px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text-primary);
+    font: inherit;
+    resize: none;
+    field-sizing: content;
+    box-sizing: border-box;
+  }
+
+  button {
+    width: 44px;
+    height: 44px;
+    border: none;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    background: var(--color-primary);
+    color: #fff;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+  }
+}
+
+/* Auf dem Handy liegt unten die Navigationsleiste */
+@media (max-width: 900px) {
+  .chat-page {
+    height: calc(100dvh - 104px - env(safe-area-inset-bottom));
+    padding: 12px 12px 8px;
+  }
+}

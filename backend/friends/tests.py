@@ -145,3 +145,50 @@ class AddRecipeToSavedListTests(APITestCase):
         response = self.client.post(f"/lists/saved-lists/{self.saved_list.id}/add-recipe/{other_recipe.id}/", {}, format="json")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["added"], 1)
+
+
+class DirectMessageTests(APITestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.anna = User.objects.create_user(username="anna", email="anna@example.com", password="pw")
+        self.ben = User.objects.create_user(username="ben", email="ben@example.com", password="pw")
+        self.carl = User.objects.create_user(username="carl", email="carl@example.com", password="pw")
+        Friendship.objects.create(requester=self.anna, addressee=self.ben, status=Friendship.ACCEPTED)
+        self.client = APIClient()
+        self.client.force_authenticate(self.anna)
+
+    def test_friends_can_chat_and_read_marks(self):
+        response = self.client.post(f"/friends/messages/{self.ben.id}/", {"body": "Hallo Ben"}, format="json")
+        self.assertEqual(response.status_code, 201)
+        ben = APIClient()
+        ben.force_authenticate(self.ben)
+        counts = ben.get("/friends/notifications/").data
+        self.assertEqual(counts["unread_messages"], 1)
+        thread = ben.get(f"/friends/messages/{self.anna.id}/").data
+        self.assertEqual(thread["messages"][0]["body"], "Hallo Ben")
+        self.assertFalse(thread["messages"][0]["mine"])
+        self.assertEqual(ben.get("/friends/notifications/").data["unread_messages"], 0)
+        conversations = ben.get("/friends/messages/").data
+        self.assertEqual(conversations[0]["user"]["id"], self.anna.id)
+        self.assertEqual(conversations[0]["last_message"]["body"], "Hallo Ben")
+
+    def test_non_friends_cannot_message(self):
+        response = self.client.post(f"/friends/messages/{self.carl.id}/", {"body": "Hi"}, format="json")
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(self.client.get(f"/friends/messages/{self.carl.id}/").status_code, 403)
+
+    def test_blocked_friend_cannot_message(self):
+        CommunityBlock.objects.create(blocker=self.ben, blocked=self.anna)
+        response = self.client.post(f"/friends/messages/{self.ben.id}/", {"body": "Hi"}, format="json")
+        self.assertEqual(response.status_code, 403)
+
+    def test_empty_and_too_long_messages_are_rejected(self):
+        self.assertEqual(self.client.post(f"/friends/messages/{self.ben.id}/", {"body": "  "}, format="json").status_code, 400)
+        long_body = "x" * 2001
+        self.assertEqual(self.client.post(f"/friends/messages/{self.ben.id}/", {"body": long_body}, format="json").status_code, 400)
+
+    def test_notifications_count_incoming_requests(self):
+        Friendship.objects.create(requester=self.carl, addressee=self.anna)
+        counts = self.client.get("/friends/notifications/").data
+        self.assertEqual(counts["friend_requests"], 1)
+        self.assertEqual(counts["total"], 1)

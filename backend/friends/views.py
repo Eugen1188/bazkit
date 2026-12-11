@@ -17,8 +17,8 @@ from rest_framework.views import APIView
 
 from users.storage import get_avatar_url
 
-from .models import Friendship
-from .throttles import FriendRequestThrottle
+from .models import DirectMessage, Friendship
+from .throttles import DirectMessageThrottle, FriendRequestThrottle
 
 MAX_FRIENDS = 200
 EMAIL_ACK = (
@@ -177,3 +177,120 @@ class FriendStatusAPIView(APIView):
         else:
             state = "incoming"
         return Response({"state": state, "request_id": row.id if row else None})
+
+
+class NotificationCountAPIView(APIView):
+    """Zahlen für das Abzeichen am Profilbild."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+        incoming = Friendship.objects.filter(
+            addressee=user, status=Friendship.PENDING, requester__is_active=True,
+        ).count()
+        unread = DirectMessage.objects.filter(
+            recipient=user, read_at__isnull=True, sender__is_active=True,
+        ).count()
+        return Response({
+            "friend_requests": incoming,
+            "unread_messages": unread,
+            "total": incoming + unread,
+        })
+
+
+def message_payload(message, user):
+    return {
+        "id": message.id,
+        "body": message.body,
+        "created_at": message.created_at,
+        "mine": message.sender_id == user.id,
+        "read": message.read_at is not None,
+    }
+
+
+class ConversationListAPIView(APIView):
+    """Alle Freunde mit letzter Nachricht und Zahl ungelesener Nachrichten."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+        conversations = []
+        for friend in Friendship.friends_of(user):
+            last = DirectMessage.thread(user, friend).order_by("-created_at", "-id").first()
+            unread = DirectMessage.objects.filter(
+                sender=friend, recipient=user, read_at__isnull=True,
+            ).count()
+            conversations.append({
+                "user": person(friend),
+                "last_message": message_payload(last, user) if last else None,
+                "unread": unread,
+            })
+        conversations.sort(
+            key=lambda item: item["last_message"]["created_at"].timestamp() if item["last_message"] else 0,
+            reverse=True,
+        )
+        return Response(conversations)
+
+
+class ConversationAPIView(APIView):
+    """Verlauf mit einem Freund lesen (markiert als gelesen) und Nachrichten senden."""
+
+    permission_classes = [IsAuthenticated]
+    PAGE = 100
+
+    def get_throttles(self):
+        if self.request.method == "POST":
+            return [DirectMessageThrottle()]
+        return []
+
+    def friend_or_error(self, request, user_id):
+        friend = get_user_model().objects.filter(pk=user_id, is_active=True).first()
+        if friend is None or not Friendship.are_friends(request.user, friend):
+            return None, Response(
+                {"detail": "Nachrichten gibt es nur zwischen Freunden."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        if blocked(request.user, friend):
+            return None, Response(
+                {"detail": "Mit diesem Profil kannst du keine Nachrichten austauschen."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        return friend, None
+
+    def get(self, request, user_id):
+        friend, error = self.friend_or_error(request, user_id)
+        if error:
+            return error
+        thread = DirectMessage.thread(request.user, friend)
+        after = request.query_params.get("after")
+        if after:
+            try:
+                thread = thread.filter(id__gt=int(after))
+            except (TypeError, ValueError):
+                pass
+        messages = list(thread.order_by("-created_at", "-id")[: self.PAGE])
+        messages.reverse()
+        DirectMessage.objects.filter(
+            sender=friend, recipient=request.user, read_at__isnull=True,
+        ).update(read_at=timezone.now())
+        return Response({
+            "user": person(friend),
+            "messages": [message_payload(m, request.user) for m in messages],
+        })
+
+    def post(self, request, user_id):
+        friend, error = self.friend_or_error(request, user_id)
+        if error:
+            return error
+        body = str(request.data.get("body") or "").strip()
+        if not body:
+            return Response({"body": ["Die Nachricht ist leer."]}, status=status.HTTP_400_BAD_REQUEST)
+        if len(body) > DirectMessage.MAX_LENGTH:
+            return Response(
+                {"body": [f"Höchstens {DirectMessage.MAX_LENGTH} Zeichen."]},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        message = DirectMessage.objects.create(sender=request.user, recipient=friend, body=body)
+        return Response(message_payload(message, request.user), status=status.HTTP_201_CREATED)

@@ -23,7 +23,12 @@
         @if (friendState) {
           <div class="friend-action">
             @switch (friendState) {
-              @case ('friends') { <span class="friend-tag"><app-ui-icon name="check"></app-ui-icon> Ihr seid Freunde</span> }
+              @case ('friends') {
+                <span class="friend-tag"><app-ui-icon name="check"></app-ui-icon> Ihr seid Freunde</span>
+                <a class="friend-tag chat-link" [routerLink]="['/main/freunde', profile.id]">
+                  <app-ui-icon name="message-circle"></app-ui-icon> Nachricht
+                </a>
+              }
               @case ('outgoing') { <span class="friend-tag">Anfrage gesendet</span> }
               @case ('incoming') {
                 <button type="button" (click)="addFriend()" [disabled]="friendBusy">

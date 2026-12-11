@@ -23,6 +23,7 @@ import {
 } from '../services/auth.service';
 import { UiIconComponent } from '../components/ui-icon/ui-icon.component';
 import { BrandLogoComponent } from '../components/brand-logo/brand-logo.component';
+import { FriendNotificationsService } from '../services/friend-notifications.service';
 import {
   AIRecipeUsage,
   AIUsageService,
@@ -60,6 +61,19 @@ export class SidebarComponent {
 
   aiUsage: AIRecipeUsage | null = null;
 
+  private friendNotifications =
+    inject(FriendNotificationsService);
+
+  /** Offene Anfragen + ungelesene Nachrichten für das Abzeichen. */
+  get notificationCount(): number {
+    return this.friendNotifications.counts.total;
+  }
+
+  get notificationLabel(): string {
+    const count = this.notificationCount;
+    return count > 99 ? '99+' : String(count);
+  }
+
 
   get user() {
     return this.authService.getCurrentUser();
@@ -78,6 +92,8 @@ export class SidebarComponent {
 
 
   constructor() {
+
+    this.friendNotifications.start();
 
     this.aiUsageService.load().subscribe({
       next: usage => { this.aiUsage = usage; },
@@ -181,6 +197,7 @@ export class SidebarComponent {
     this.closeMobileMore();
     this.closeUserMenu();
 
+    this.friendNotifications.stop();
     this.authService.logout();
 
     this.router.navigate([

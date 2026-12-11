@@ -23,6 +23,31 @@ export interface FriendOverview {
   outgoing: FriendEntry[];
 }
 
+export interface FriendNotifications {
+  friend_requests: number;
+  unread_messages: number;
+  total: number;
+}
+
+export interface DirectMessage {
+  id: number;
+  body: string;
+  created_at: string;
+  mine: boolean;
+  read: boolean;
+}
+
+export interface Conversation {
+  user: FriendPerson;
+  last_message: DirectMessage | null;
+  unread: number;
+}
+
+export interface ConversationThread {
+  user: FriendPerson;
+  messages: DirectMessage[];
+}
+
 export type FriendState = 'none' | 'friends' | 'outgoing' | 'incoming' | 'sent';
 
 
@@ -57,5 +82,22 @@ export class FriendsService {
 
   status(userId: number): Observable<{ state: FriendState; request_id: number | null }> {
     return this.http.get<{ state: FriendState; request_id: number | null }>(`${this.apiUrl}users/${userId}/status/`);
+  }
+
+  notifications(): Observable<FriendNotifications> {
+    return this.http.get<FriendNotifications>(`${this.apiUrl}notifications/`);
+  }
+
+  conversations(): Observable<Conversation[]> {
+    return this.http.get<Conversation[]>(`${this.apiUrl}messages/`);
+  }
+
+  thread(userId: number, afterId?: number): Observable<ConversationThread> {
+    const query = afterId ? `?after=${afterId}` : '';
+    return this.http.get<ConversationThread>(`${this.apiUrl}messages/${userId}/${query}`);
+  }
+
+  sendMessage(userId: number, body: string): Observable<DirectMessage> {
+    return this.http.post<DirectMessage>(`${this.apiUrl}messages/${userId}/`, { body });
   }
 }
