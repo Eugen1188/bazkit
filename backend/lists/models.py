@@ -121,6 +121,10 @@ class SavedListItem(PriceSnapshotMixin):
         auto_now=True
     )
 
+    created_at = models.DateTimeField(
+        default=timezone.now
+    )
+
     def __str__(self):
         return self.name
 
@@ -231,7 +235,33 @@ class SavedListNotificationDelivery(models.Model):
         return f"{self.user} – {self.saved_list}"
 
 
+class PrimaryList(models.Model):
+    """Welche Liste für ein Konto die Einkaufsliste ("Einkauf") ist.
+
+    Standard ist eine eigene Liste namens "Einkaufsliste". Wer zu einem Haushalt
+    gehört, kann stattdessen eine geteilte Liste wählen, in der er mitbearbeiten
+    darf – dann sehen beide im Menüpunkt "Einkauf" dieselbe Liste.
+    """
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="primary_list_choice",
+    )
+    saved_list = models.ForeignKey(
+        SavedList,
+        on_delete=models.CASCADE,
+        related_name="primary_for",
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.user}: {self.saved_list}"
+
+
 class ShoppingList(models.Model):
+    """Veraltet: frühere private Einkaufsliste, nur noch für die Datenübernahme."""
+
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,

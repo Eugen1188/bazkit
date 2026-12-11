@@ -2,8 +2,13 @@ import { QuantityPipe } from '../pipes/quantity.pipe';
 import {
   Component,
   HostListener,
+  OnDestroy,
   OnInit
 } from '@angular/core';
+import { Router } from '@angular/router';
+import { Subscription, debounceTime, filter } from 'rxjs';
+import { AuthService } from '../services/auth.service';
+import { SavedListRealtimeService } from '../services/saved-list-realtime.service';
 
 import {
   CommonModule
@@ -82,7 +87,13 @@ interface ShoppingCategoryGroup {
     './shopping-list.component.scss'
 })
 export class ShoppingListComponent
-  implements OnInit {
+  implements OnInit, OnDestroy {
+
+  /** Die Einkaufsliste selbst (Titel, Mitglieder) – die Einträge stehen in items. */
+  list: ShoppingList | null = null;
+
+  private realtimeSubscription?: Subscription;
+  private realtimeListId: number | null = null;
 
   items:
     ShoppingListItem[] = [];
@@ -138,8 +149,59 @@ export class ShoppingListComponent
       ListShareService,
 
     private userSettings:
-      UserSettingsService
+      UserSettingsService,
+
+    private readonly router: Router,
+
+    private readonly authService: AuthService,
+
+    private readonly realtime: SavedListRealtimeService
   ) { }
+
+
+  ngOnDestroy(): void {
+    this.realtimeSubscription?.unsubscribe();
+  }
+
+
+  get memberCount(): number {
+    return this.list?.member_count ?? 1;
+  }
+
+
+  /** Öffnet die Liste mit dem Dialog "Gemeinsam nutzen". */
+  openSharing(): void {
+    if (!this.list) return;
+    this.isListMenuOpen = false;
+    this.router.navigate(['/main/saved-list', this.list.id], { queryParams: { collaborate: 1 } });
+  }
+
+
+  /**
+   * Live-Abgleich: Hakt jemand anderes etwas ab oder fügt etwas hinzu, wird die
+   * Liste neu geladen. Eigene Änderungen werden ignoriert, die sind schon da.
+   */
+  private watchList(listId: number): void {
+    if (this.realtimeListId === listId) return;
+    this.realtimeSubscription?.unsubscribe();
+    this.realtimeListId = listId;
+    const myId = this.authService.getCurrentUser()?.id;
+    this.realtimeSubscription = this.realtime.events(listId).pipe(
+      filter(event => event.type === 'saved-list.changed' && event.actor_id !== myId),
+      debounceTime(400),
+    ).subscribe(() => this.reloadQuietly());
+  }
+
+
+  private reloadQuietly(): void {
+    this.shoppingListService.getShoppingList(true).subscribe({
+      next: shoppingList => {
+        this.list = shoppingList;
+        this.replaceItems(shoppingList.items ?? []);
+      },
+      error: () => undefined,
+    });
+  }
 
 
   ngOnInit(): void {
@@ -164,6 +226,9 @@ export class ShoppingListComponent
         next: (
           shoppingList
         ) => {
+
+          this.list = shoppingList;
+          this.watchList(shoppingList.id);
 
           this.replaceItems(
             shoppingList.items ?? []

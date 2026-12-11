@@ -1,3 +1,4 @@
+import { UiIconComponent } from '../components/ui-icon/ui-icon.component';
 import {
   CommonModule
 } from '@angular/common';
@@ -32,7 +33,8 @@ import { UiStateComponent } from '../components/ui-state/ui-state.component';
   imports: [
     CommonModule,
     RouterModule,
-    UiStateComponent
+    UiStateComponent,
+    UiIconComponent
   ],
 
   templateUrl:
@@ -56,12 +58,17 @@ implements OnInit {
   openedMenuId:
     number | null = null;
 
+  /** Die Einkaufsliste (Menüpunkt "Einkauf") – eigene oder geteilte Haushaltsliste. */
+  get primaryList(): SavedList | undefined {
+    return this.savedLists.find(list => list.is_primary);
+  }
+
   get ownLists(): SavedList[] {
-    return this.savedLists.filter(list => list.is_owner);
+    return this.savedLists.filter(list => list.is_owner && !list.is_primary);
   }
 
   get sharedLists(): SavedList[] {
-    return this.savedLists.filter(list => !list.is_owner);
+    return this.savedLists.filter(list => !list.is_owner && !list.is_primary);
   }
 
 

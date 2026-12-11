@@ -19,6 +19,7 @@ import { UiStateComponent } from '../../components/ui-state/ui-state.component';
 import { SavedListRealtimeService } from '../../services/saved-list-realtime.service';
 import { UiDialogDirective, UiNumberInputDirective } from '../../components/ui-primitives/ui-primitives.directive';
 import { RecipeService, RecipeSummary } from '../../services/recipe.service';
+import { ShoppingListService } from '../../services/shopping-list.service';
 import { UiIconComponent } from '../../components/ui-icon/ui-icon.component';
 
 
@@ -74,7 +75,8 @@ export class SavedListDetailComponent implements OnInit, OnDestroy {
     private readonly savedListService: SavedListService,
     private readonly listShareService: ListShareService,
     private readonly savedListRealtime: SavedListRealtimeService,
-    private readonly recipeService: RecipeService
+    private readonly recipeService: RecipeService,
+    private readonly shoppingListService: ShoppingListService
   ) {}
 
   ngOnInit(): void {
@@ -387,6 +389,21 @@ export class SavedListDetailComponent implements OnInit, OnDestroy {
     this.isCollaborationOpen = true;
     this.loadCollaboration();
   }
+
+  /** Diese Liste wird zur Einkaufsliste ("Einkauf") des eigenen Kontos. */
+  useAsShoppingList(): void {
+    if (!this.savedList) return;
+    this.isMenuOpen = false;
+    const listId = this.savedList.id;
+    this.shoppingListService.setPrimaryList(listId).subscribe({
+      next: () => {
+        if (this.savedList?.id === listId) this.savedList = { ...this.savedList, is_primary: true };
+        this.showMessage('Das ist jetzt deine Einkaufsliste.');
+      },
+      error: error => this.showMessage(error?.error?.detail || 'Das hat leider nicht geklappt.'),
+    });
+  }
+
 
   openRecipeDialog(): void {
     this.isMenuOpen = false;

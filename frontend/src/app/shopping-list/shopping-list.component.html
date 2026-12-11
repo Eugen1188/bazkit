@@ -56,29 +56,39 @@
 
 
     <h2>
-      Sie haben noch keine Produkte
+      Deine Einkaufsliste ist leer
     </h2>
 
 
     <p>
-      Fügen Sie Produkte direkt hinzu
-      oder übernehmen Sie Zutaten aus
-      einem Rezept oder einer
-      gespeicherten Liste.
+      Füge Produkte hinzu, übernimm alle Zutaten eines Rezepts
+      oder plane die Woche – die Zutaten landen dann automatisch hier.
     </p>
 
 
-    <button
-      class="create-button"
-      type="button"
-      (click)="openAddOptions()"
-    >
+    <div class="empty-actions">
+      <button
+        class="create-button"
+        type="button"
+        (click)="openAddOptions()"
+      >
 
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
 
-      Zur Einkaufsliste hinzufügen
+        Etwas hinzufügen
 
-    </button>
+      </button>
+
+      <button
+        class="create-button secondary"
+        type="button"
+        (click)="openSharing()"
+        *ngIf="list"
+      >
+        <app-ui-icon name="user-plus"></app-ui-icon>
+        {{ memberCount > 1 ? memberCount + ' Personen nutzen diese Liste' : 'Gemeinsam nutzen' }}
+      </button>
+    </div>
 
   </div>
 
@@ -96,11 +106,22 @@
       <div class="shopping-heading">
 
         <h1>
-          Einkaufsliste
+          {{ list?.title || 'Einkaufsliste' }}
         </h1>
 
 
         <p>
+
+          <button
+            type="button"
+            class="members-chip"
+            (click)="openSharing()"
+            *ngIf="list"
+            [attr.aria-label]="memberCount > 1 ? memberCount + ' Personen – gemeinsam nutzen' : 'Gemeinsam nutzen'"
+          >
+            <app-ui-icon [name]="memberCount > 1 ? 'users' : 'user-plus'"></app-ui-icon>
+            {{ memberCount > 1 ? memberCount + ' Personen' : 'Teilen' }}
+          </button>
 
           {{ items.length }}
 
@@ -192,9 +213,21 @@
               ><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/></svg>
 
               <span>
-                Liste teilen
+                Als Text teilen
               </span>
 
+            </button>
+
+
+            <button
+              class="list-menu-item"
+              type="button"
+              (click)="openSharing()"
+            >
+              <app-ui-icon name="user-plus"></app-ui-icon>
+              <span>
+                Personen einladen
+              </span>
             </button>
 
 

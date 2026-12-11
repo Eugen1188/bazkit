@@ -18,7 +18,6 @@ from .models import (
     SavedListItem,
     SavedListMembership,
     SavedListNotificationDelivery,
-    ShoppingListItem,
 )
 from .views import AddRecipeToShoppingListAPIView
 
@@ -108,11 +107,11 @@ class AddRecipePantryTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
-            list(ShoppingListItem.objects.values_list("name", flat=True)),
+            list(SavedListItem.objects.values_list("name", flat=True)),
             ["Kartoffel"],
         )
         self.assertEqual(
-            ShoppingListItem.objects.get(name="Kartoffel").note,
+            SavedListItem.objects.get(name="Kartoffel").note,
             "vorwiegend festkochend",
         )
 
@@ -137,8 +136,9 @@ class SavedListSummaryTests(TestCase):
         response = client.get("/lists/saved-lists/")
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data[0]["item_count"], 1)
-        self.assertNotIn("items", response.data[0])
+        entry = next(item for item in response.data if item["item_count"])
+        self.assertEqual(entry["item_count"], 1)
+        self.assertNotIn("items", entry)
 
 
 @override_settings(
@@ -179,9 +179,9 @@ class SavedListCollaborationTests(TestCase):
         )
         response = self.client_for(self.editor).get("/lists/saved-lists/")
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data[0]["id"], self.saved_list.id)
-        self.assertEqual(response.data[0]["access_role"], "editor")
-        self.assertFalse(response.data[0]["is_owner"])
+        entry = next(item for item in response.data if item["id"] == self.saved_list.id)
+        self.assertEqual(entry["access_role"], "editor")
+        self.assertFalse(entry["is_owner"])
 
     def test_viewer_can_read_but_cannot_change_or_check_items(self):
         SavedListMembership.objects.create(

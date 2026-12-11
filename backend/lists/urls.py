@@ -13,6 +13,7 @@ from .views import (
     SavedListInvitationAPIView,
     SavedListRealtimeTicketAPIView,
     ShoppingListAPIView,
+    PrimaryListChoiceAPIView,
     ShoppingListItemCreateAPIView,
     ShoppingListItemDetailAPIView,
     AddSavedListToShoppingListAPIView,
@@ -101,6 +102,12 @@ urlpatterns = [
         "shopping-list/",
         ShoppingListAPIView.as_view(),
         name="shopping-list"
+    ),
+
+    path(
+        "shopping-list/primary/",
+        PrimaryListChoiceAPIView.as_view(),
+        name="shopping-list-primary"
     ),
 
     path(

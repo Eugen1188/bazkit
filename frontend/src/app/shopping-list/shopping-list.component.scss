@@ -1565,3 +1565,35 @@
 }
 
 .price-chip { display: inline-flex; align-items: center; padding: 4px 9px; border-radius: 999px; background: #eef5f0; color: #4e705d; font-size: 12px; font-weight: 700; }
+
+
+/* Gemeinsam nutzen */
+.members-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 8px;
+  padding: 3px 10px;
+  border: none;
+  border-radius: 999px;
+  background: var(--color-primary-soft-bg);
+  color: var(--color-primary);
+  font: inherit;
+  font-size: 0.85em;
+  font-weight: 700;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.create-button.secondary {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary);
+}

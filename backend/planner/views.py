@@ -8,8 +8,10 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from lists.models import ShoppingList, ShoppingListItem
-from lists.serializers import ShoppingListSerializer
+from lists.models import SavedList, SavedListItem
+from lists.primary import get_primary_list
+from lists.views import touch_saved_list
+from lists.serializers import PrimaryListSerializer
 from products.pricing import scaled_price
 from recipes.models import Recipe
 
@@ -392,7 +394,7 @@ class WeeklyPlanShoppingListAPIView(APIView):
                         for field in PRICE_SNAPSHOT_FIELDS
                     }
 
-        shopping_list, _ = ShoppingList.objects.get_or_create(user=request.user)
+        shopping_list = get_primary_list(request.user)
         new_items = []
         weekly_plan_note = f"Wochenplan {start.strftime('%d.%m.')}–{end.strftime('%d.%m.%Y')}"
         for item in grouped.values():
@@ -420,8 +422,9 @@ class WeeklyPlanShoppingListAPIView(APIView):
                 else weekly_plan_note
             )
 
-            new_items.append(ShoppingListItem(
-                shopping_list=shopping_list,
+            new_items.append(SavedListItem(
+                saved_list=shopping_list,
+                created_by=request.user,
                 product=item["product"],
                 name=item["name"][:100],
                 quantity=(
@@ -442,14 +445,16 @@ class WeeklyPlanShoppingListAPIView(APIView):
                 **snapshot,
             ))
 
-        ShoppingListItem.objects.bulk_create(new_items)
+        SavedListItem.objects.bulk_create(new_items)
+        touch_saved_list(shopping_list.id, request.user, "items.added", notify=True)
         shopping_list = (
-            ShoppingList.objects
-            .prefetch_related("items")
+            SavedList.objects
+            .select_related("user")
+            .prefetch_related("memberships", "items__product")
             .get(pk=shopping_list.pk)
         )
         return Response({
-            "shopping_list": ShoppingListSerializer(shopping_list).data,
+            "shopping_list": PrimaryListSerializer(shopping_list, context={"request": request}).data,
             "meal_count": len(entries),
             "ingredient_count": ingredient_lines,
             "product_count": len(new_items),

@@ -30,6 +30,11 @@ export interface ShoppingList {
   item_count: number;
   completed_count: number;
   estimated_total?: number | null;
+  /** Wie viele Personen die Liste nutzen (inkl. Eigentümer). */
+  member_count?: number;
+  is_owner?: boolean;
+  can_edit?: boolean;
+  owner_name?: string;
   items: ShoppingListItem[];
 }
 
@@ -169,6 +174,21 @@ export class ShoppingListService {
         session
       ))
     );
+  }
+
+
+  /** Eine andere Liste (z. B. die geteilte Haushaltsliste) als Einkaufsliste verwenden. */
+  setPrimaryList(listId: number): Observable<{ list_id: number; title: string }> {
+    return this.http.put<{ list_id: number; title: string }>(`${this.apiUrl}primary/`, { list_id: listId }).pipe(
+      tap(() => this.invalidate())
+    );
+  }
+
+
+  invalidate(): void {
+    this.cachedList = null;
+    this.cacheExpiresAt = 0;
+    this.inFlightRequest = null;
   }
 
 

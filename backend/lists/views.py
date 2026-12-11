@@ -33,8 +33,6 @@ from .models import (
     SavedListInvitation,
     SavedListItem,
     SavedListMembership,
-    ShoppingList,
-    ShoppingListItem
 )
 
 
@@ -44,14 +42,15 @@ from .serializers import (
     SavedListDetailSerializer,
     SavedListItemSerializer,
     SavedListInvitationSerializer,
-    ShoppingListSerializer,
-    ShoppingListItemSerializer
+    PrimaryListSerializer,
+    PrimaryListItemSerializer,
 )
 from .serializers import access_role, display_name
 from users.storage import get_avatar_url
 from .consumers import REALTIME_TICKET_SALT
 from .realtime import broadcast_saved_list_change
 from .notifications import schedule_saved_list_notification
+from .primary import can_use_as_primary, get_primary_list, primary_list_id, set_primary_list
 
 
 logger = logging.getLogger(__name__)
@@ -150,10 +149,12 @@ class SavedListListCreateAPIView(
             )
         )
 
+        primary_id = get_primary_list(request.user).id
+        saved_lists = sorted(saved_lists, key=lambda entry: entry.id != primary_id)
         serializer = SavedListSummarySerializer(
             saved_lists,
             many=True,
-            context={"request": request},
+            context={"request": request, "primary_list_id": primary_id},
         )
 
         return Response(
@@ -225,7 +226,7 @@ class SavedListDetailAPIView(
         serializer = (
             SavedListDetailSerializer(
                 saved_list,
-                context={"request": request},
+                context={"request": request, "primary_list_id": primary_list_id(request.user)},
             )
         )
 
@@ -913,354 +914,213 @@ class SavedListInvitationAPIView(APIView):
 # ==========================================
 
 
-class ShoppingListAPIView(
-    APIView
-):
-    permission_classes = [
-        IsAuthenticated
-    ]
+def primary_list_response(request, saved_list, status_code=status.HTTP_200_OK):
+    saved_list = (
+        SavedList.objects
+        .select_related("user")
+        .prefetch_related("memberships", "items__product")
+        .get(pk=saved_list.pk)
+    )
+    return Response(
+        PrimaryListSerializer(saved_list, context={"request": request}).data,
+        status=status_code,
+    )
 
 
-    def get_shopping_list(
-        self,
-        request
-    ):
-        shopping_list, _ = (
-            ShoppingList.objects
-            .get_or_create(
-                user=request.user
+def recipe_items(recipe, target_list, user, included_pantry_ids=None, factor=None):
+    """Listeneinträge für alle Zutaten eines Rezepts (noch nicht gespeichert)."""
+    items = []
+    for ingredient in recipe.ingredients.all():
+        if (
+            included_pantry_ids is not None
+            and ingredient.product is not None
+            and ingredient.product.is_common_pantry
+            and ingredient.product_id not in included_pantry_ids
+        ):
+            continue
+
+        quantity = ingredient.quantity
+        if factor is not None and quantity is not None:
+            quantity = (quantity * factor).quantize(Decimal("0.01"))
+
+        price_data = {field: getattr(ingredient, field) for field in PRICE_SNAPSHOT_FIELDS}
+        if ingredient.package_price is not None:
+            price_data["estimated_price"] = scaled_price(
+                ingredient.package_price,
+                ingredient.package_quantity,
+                ingredient.package_unit,
+                quantity,
+                ingredient.unit,
+                mode="purchase",
             )
-        )
+            price_data["price_min"] = None
+            price_data["price_max"] = None
 
-        return shopping_list
-
-
-    def get(
-        self,
-        request
-    ):
-        shopping_list = (
-            ShoppingList.objects
-            .prefetch_related(
-                "items__product"
-            )
-            .filter(
-                user=request.user
-            )
-            .first()
-        )
-
-        if shopping_list is None:
-            shopping_list = ShoppingList.objects.create(user=request.user)
-
-        return Response(
-            ShoppingListSerializer(
-                shopping_list
-            ).data
-        )
+        items.append(SavedListItem(
+            saved_list=target_list,
+            product=ingredient.product,
+            name=ingredient.name,
+            quantity=quantity,
+            unit=ingredient.unit,
+            note=ingredient.note,
+            is_checked=False,
+            created_by=user,
+            **price_data,
+        ))
+    return items
 
 
-    def delete(
-        self,
-        request
-    ):
-        shopping_list = (
-            self.get_shopping_list(
-                request
-            )
-        )
-
-        shopping_list.items.all().delete()
-
-        return Response(
-            ShoppingListSerializer(
-                shopping_list
-            ).data,
-            status=status.HTTP_200_OK
-        )
+def visible_recipe(user, recipe_id):
+    """Eigene Rezepte und in der Community veröffentlichte Rezepte."""
+    return (
+        Recipe.objects.filter(id=recipe_id)
+        .filter(Q(user=user) | Q(community_posts__isnull=False))
+        .distinct()
+        .prefetch_related("ingredients__product")
+        .first()
+    )
 
 
-class ShoppingListItemCreateAPIView(
-    APIView
-):
-    permission_classes = [
-        IsAuthenticated
-    ]
+class ShoppingListAPIView(APIView):
+    """Die Einkaufsliste ("Einkauf") = die Hauptliste des Kontos."""
 
+    permission_classes = [IsAuthenticated]
 
-    def post(
-        self,
-        request
-    ):
-        shopping_list, _ = (
-            ShoppingList.objects
-            .get_or_create(
-                user=request.user
-            )
-        )
-
-        serializer = (
-            ShoppingListItemSerializer(
-                data=request.data
-            )
-        )
-
-        serializer.is_valid(
-            raise_exception=True
-        )
-
-        item = serializer.save(
-            shopping_list=
-                shopping_list
-        )
-
-        return Response(
-            ShoppingListItemSerializer(
-                item
-            ).data,
-            status=status.HTTP_201_CREATED
-        )
-
-
-class ShoppingListItemDetailAPIView(
-    APIView
-):
-    permission_classes = [
-        IsAuthenticated
-    ]
-
-
-    def get_object(
-        self,
-        request,
-        item_id
-    ):
-        return (
-            ShoppingListItem.objects
-            .filter(
-                id=item_id,
-                shopping_list__user=
-                    request.user
-            )
-            .first()
-        )
-
-
-    def patch(
-        self,
-        request,
-        item_id
-    ):
-        item = self.get_object(
-            request,
-            item_id
-        )
-
-        if not item:
-            return Response(
-                {
-                    "detail":
-                        "Produkt nicht gefunden."
-                },
-                status=status.HTTP_404_NOT_FOUND
-            )
-
-        serializer = (
-            ShoppingListItemSerializer(
-                item,
-                data=request.data,
-                partial=True
-            )
-        )
-
-        serializer.is_valid(
-            raise_exception=True
-        )
-
-        serializer.save()
-
-        return Response(
-            serializer.data
-        )
-
-
-    def delete(
-        self,
-        request,
-        item_id
-    ):
-        item = self.get_object(
-            request,
-            item_id
-        )
-
-        if not item:
-            return Response(
-                {
-                    "detail":
-                        "Produkt nicht gefunden."
-                },
-                status=status.HTTP_404_NOT_FOUND
-            )
-
-        item.delete()
-
-        return Response(
-            status=status.HTTP_204_NO_CONTENT
-        )
-
-
-class AddSavedListToShoppingListAPIView(
-    APIView
-):
-    permission_classes = [
-        IsAuthenticated
-    ]
-
+    def get(self, request):
+        return primary_list_response(request, get_primary_list(request.user))
 
     @transaction.atomic
-    def post(
-        self,
-        request,
-        saved_list_id
-    ):
-        saved_list = (
+    def delete(self, request):
+        saved_list = get_primary_list(request.user)
+        saved_list.items.all().delete()
+        touch_saved_list(saved_list.id, request.user, "items.cleared")
+        return primary_list_response(request, saved_list)
+
+
+class PrimaryListChoiceAPIView(APIView):
+    """Welche Liste ist meine Einkaufsliste? Ändern geht nur mit Bearbeitungsrecht."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        saved_list = get_primary_list(request.user)
+        return Response({"list_id": saved_list.id, "title": saved_list.title})
+
+    def put(self, request):
+        try:
+            list_id = int(request.data.get("list_id"))
+        except (TypeError, ValueError):
+            return Response({"list_id": ["Bitte eine Liste auswählen."]}, status=status.HTTP_400_BAD_REQUEST)
+        saved_list = accessible_saved_lists(request.user).filter(id=list_id).first()
+        if saved_list is None:
+            return Response({"detail": "Liste nicht gefunden."}, status=status.HTTP_404_NOT_FOUND)
+        if not can_use_as_primary(saved_list, request.user):
+            return Response(
+                {"detail": "Als Einkaufsliste geht nur eine Liste, in der du mitbearbeiten darfst."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        set_primary_list(request.user, saved_list)
+        return Response({"list_id": saved_list.id, "title": saved_list.title})
+
+
+class ShoppingListItemCreateAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        saved_list = get_primary_list(request.user)
+        serializer = PrimaryListItemSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        item = serializer.save(saved_list=saved_list, created_by=request.user)
+        touch_saved_list(saved_list.id, request.user, "item.created", notify=True)
+        return Response(PrimaryListItemSerializer(item).data, status=status.HTTP_201_CREATED)
+
+
+class ShoppingListItemDetailAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get_object(self, request, item_id):
+        saved_list = get_primary_list(request.user)
+        return SavedListItem.objects.filter(id=item_id, saved_list=saved_list).first()
+
+    def patch(self, request, item_id):
+        item = self.get_object(request, item_id)
+        if not item:
+            return Response({"detail": "Produkt nicht gefunden."}, status=status.HTTP_404_NOT_FOUND)
+        serializer = PrimaryListItemSerializer(item, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        extra = {}
+        if "is_checked" in serializer.validated_data:
+            checked = serializer.validated_data["is_checked"]
+            extra = {
+                "checked_by": request.user if checked else None,
+                "checked_at": timezone.now() if checked else None,
+            }
+        serializer.save(**extra)
+        action = "item.checked" if "is_checked" in serializer.validated_data else "item.updated"
+        touch_saved_list(item.saved_list_id, request.user, action, notify=True)
+        return Response(serializer.data)
+
+    def delete(self, request, item_id):
+        item = self.get_object(request, item_id)
+        if not item:
+            return Response({"detail": "Produkt nicht gefunden."}, status=status.HTTP_404_NOT_FOUND)
+        list_id = item.saved_list_id
+        item.delete()
+        touch_saved_list(list_id, request.user, "item.deleted")
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class AddSavedListToShoppingListAPIView(APIView):
+    """Alle Einträge einer anderen Liste in die Einkaufsliste kopieren."""
+
+    permission_classes = [IsAuthenticated]
+
+    @transaction.atomic
+    def post(self, request, saved_list_id):
+        source = (
             accessible_saved_lists(request.user)
             .filter(id=saved_list_id)
-            .prefetch_related(
-                "items"
-            )
+            .prefetch_related("items__product")
             .first()
         )
+        if not source:
+            return Response({"detail": "Gespeicherte Liste nicht gefunden."}, status=status.HTTP_404_NOT_FOUND)
 
-        if not saved_list:
+        target = get_primary_list(request.user)
+        if source.id == target.id:
             return Response(
-                {
-                    "detail":
-                        "Gespeicherte Liste nicht gefunden."
-                },
-                status=status.HTTP_404_NOT_FOUND
+                {"detail": "Das ist bereits deine Einkaufsliste."},
+                status=status.HTTP_400_BAD_REQUEST,
             )
 
-        shopping_list, _ = (
-            ShoppingList.objects
-            .get_or_create(
-                user=request.user
+        SavedListItem.objects.bulk_create([
+            SavedListItem(
+                saved_list=target,
+                product=item.product,
+                name=item.name or (item.product.name if item.product else ""),
+                quantity=item.quantity,
+                unit=item.unit,
+                note=item.note,
+                is_checked=False,
+                created_by=request.user,
+                **{field: getattr(item, field) for field in PRICE_SNAPSHOT_FIELDS},
             )
-        )
-
-        new_items = []
-
-        for saved_item in (
-            saved_list.items.all()
-        ):
-            new_items.append(
-                ShoppingListItem(
-                    shopping_list=
-                        shopping_list,
-
-                    product=
-                        saved_item.product,
-
-                    name=
-                        (
-                            saved_item.name
-                            or
-                            (
-                                saved_item
-                                .product.name
-                                if
-                                saved_item.product
-                                else ""
-                            )
-                        ),
-
-                    quantity=
-                        saved_item.quantity,
-
-                    unit=
-                        saved_item.unit,
-
-                    note=
-                        saved_item.note,
-
-                    is_checked=False,
-
-                    **{
-                        field: getattr(saved_item, field)
-                        for field in PRICE_SNAPSHOT_FIELDS
-                    }
-                )
-            )
-
-        ShoppingListItem.objects.bulk_create(
-            new_items
-        )
-
-        shopping_list = (
-            ShoppingList.objects
-            .prefetch_related(
-                "items"
-            )
-            .get(
-                id=shopping_list.id
-            )
-        )
-
-        return Response(
-            ShoppingListSerializer(
-                shopping_list
-            ).data,
-            status=status.HTTP_200_OK
-        )
+            for item in source.items.all()
+        ])
+        touch_saved_list(target.id, request.user, "items.added", notify=True)
+        return primary_list_response(request, target)
 
 
-class AddRecipeToShoppingListAPIView(
-    APIView
-):
-    permission_classes = [
-        IsAuthenticated
-    ]
+class AddRecipeToShoppingListAPIView(APIView):
+    """Alle Zutaten eines Rezepts in die Einkaufsliste übernehmen."""
 
+    permission_classes = [IsAuthenticated]
 
     @transaction.atomic
-    def post(
-        self,
-        request,
-        recipe_id
-    ):
-        recipe = (
-            Recipe.objects
-            .filter(
-                id=recipe_id,
-                user=request.user
-            )
-            .prefetch_related(
-                "ingredients__product"
-            )
-            .first()
-        )
-
-
+    def post(self, request, recipe_id):
+        recipe = visible_recipe(request.user, recipe_id)
         if not recipe:
-            return Response(
-                {
-                    "detail":
-                        "Rezept nicht gefunden."
-                },
-                status=status.HTTP_404_NOT_FOUND
-            )
-
-
-        shopping_list, _ = (
-            ShoppingList.objects
-            .get_or_create(
-                user=request.user
-            )
-        )
-
-
-        new_items = []
+            return Response({"detail": "Rezept nicht gefunden."}, status=status.HTTP_404_NOT_FOUND)
 
         included_pantry_ids = request.data.get("included_pantry_product_ids")
         if included_pantry_ids is not None:
@@ -1277,84 +1137,10 @@ class AddRecipeToShoppingListAPIView(
                     status=status.HTTP_400_BAD_REQUEST,
                 )
 
-
-        for ingredient in (
-            recipe.ingredients.all()
-        ):
-
-            if (
-                included_pantry_ids is not None
-                and ingredient.product is not None
-                and ingredient.product.is_common_pantry
-                and ingredient.product_id not in included_pantry_ids
-            ):
-                continue
-
-            price_data = {
-                field: getattr(ingredient, field)
-                for field in PRICE_SNAPSHOT_FIELDS
-            }
-
-            if ingredient.package_price is not None:
-                price_data["estimated_price"] = scaled_price(
-                    ingredient.package_price,
-                    ingredient.package_quantity,
-                    ingredient.package_unit,
-                    ingredient.quantity,
-                    ingredient.unit,
-                    mode="purchase",
-                )
-                price_data["price_min"] = None
-                price_data["price_max"] = None
-
-            new_items.append(
-                ShoppingListItem(
-                    shopping_list=
-                        shopping_list,
-
-                    product=
-                        ingredient.product,
-
-                    name=
-                        ingredient.name,
-
-                    quantity=
-                        ingredient.quantity,
-
-                    unit=
-                        ingredient.unit,
-
-                    note=ingredient.note,
-
-                    is_checked=False,
-
-                    **price_data
-                )
-            )
-
-
-        ShoppingListItem.objects.bulk_create(
-            new_items
-        )
-
-
-        shopping_list = (
-            ShoppingList.objects
-            .prefetch_related(
-                "items"
-            )
-            .get(
-                id=shopping_list.id
-            )
-        )
-
-
-        return Response(
-            ShoppingListSerializer(
-                shopping_list
-            ).data,
-            status=status.HTTP_200_OK
-        )
+        target = get_primary_list(request.user)
+        SavedListItem.objects.bulk_create(recipe_items(recipe, target, request.user, included_pantry_ids))
+        touch_saved_list(target.id, request.user, "items.added", notify=True)
+        return primary_list_response(request, target)
 
 
 class AddRecipeToSavedListAPIView(APIView):

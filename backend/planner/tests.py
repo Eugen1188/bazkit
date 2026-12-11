@@ -5,7 +5,7 @@ from django.contrib.auth import get_user_model
 from django.test import override_settings
 from rest_framework.test import APIClient, APITestCase
 
-from lists.models import ShoppingListItem
+from lists.models import SavedListItem
 from products.models import Product
 from recipes.models import Ingredients, Recipe
 
@@ -155,7 +155,7 @@ class WeeklyPlannerAPITests(APITestCase):
         }, format="json")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["product_count"], 1)
-        item = ShoppingListItem.objects.get()
+        item = SavedListItem.objects.get()
         self.assertEqual(item.quantity, Decimal("400.00"))
         self.assertEqual(item.estimated_price, Decimal("2.00"))
         self.assertEqual(

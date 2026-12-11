@@ -78,8 +78,12 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4" style="fill:currentColor;fill-opacity:.22"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>
               <span>{{ savedList.is_owner ? 'Personen einladen' : 'Mitglieder ansehen' }}</span>
             </button>
+            <button class="list-menu-item" type="button" *ngIf="savedList.can_edit && !savedList.is_primary" (click)="useAsShoppingList()">
+              <app-ui-icon name="shopping-cart"></app-ui-icon>
+              <span>Als Einkaufsliste verwenden</span>
+            </button>
             <div class="list-menu-divider"></div>
-            <button class="list-menu-item danger" type="button" *ngIf="savedList.is_owner" (click)="deleteList()">
+            <button class="list-menu-item danger" type="button" *ngIf="savedList.is_owner && !savedList.is_primary" (click)="deleteList()">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" style="fill:currentColor;fill-opacity:.22"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
               <span>Liste löschen</span>
             </button>
@@ -91,6 +95,18 @@
         </div>
       </div>
     </header>
+
+    <aside class="primary-hint" *ngIf="savedList.is_primary">
+      <app-ui-icon name="shopping-cart"></app-ui-icon>
+      <p>Das ist deine <strong>Einkaufsliste</strong>. Du findest sie jederzeit unter „Einkauf“ – mit Kategorien und Preisen.</p>
+      <a routerLink="/main/shopping-list">Zum Einkauf</a>
+    </aside>
+
+    <aside class="primary-hint suggest" *ngIf="!savedList.is_primary && !savedList.is_owner && savedList.can_edit">
+      <app-ui-icon name="users"></app-ui-icon>
+      <p>Kauft ihr gemeinsam ein? Dann nutze diese Liste als <strong>deine Einkaufsliste</strong> – ihr seht beide dasselbe unter „Einkauf“.</p>
+      <button type="button" (click)="useAsShoppingList()">Als Einkaufsliste verwenden</button>
+    </aside>
 
     <section class="progress-card" *ngIf="itemCount > 0">
       <div>

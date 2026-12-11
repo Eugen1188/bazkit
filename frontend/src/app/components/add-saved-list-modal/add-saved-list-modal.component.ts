@@ -80,7 +80,8 @@ implements OnInit {
 
         next: (lists) => {
 
-          this.savedLists = lists;
+          // Die Einkaufsliste selbst ergibt hier keinen Sinn.
+          this.savedLists = lists.filter(list => !list.is_primary);
 
           this.isLoading = false;
         },
@@ -93,7 +94,7 @@ implements OnInit {
           );
 
           this.errorMessage =
-            'Die gespeicherten Listen konnten nicht geladen werden.';
+            'Die Listen konnten nicht geladen werden.';
 
           this.isLoading = false;
         }

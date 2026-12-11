@@ -105,6 +105,8 @@ export interface SavedList {
   can_edit: boolean;
   is_owner: boolean;
   owner_name: string;
+  /** Diese Liste ist die Einkaufsliste des Kontos (Menüpunkt "Einkauf"). */
+  is_primary?: boolean;
   estimated_total?: number | null;
   items?: SavedListItem[];
 }

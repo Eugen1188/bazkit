@@ -1499,3 +1499,41 @@ html[data-theme="dark"] .remove-action { background: rgba(180, 54, 54, 0.18); }
     border: 1px solid var(--color-primary);
   }
 }
+
+
+/* Hinweis: Einkaufsliste */
+.primary-hint {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--color-primary-soft-bg);
+  color: var(--color-text-primary);
+
+  > app-ui-icon {
+    color: var(--color-primary);
+    font-size: 20px;
+  }
+
+  p {
+    flex: 1 1 260px;
+    margin: 0;
+    line-height: 1.45;
+  }
+
+  a,
+  button {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 10px;
+    background: var(--color-primary);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+  }
+}

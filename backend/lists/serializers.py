@@ -60,6 +60,9 @@ class SavedListAccessMixin:
     def get_member_count(self, obj):
         return obj.memberships.count() + 1
 
+    def get_is_primary(self, obj):
+        return obj.id == self.context.get("primary_list_id")
+
     def get_checked_count(self, obj):
         annotated = getattr(obj, "checked_count", None)
         return annotated if annotated is not None else obj.items.filter(is_checked=True).count()
@@ -111,6 +114,7 @@ class SavedListSerializer(SavedListAccessMixin, serializers.ModelSerializer):
     can_edit = serializers.SerializerMethodField()
     is_owner = serializers.SerializerMethodField()
     owner_name = serializers.SerializerMethodField()
+    is_primary = serializers.SerializerMethodField()
     items = SavedListItemSerializer(many=True, required=False)
 
     class Meta:
@@ -118,7 +122,7 @@ class SavedListSerializer(SavedListAccessMixin, serializers.ModelSerializer):
         fields = [
             "id", "title", "created_at", "updated_at", "item_count",
             "checked_count", "member_count", "estimated_total", "access_role",
-            "can_edit", "is_owner", "owner_name", "items",
+            "can_edit", "is_owner", "owner_name", "is_primary", "items",
         ]
         read_only_fields = [
             "id", "created_at", "updated_at", "item_count", "checked_count",
@@ -192,13 +196,14 @@ class SavedListSummarySerializer(SavedListAccessMixin, serializers.ModelSerializ
     can_edit = serializers.SerializerMethodField()
     is_owner = serializers.SerializerMethodField()
     owner_name = serializers.SerializerMethodField()
+    is_primary = serializers.SerializerMethodField()
 
     class Meta:
         model = SavedList
         fields = [
             "id", "title", "created_at", "updated_at", "item_count",
             "checked_count", "member_count", "access_role", "can_edit",
-            "is_owner", "owner_name",
+            "is_owner", "owner_name", "is_primary",
         ]
 
 
@@ -212,13 +217,14 @@ class SavedListDetailSerializer(SavedListAccessMixin, serializers.ModelSerialize
     can_edit = serializers.SerializerMethodField()
     is_owner = serializers.SerializerMethodField()
     owner_name = serializers.SerializerMethodField()
+    is_primary = serializers.SerializerMethodField()
 
     class Meta:
         model = SavedList
         fields = [
             "id", "title", "created_at", "updated_at", "item_count",
             "checked_count", "member_count", "estimated_total", "access_role",
-            "can_edit", "is_owner", "owner_name", "items",
+            "can_edit", "is_owner", "owner_name", "is_primary", "items",
         ]
 
     def get_estimated_total(self, obj):
@@ -378,6 +384,54 @@ class ShoppingListSerializer(
 
     def get_item_count(self, obj):
         return obj.items.count()
+
+    def get_completed_count(self, obj):
+        return sum(1 for item in obj.items.all() if item.is_checked)
+
+    def get_estimated_total(self, obj):
+        return estimated_total(obj)
+
+
+
+class PrimaryListItemSerializer(ShoppingListItemSerializer):
+    """Gleiche Felder wie früher bei der Einkaufsliste, jetzt für Listeneinträge."""
+
+    class Meta(ShoppingListItemSerializer.Meta):
+        model = SavedListItem
+
+
+class PrimaryListSerializer(SavedListAccessMixin, serializers.ModelSerializer):
+    """Die Einkaufsliste ("Einkauf") im Format der früheren Einkaufsliste.
+
+    Zusätzlich: wer mitmacht und ob man bearbeiten darf, damit die Seite
+    "Gemeinsam nutzen" anbieten kann.
+    """
+
+    items = serializers.SerializerMethodField()
+    item_count = serializers.SerializerMethodField()
+    completed_count = serializers.SerializerMethodField()
+    estimated_total = serializers.SerializerMethodField()
+    member_count = serializers.SerializerMethodField()
+    is_owner = serializers.SerializerMethodField()
+    can_edit = serializers.SerializerMethodField()
+    owner_name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = SavedList
+        fields = [
+            "id", "title", "created_at", "updated_at", "item_count",
+            "completed_count", "estimated_total", "member_count", "is_owner",
+            "can_edit", "owner_name", "items",
+        ]
+
+    def ordered_items(self, obj):
+        return sorted(obj.items.all(), key=lambda item: (item.created_at, item.id))
+
+    def get_items(self, obj):
+        return PrimaryListItemSerializer(self.ordered_items(obj), many=True).data
+
+    def get_item_count(self, obj):
+        return len(obj.items.all())
 
     def get_completed_count(self, obj):
         return sum(1 for item in obj.items.all() if item.is_checked)

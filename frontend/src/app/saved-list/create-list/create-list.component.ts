@@ -250,7 +250,7 @@ export class CreateListComponent {
     ) {
 
       this.errorMessage =
-        'Bitte geben Sie einen Listennamen ein.';
+        'Bitte gib einen Listennamen ein.';
 
       return;
     }
@@ -322,7 +322,7 @@ export class CreateListComponent {
           ) {
 
             this.errorMessage =
-              'Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.';
+              'Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.';
 
             return;
           }
