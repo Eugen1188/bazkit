@@ -1,0 +1,154 @@
+:host {
+  display: block;
+}
+
+/* =========================================
+   PREMIUM-VORSCHAU (Basis-Konto)
+========================================= */
+
+.planner-premium-teaser {
+  max-width: 680px;
+  margin: 48px auto calc(32px + var(--mobile-nav-clearance, 0px));
+  overflow: hidden;
+  color: var(--color-text-primary);
+}
+
+.teaser-preview {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  padding: 20px 24px 18px;
+  background: var(--color-primary-soft-bg);
+
+  span {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--color-primary);
+  }
+
+  i {
+    display: block;
+    height: 14px;
+    border-radius: 6px;
+    background: var(--color-primary);
+    opacity: 0.18;
+  }
+
+  i:nth-child(3) { opacity: 0.28; }
+  i:nth-child(4) { opacity: 0.12; }
+}
+
+.teaser-day {
+  display: grid;
+  gap: 6px;
+  justify-items: stretch;
+  text-align: center;
+}
+
+.teaser-body {
+  display: grid;
+  gap: 14px;
+  padding: 26px 28px 28px;
+
+  h1 {
+    margin: 0;
+    font-size: clamp(1.4rem, 3vw, 1.8rem);
+    line-height: 1.2;
+  }
+
+  p {
+    margin: 0;
+    color: var(--color-text-secondary);
+    line-height: 1.55;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 10px;
+  }
+
+  li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    line-height: 1.4;
+
+    app-ui-icon {
+      flex: 0 0 auto;
+      margin-top: 2px;
+      color: var(--color-primary);
+    }
+  }
+}
+
+.teaser-badge {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--color-primary-soft-bg);
+  color: var(--color-primary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.teaser-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  margin-top: 4px;
+}
+
+.teaser-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 24px;
+  border-radius: var(--radius-control, 12px);
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 160ms ease;
+}
+
+.teaser-primary:hover,
+.teaser-primary:focus-visible {
+  background: var(--color-primary-hover);
+}
+
+.teaser-code-link {
+  color: var(--color-text-secondary);
+  font-size: 0.95rem;
+}
+
+.teaser-price {
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 560px) {
+  .planner-premium-teaser {
+    margin-top: 20px;
+  }
+
+  .teaser-preview {
+    gap: 5px;
+    padding: 16px;
+  }
+
+  .teaser-body {
+    padding: 22px 18px 24px;
+  }
+
+  .teaser-actions .teaser-primary {
+    width: 100%;
+  }
+}

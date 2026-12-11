@@ -1,0 +1,33 @@
+<section appUiCard class="planner-premium-teaser" aria-labelledby="planner-premium-title">
+  <div class="teaser-preview" aria-hidden="true">
+    @for (day of teaserDays; track day) {
+      <div class="teaser-day">
+        <span>{{ day }}</span>
+        <i></i><i></i><i></i>
+      </div>
+    }
+  </div>
+
+  <div class="teaser-body">
+    <span class="teaser-badge">
+      <app-ui-icon name="crown"></app-ui-icon>
+      Premium
+    </span>
+    <h1 id="planner-premium-title">Plane deine Woche mit Premium</h1>
+    <p>
+      Mahlzeiten für jede Woche planen, Nährwerte pro Tag im Blick behalten
+      und die Einkaufsliste direkt aus dem Plan erstellen.
+    </p>
+    <ul>
+      <li><app-ui-icon name="check"></app-ui-icon> Frühstück, Mittag- und Abendessen für beliebige Wochen</li>
+      <li><app-ui-icon name="check"></app-ui-icon> Kalorien, Eiweiß, Kohlenhydrate, Fett und Ballaststoffe pro Tag</li>
+      <li><app-ui-icon name="check"></app-ui-icon> Automatischer Wochenplan aus deinen Rezepten</li>
+      <li><app-ui-icon name="check"></app-ui-icon> Einkaufsliste aus dem Wochenplan mit einem Klick</li>
+    </ul>
+    <div class="teaser-actions">
+      <a class="teaser-primary" routerLink="/main/premium">Premium ansehen</a>
+      <a class="teaser-code-link" routerLink="/main/premium">Ich habe einen Freischalt-Code</a>
+    </div>
+    <small class="teaser-price">ab 2,99 € im Monat · jederzeit kündbar</small>
+  </div>
+</section>

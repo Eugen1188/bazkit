@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, HostListener, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { finalize, forkJoin } from 'rxjs';
 
 import { RecipeIngredient, RecipeService, RecipeSummary } from '../services/recipe.service';
@@ -11,12 +11,12 @@ import {
   WeeklyPlannerService
 } from '../services/weekly-planner.service';
 import {
-  UiButtonDirective,
   UiCardDirective,
   UiDialogDirective,
   UiNumberInputDirective,
 } from '../components/ui-primitives/ui-primitives.directive';
 import { PremiumLockComponent } from '../components/premium-lock/premium-lock.component';
+import { PlannerPremiumTeaserComponent } from './planner-premium-teaser/planner-premium-teaser.component';
 import { PremiumService } from '../services/premium.service';
 
 
@@ -59,10 +59,9 @@ interface PlannerDay {
     PremiumLockComponent,
     CommonModule,
     FormsModule,
-    RouterLink,
-    UiButtonDirective,
     UiCardDirective,
     UiDialogDirective,
+    PlannerPremiumTeaserComponent,
     UiNumberInputDirective,
   ],
   templateUrl: './weekly-planner.component.html',
