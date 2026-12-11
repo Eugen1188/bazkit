@@ -48,28 +48,47 @@ describe('WeeklyPlannerComponent', () => {
     expect(component.weekStart.getTime()).not.toBe(weekBefore);
   });
 
-  it('shows the premium teaser instead of the planner for basic accounts', () => {
+  it('lets basic accounts use the current week', () => {
     premium.hasPremium = false;
+    plannerService.getEntries.calls.reset();
+    component.goToCurrentWeek();
     fixture.detectChanges();
 
     const element: HTMLElement = fixture.nativeElement;
-    expect(element.querySelector('.planner-premium-teaser')).not.toBeNull();
-    expect(element.querySelector('.planner-container')).toBeNull();
+    expect(plannerService.getEntries).toHaveBeenCalled();
+    expect(element.querySelector('.planner-premium-teaser')).toBeNull();
+    expect(element.querySelector('.week-toolbar')).not.toBeNull();
   });
 
-  it('does not request planner data for basic accounts', () => {
-    plannerService.getEntries.calls.reset();
+  it('shows the premium teaser for other weeks on basic accounts', () => {
     premium.hasPremium = false;
-    component.ngOnInit();
+    plannerService.getEntries.calls.reset();
+    component.nextWeek();
+    fixture.detectChanges();
 
+    const element: HTMLElement = fixture.nativeElement;
     expect(plannerService.getEntries).not.toHaveBeenCalled();
+    expect(element.querySelector('.planner-premium-teaser')).not.toBeNull();
+    expect(element.querySelector('.week-toolbar')).not.toBeNull();
+  });
+
+  it('returns from a locked week to the current week', () => {
+    premium.hasPremium = false;
+    component.nextWeek();
+    fixture.detectChanges();
+
+    component.goToCurrentWeek();
+    fixture.detectChanges();
+
+    expect(component.isCurrentWeek).toBeTrue();
+    expect(fixture.nativeElement.querySelector('.planner-premium-teaser')).toBeNull();
   });
 
   it('switches to the teaser when the server reports premium_required', () => {
     plannerService.getEntries.and.returnValue(
       throwError(() => ({ status: 403, error: { code: 'premium_required' } }))
     );
-    component.goToCurrentWeek();
+    component.nextWeek();
     fixture.detectChanges();
 
     expect(component.plannerLocked).toBeTrue();

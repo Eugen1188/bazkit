@@ -13,6 +13,53 @@ interface LandingGate {
   returnUrl: string;
 }
 
+export type PreviewKind = 'shopping' | 'recipes' | 'planner' | 'community';
+
+interface FeaturePreview {
+  kind: PreviewKind;
+  kicker: string;
+  title: string;
+  description: string;
+  plan: string;
+  returnUrl: string;
+}
+
+/** Inhalte der Vorschau-Fenster. Die Beispieldaten stehen im Template. */
+const FEATURE_PREVIEWS: Record<PreviewKind, FeaturePreview> = {
+  shopping: {
+    kind: 'shopping',
+    kicker: 'EINKAUFEN',
+    title: 'Einkaufsliste',
+    description: 'Produkte mit Mengen und Notizen, nach Bereichen sortiert und gemeinsam abhakbar.',
+    plan: 'Kostenlos – auch gemeinsam mit anderen.',
+    returnUrl: '/main/shopping-list',
+  },
+  recipes: {
+    kind: 'recipes',
+    kicker: 'SAMMELN',
+    title: 'Rezepte',
+    description: 'Eigene Rezepte anlegen, Portionen anpassen und Zutaten mit einem Klick auf die Liste setzen.',
+    plan: 'Kostenlos inklusive Kalorien · Eiweiß, Kohlenhydrate, Fett und Ballaststoffe mit Premium.',
+    returnUrl: '/main/recipe-list',
+  },
+  planner: {
+    kind: 'planner',
+    kicker: 'PLANEN',
+    title: 'Wochenplaner',
+    description: 'Gerichte auf die Tage verteilen und daraus die Einkaufsliste für die ganze Woche erstellen.',
+    plan: 'Aktuelle Woche kostenlos · weitere Wochen und automatische Planung mit Premium.',
+    returnUrl: '/main/weekly-planner',
+  },
+  community: {
+    kind: 'community',
+    kicker: 'ENTDECKEN',
+    title: 'Community',
+    description: 'Rezepte und Listen anderer entdecken, bewerten und in deine Sammlung übernehmen.',
+    plan: 'Kostenlos lesen, bewerten und teilen.',
+    returnUrl: '/main/community',
+  },
+};
+
 @Component({
   selector: 'app-landing',
   standalone: true,
@@ -34,6 +81,34 @@ export class LandingComponent {
   readonly currentYear = new Date().getFullYear();
 
   activeGate: LandingGate | null = null;
+  activePreview: FeaturePreview | null = null;
+
+  readonly previewWeek = [
+    { day: 'Mo', meal: 'Linsen-Curry' },
+    { day: 'Di', meal: 'Ofengemüse mit Feta' },
+    { day: 'Mi', meal: 'Spaghetti Bolognese' },
+    { day: 'Do', meal: 'Reste vom Mittwoch' },
+    { day: 'Fr', meal: 'Gemüse-Wraps' },
+    { day: 'Sa', meal: 'Chili con Carne' },
+    { day: 'So', meal: 'Pfannkuchen' },
+  ];
+
+  readonly previewPosts = [
+    { title: 'Schnelle Gemüse-Lasagne', meta: '4,8 ★ · 12 Bewertungen' },
+    { title: 'Meal-Prep für 5 Tage', meta: 'Liste · 23 Produkte' },
+    { title: 'Ofen-Hähnchen mit Kartoffeln', meta: '4,6 ★ · 8 Bewertungen' },
+  ];
+
+  /** Zeigt Nicht-Angemeldeten eine Vorschau statt sofort einer Login-Sperre. */
+  openPreview(kind: PreviewKind): void {
+    const preview = FEATURE_PREVIEWS[kind];
+    if (this.isLoggedIn) {
+      void this.router.navigateByUrl(preview.returnUrl);
+      return;
+    }
+    this.activeGate = null;
+    this.activePreview = preview;
+  }
 
   openFeature(
     title: string,
@@ -50,6 +125,7 @@ export class LandingComponent {
 
   closeGate(): void {
     this.activeGate = null;
+    this.activePreview = null;
   }
 
   scrollToFeatures(): void {

@@ -41,4 +41,21 @@ describe('LandingComponent', () => {
 
     expect(component.activeGate?.returnUrl).toBe('/main/shopping-list');
   });
+
+  it('shows a real preview instead of a login wall for feature cards', () => {
+    component.openPreview('planner');
+    fixture.detectChanges();
+
+    const element: HTMLElement = fixture.nativeElement;
+    expect(component.activePreview?.returnUrl).toBe('/main/weekly-planner');
+    expect(element.querySelector('.preview-mock')).not.toBeNull();
+    expect(element.textContent).toContain('Aktuelle Woche kostenlos');
+  });
+
+  it('closes the preview', () => {
+    component.openPreview('shopping');
+    component.closeGate();
+
+    expect(component.activePreview).toBeNull();
+  });
 });

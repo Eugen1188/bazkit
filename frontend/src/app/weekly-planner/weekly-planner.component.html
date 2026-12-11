@@ -1,9 +1,5 @@
 <div class="weekly-planner-page">
 
-  @if (showPremiumTeaser) {
-    <app-planner-premium-teaser />
-  } @else {
-
   <div class="planner-container">
 
     <!-- =========================================
@@ -129,6 +125,11 @@
       </button>
 
     </section>
+
+
+    @if (showPremiumTeaser) {
+      <app-planner-premium-teaser (currentWeek)="goToCurrentWeek()" />
+    } @else {
 
 
     <!-- =========================================
@@ -867,6 +868,7 @@
 
     </section>
 
+    }
   </div>
 
 
@@ -1228,6 +1230,4 @@
       </footer>
     </section>
   </div>
-
-  }
 </div>

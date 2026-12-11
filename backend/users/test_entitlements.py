@@ -81,25 +81,63 @@ class PremiumGateTests(APITestCase):
         self.assertFalse(data["nutrition_locked"])
 
     @override_settings(PREMIUM_ENFORCEMENT_ENABLED=True)
-    def test_free_users_cannot_use_the_planner(self):
+    def test_free_users_plan_the_current_week(self):
         week = {"start": str(self.this_week), "end": str(self.this_week + timedelta(days=6))}
+        response = self.client.post(
+            "/planner/entries/",
+            {"date": week["start"], "meal_type": "dinner", "recipe": self.recipe.id},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 201, response.data)
+
         response = self.client.get("/planner/entries/", week)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data), 1)
+
+        entry_id = response.data[0]["id"]
+        response = self.client.patch(
+            f"/planner/entries/{entry_id}/", {"servings": 4}, format="json",
+        )
+        self.assertEqual(response.status_code, 200, response.data)
+
+    @override_settings(PREMIUM_ENFORCEMENT_ENABLED=True)
+    def test_free_users_cannot_use_other_weeks(self):
+        next_week = self.this_week + timedelta(days=7)
+        response = self.client.get(
+            "/planner/entries/",
+            {"start": str(next_week), "end": str(next_week + timedelta(days=6))},
+        )
         self.assertEqual(response.status_code, 403)
         self.assertEqual(response.data["code"], "premium_required")
         self.assertEqual(response.data["feature"], "planner")
 
         response = self.client.post(
             "/planner/entries/",
-            {"date": week["start"], "meal_type": "dinner", "recipe": self.recipe.id},
+            {"date": str(next_week), "meal_type": "dinner", "recipe": self.recipe.id},
             format="json",
         )
         self.assertEqual(response.status_code, 403)
         self.assertFalse(WeeklyPlanEntry.objects.exists())
 
     @override_settings(PREMIUM_ENFORCEMENT_ENABLED=True)
-    def test_free_users_cannot_edit_but_can_delete_old_entries(self):
+    def test_free_users_cannot_move_entries_out_of_the_current_week(self):
         entry = WeeklyPlanEntry.objects.create(
             user=self.user, date=self.this_week, meal_type="dinner", recipe=self.recipe, servings=2,
+        )
+        response = self.client.patch(
+            f"/planner/entries/{entry.id}/",
+            {"date": str(self.this_week + timedelta(days=7))},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 403)
+        entry.refresh_from_db()
+        self.assertEqual(entry.date, self.this_week)
+
+    @override_settings(PREMIUM_ENFORCEMENT_ENABLED=True)
+    def test_free_users_cannot_edit_but_can_delete_old_entries(self):
+        last_week = self.this_week - timedelta(days=7)
+        entry = WeeklyPlanEntry.objects.create(
+            user=self.user, date=last_week, meal_type="dinner", recipe=self.recipe, servings=2,
         )
         response = self.client.patch(
             f"/planner/entries/{entry.id}/", {"servings": 4}, format="json",
@@ -130,15 +168,29 @@ class PremiumGateTests(APITestCase):
         self.assertEqual(len(response.data), 1)
 
     @override_settings(PREMIUM_ENFORCEMENT_ENABLED=True)
-    def test_automatic_week_and_shopping_list_are_premium(self):
+    def test_automatic_week_is_premium(self):
         week = {"start": str(self.this_week), "end": str(self.this_week + timedelta(days=6))}
-        for path, feature in (
-            ("/planner/generate/", "planner_generate"),
-            ("/planner/shopping-list/", "planner_shopping_list"),
-        ):
-            response = self.client.post(path, week, format="json")
-            self.assertEqual(response.status_code, 403, path)
-            self.assertEqual(response.data["feature"], feature)
+        response = self.client.post("/planner/generate/", week, format="json")
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.data["feature"], "planner_generate")
+
+    @override_settings(PREMIUM_ENFORCEMENT_ENABLED=True)
+    def test_shopping_list_is_free_only_for_the_current_week(self):
+        WeeklyPlanEntry.objects.create(
+            user=self.user, date=self.this_week, meal_type="dinner", recipe=self.recipe, servings=2,
+        )
+        week = {"start": str(self.this_week), "end": str(self.this_week + timedelta(days=6))}
+        response = self.client.post("/planner/shopping-list/", week, format="json")
+        self.assertNotEqual(response.status_code, 403, response.data)
+
+        next_week = self.this_week + timedelta(days=7)
+        response = self.client.post(
+            "/planner/shopping-list/",
+            {"start": str(next_week), "end": str(next_week + timedelta(days=6))},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.data["feature"], "planner_shopping_list")
 
     @override_settings(PREMIUM_ENFORCEMENT_ENABLED=True, AI_RECIPE_FREE_MONTHLY_LIMIT=3)
     def test_free_ai_quota_is_three(self):

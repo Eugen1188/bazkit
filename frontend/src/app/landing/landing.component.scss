@@ -800,6 +800,44 @@ main {
 .gate-secondary { border: 1px solid var(--color-border); color: var(--color-text-primary); }
 .gate-later { margin-top: 18px; padding: 4px; border: 0; background: transparent; color: var(--color-text-muted); font: inherit; font-size: 11px; cursor: pointer; }
 
+/* Vorschau-Fenster der Funktionskarten */
+.preview-dialog { max-height: calc(100dvh - 40px); overflow-y: auto; }
+.preview-dialog > p { margin-bottom: 18px; }
+.preview-mock {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid var(--color-divider);
+  border-radius: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  background: var(--color-surface-muted);
+  text-align: left;
+}
+.mock-head { margin-bottom: 4px; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 14px; }
+.mock-head small { color: var(--color-text-muted); font-size: 11px; }
+.mock-people { display: flex; }
+.mock-people i { width: 22px; height: 22px; margin-left: -5px; border: 2px solid var(--color-surface-muted); border-radius: 50%; display: grid; place-items: center; background: var(--color-primary-soft-bg); color: var(--color-primary); font-size: 9px; font-style: normal; font-weight: 800; }
+.mock-group { margin-top: 4px; color: var(--color-text-muted); font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.mock-row { min-height: 38px; padding: 7px 11px; border: 1px solid var(--color-divider); border-radius: 10px; display: flex; align-items: center; gap: 10px; background: var(--color-surface); font-size: 13px; }
+.mock-row small { margin-left: auto; color: var(--color-text-muted); font-size: 11px; text-align: right; }
+.mock-row.done { color: var(--color-text-muted); text-decoration: line-through; }
+.mock-row.done small { text-decoration: none; }
+.mock-check { width: 18px; height: 18px; flex: none; border: 1.5px solid var(--color-primary-soft); border-radius: 6px; }
+.done .mock-check { border-color: var(--color-primary); background: var(--color-primary); }
+.mock-dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--color-primary); }
+.mock-day { width: 26px; flex: none; color: var(--color-primary); font-size: 11px; font-weight: 800; }
+.mock-nutrition { margin-top: 4px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.mock-nutrition span { padding: 8px 4px; border-radius: 9px; display: flex; flex-direction: column; align-items: center; background: var(--color-surface); color: var(--color-text-muted); font-size: 10px; }
+.mock-nutrition b { color: var(--color-text-primary); font-size: 13px; }
+.mock-locked b { filter: blur(4px); }
+.mock-action { margin-top: 4px; min-height: 38px; border-radius: 10px; display: grid; place-items: center; background: var(--color-primary); color: #fff; font-size: 12px; font-weight: 800; }
+.mock-post span:last-child { display: flex; flex-direction: column; gap: 2px; }
+.mock-post small { margin-left: 0; text-align: left; }
+.mock-thumb { width: 38px; height: 38px; flex: none; border-radius: 9px; background: linear-gradient(135deg, var(--color-primary-soft-bg), var(--color-primary-soft)); }
+.preview-note { margin: 6px 0 14px; color: var(--color-text-muted); font-size: 10px; }
+.preview-dialog > p.preview-plan { margin-bottom: 16px; color: var(--color-text-primary); font-size: 12px; font-weight: 700; }
+
 @media (max-width: 1100px) {
   .public-header { grid-template-columns: 1fr auto; }
   .public-navigation { display: none; }

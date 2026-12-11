@@ -13,20 +13,21 @@
       <app-ui-icon name="crown"></app-ui-icon>
       Premium
     </span>
-    <h1 id="planner-premium-title">Plane deine Woche mit Premium</h1>
+    <h2 id="planner-premium-title">Weitere Wochen planen mit Premium</h2>
     <p>
-      Mahlzeiten für jede Woche planen, Nährwerte pro Tag im Blick behalten
-      und die Einkaufsliste direkt aus dem Plan erstellen.
+      Die aktuelle Woche planst du kostenlos – inklusive Einkaufsliste aus dem Plan.
+      Mit Premium planst du auch vergangene und kommende Wochen.
     </p>
     <ul>
-      <li><app-ui-icon name="check"></app-ui-icon> Frühstück, Mittag- und Abendessen für beliebige Wochen</li>
-      <li><app-ui-icon name="check"></app-ui-icon> Kalorien, Eiweiß, Kohlenhydrate, Fett und Ballaststoffe pro Tag</li>
+      <li><app-ui-icon name="check"></app-ui-icon> Beliebige Wochen im Voraus planen</li>
+      <li><app-ui-icon name="check"></app-ui-icon> Eiweiß, Kohlenhydrate, Fett und Ballaststoffe pro Tag</li>
       <li><app-ui-icon name="check"></app-ui-icon> Automatischer Wochenplan aus deinen Rezepten</li>
-      <li><app-ui-icon name="check"></app-ui-icon> Einkaufsliste aus dem Wochenplan mit einem Klick</li>
     </ul>
     <div class="teaser-actions">
       <a class="teaser-primary" routerLink="/main/premium">Premium ansehen</a>
-      <a class="teaser-code-link" routerLink="/main/premium">Ich habe einen Freischalt-Code</a>
+      <button class="teaser-code-link" type="button" (click)="currentWeek.emit()">
+        Zurück zur aktuellen Woche
+      </button>
     </div>
     <small class="teaser-price">ab 2,99 € im Monat · jederzeit kündbar</small>
   </div>

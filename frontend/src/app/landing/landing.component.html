@@ -1,4 +1,4 @@
-<div class="landing-page" [class.has-dialog]="activeGate">
+<div class="landing-page" [class.has-dialog]="activeGate || activePreview">
   <header class="public-header">
     <a class="public-brand" routerLink="/" aria-label="Bazkit Startseite">
       <app-brand-logo></app-brand-logo>
@@ -207,11 +207,7 @@
         <button
           class="feature-card feature-shopping"
           type="button"
-          (click)="openFeature(
-            'Deine Einkaufsliste',
-            'Füge Produkte mit Mengen und Notizen hinzu und hake sie unterwegs ab.',
-            '/main/shopping-list'
-          )"
+          (click)="openPreview('shopping')"
         >
           <span class="feature-icon">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
@@ -225,11 +221,7 @@
         <button
           class="feature-card feature-recipes"
           type="button"
-          (click)="openFeature(
-            'Deine Rezepte',
-            'Sammle Lieblingsrezepte und übernimm ihre Zutaten mit wenigen Klicks.',
-            '/main/recipe-list'
-          )"
+          (click)="openPreview('recipes')"
         >
           <span class="feature-icon">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" style="fill:currentColor;fill-opacity:.22"/></svg>
@@ -243,11 +235,7 @@
         <button
           class="feature-card feature-planner"
           type="button"
-          (click)="openFeature(
-            'Dein Wochenplan',
-            'Plane Mahlzeiten für die Woche und übertrage alle Zutaten gesammelt.',
-            '/main/weekly-planner'
-          )"
+          (click)="openPreview('planner')"
         >
           <span class="feature-icon">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2" style="fill:currentColor;fill-opacity:.22"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></svg>
@@ -261,11 +249,7 @@
         <button
           class="feature-card feature-community"
           type="button"
-          (click)="openFeature(
-            'Die Bazkit Community',
-            'Entdecke Rezepte, Listen und Ideen von anderen Kochbegeisterten.',
-            '/main/community'
-          )"
+          (click)="openPreview('community')"
         >
           <span class="feature-icon">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4" style="fill:currentColor;fill-opacity:.22"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -416,6 +400,73 @@
         Kostenlos registrieren
       </a>
       <button class="gate-later" type="button" (click)="closeGate()">Erst weiter ansehen</button>
+    </section>
+  </div>
+
+  <div
+    class="gate-backdrop"
+    *ngIf="activePreview as preview"
+    (click)="closeGate()"
+  >
+    <section
+      appUiDialog
+      class="gate-dialog preview-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="preview-title"
+      (click)="$event.stopPropagation()"
+    >
+      <button class="gate-close" type="button" (click)="closeGate()" aria-label="Fenster schließen"><app-ui-icon name="x"></app-ui-icon></button>
+      <span class="gate-kicker">VORSCHAU · {{ preview.kicker }}</span>
+      <h2 id="preview-title">{{ preview.title }}</h2>
+      <p>{{ preview.description }}</p>
+
+      <div class="preview-mock" aria-label="Beispielansicht mit Beispieldaten">
+        @switch (preview.kind) {
+          @case ('shopping') {
+            <div class="mock-head"><strong>Wocheneinkauf</strong><span class="mock-people"><i>E</i><i>V</i></span></div>
+            <span class="mock-group">Obst &amp; Gemüse</span>
+            <div class="mock-row done"><span class="mock-check"></span>Tomaten<small>500 g</small></div>
+            <div class="mock-row"><span class="mock-check"></span>Zwiebeln<small>3 Stück</small></div>
+            <span class="mock-group">Kühlregal</span>
+            <div class="mock-row done"><span class="mock-check"></span>Joghurt<small>2 Becher · Von V. abgehakt</small></div>
+            <div class="mock-row"><span class="mock-check"></span>Feta<small>200 g</small></div>
+          }
+          @case ('recipes') {
+            <div class="mock-head"><strong>Linsen-Curry</strong><small>4 Portionen · 35 Min.</small></div>
+            <div class="mock-row"><span class="mock-dot"></span>Rote Linsen<small>250 g</small></div>
+            <div class="mock-row"><span class="mock-dot"></span>Kokosmilch<small>400 ml</small></div>
+            <div class="mock-row"><span class="mock-dot"></span>Spinat<small>150 g</small></div>
+            <div class="mock-nutrition">
+              <span><b>480</b> kcal</span>
+              <span class="mock-locked"><b>22 g</b> Eiweiß</span>
+              <span class="mock-locked"><b>58 g</b> KH</span>
+              <span class="mock-locked"><b>17 g</b> Fett</span>
+            </div>
+          }
+          @case ('planner') {
+            <div class="mock-head"><strong>Diese Woche</strong><small>Abendessen</small></div>
+            @for (item of previewWeek; track item.day) {
+              <div class="mock-row"><span class="mock-day">{{ item.day }}</span>{{ item.meal }}</div>
+            }
+            <div class="mock-action">Zutaten auf die Einkaufsliste</div>
+          }
+          @case ('community') {
+            @for (post of previewPosts; track post.title) {
+              <div class="mock-row mock-post"><span class="mock-thumb"></span><span>{{ post.title }}<small>{{ post.meta }}</small></span></div>
+            }
+          }
+        }
+      </div>
+      <small class="preview-note">Beispieldaten</small>
+
+      <p class="preview-plan">{{ preview.plan }}</p>
+      <a class="gate-primary" routerLink="/register" [queryParams]="{ returnUrl: preview.returnUrl }">
+        Kostenlos registrieren
+      </a>
+      <a class="gate-secondary" routerLink="/login" [queryParams]="{ returnUrl: preview.returnUrl }">
+        Ich habe schon ein Konto
+      </a>
     </section>
   </div>
 </div>

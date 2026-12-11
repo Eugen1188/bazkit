@@ -115,32 +115,28 @@ export class WeeklyPlannerComponent implements OnInit {
     private readonly premiumService: PremiumService
   ) {}
 
-  /** Vom Backend gemeldet: Der Wochenplaner gehört komplett zu Premium. */
+  /** Vom Backend gemeldet: Diese Woche gehört zu Premium. */
   plannerLocked = false;
 
   get hasPremium(): boolean {
     return this.premiumService.hasPremium;
   }
 
-  /** Basis-Konten sehen statt des Planers eine Premium-Vorschau. */
+  /** Die aktuelle Woche ist für alle kostenlos, weitere Wochen nur mit Premium. */
+  get isCurrentWeek(): boolean {
+    return this.dateKey(this.weekStart) === this.dateKey(this.startOfWeek(new Date()));
+  }
+
+  /** Basis-Konten sehen für andere Wochen eine Premium-Vorschau. */
   get showPremiumTeaser(): boolean {
-    return this.plannerLocked || !this.hasPremium;
+    return this.plannerLocked || (!this.hasPremium && !this.isCurrentWeek);
   }
 
   ngOnInit(): void {
     this.buildDays();
-    // Erst den Tarif prüfen: Basis-Konten sehen die Premium-Vorschau und
-    // fragen die gesperrten Planer-Daten gar nicht erst an.
-    this.premiumService.check().subscribe({
-      next: hasPremium => {
-        if (hasPremium) {
-          this.loadInitialData();
-        } else {
-          this.isLoading = false;
-        }
-      },
-      error: () => this.loadInitialData(),
-    });
+    this.premiumService.ensureLoaded();
+    // Die aktuelle Woche ist auch für Basis-Konten frei, deshalb immer laden.
+    this.loadInitialData();
   }
 
   @HostListener('document:keydown.escape')
@@ -405,6 +401,7 @@ export class WeeklyPlannerComponent implements OnInit {
   }
 
   goToCurrentWeek(): void {
+    this.plannerLocked = false;
     this.weekStart = this.startOfWeek(new Date());
     this.buildDays();
     this.selectedDayIndex = this.todayIndexForWeek();
@@ -464,9 +461,6 @@ export class WeeklyPlannerComponent implements OnInit {
   }
 
   createShoppingList(): void {
-    if (!this.requirePremium('Die Einkaufsliste aus dem Wochenplan ist in Premium enthalten.')) {
-      return;
-    }
     if (!this.totalMeals) {
       this.showFeedback('Plane zuerst mindestens eine Mahlzeit.', 'error');
       return;
@@ -645,9 +639,16 @@ export class WeeklyPlannerComponent implements OnInit {
   }
 
   private changeWeek(offset: number): void {
+    this.plannerLocked = false;
     this.weekStart = this.addDays(this.weekStart, offset);
     this.buildDays();
     this.selectedDayIndex = this.todayIndexForWeek();
+    if (this.showPremiumTeaser) {
+      // Gesperrte Wochen gar nicht erst anfragen, das Backend würde ablehnen.
+      this.clearFeedback();
+      this.isLoading = false;
+      return;
+    }
     this.loadEntries();
   }
 

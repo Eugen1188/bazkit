@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import timedelta
 from decimal import Decimal
 
 from django.db import transaction
@@ -14,6 +14,7 @@ from products.pricing import scaled_price
 from recipes.models import Recipe
 
 from users.entitlements import (
+    current_week_bounds,
     premium_required_response,
     request_has_premium,
 )
@@ -37,8 +38,7 @@ MEAL_TYPES = ("breakfast", "lunch", "dinner")
 
 
 def current_week_start():
-    today = date.today()
-    return today - timedelta(days=today.weekday())
+    return current_week_bounds()[0]
 
 
 def request_range(request, default_days=7):
@@ -56,16 +56,28 @@ def request_range(request, default_days=7):
     return start, end
 
 
-PLANNER_LOCK_MESSAGE = "Der Wochenplaner ist in Premium enthalten."
+PLANNER_LOCK_MESSAGE = (
+    "Die aktuelle Woche planst du kostenlos. "
+    "Weitere Wochen sind in Premium enthalten."
+)
 
 
-def planner_locked(request):
-    """Der Wochenplaner gehört komplett zu Premium.
+def is_free_planner_range(start, end):
+    """Basis-Konten dürfen nur die aktuelle Woche (Mo–So) nutzen."""
+    week_start, week_end = current_week_bounds()
+    return week_start <= start and end <= week_end
 
-    Löschen bleibt erlaubt, damit frühere Premium-Nutzer ihre Daten
+
+def planner_locked(request, start, end=None):
+    """Prüft, ob der Zeitraum für dieses Konto gesperrt ist.
+
+    Premium darf jede Woche planen, Basis nur die aktuelle Woche.
+    Löschen bleibt immer erlaubt, damit frühere Premium-Nutzer ihre Daten
     aufräumen können.
     """
-    return not request_has_premium(request)
+    if request_has_premium(request):
+        return False
+    return not is_free_planner_range(start, end or start)
 
 
 def planner_locked_response():
@@ -96,26 +108,26 @@ class WeeklyPlanEntryListCreateAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        if planner_locked(request):
-            return planner_locked_response()
         try:
             start, end = request_range(request)
         except ValueError as error:
             return Response({"detail": str(error)}, status=status.HTTP_400_BAD_REQUEST)
+        if planner_locked(request, start, end):
+            return planner_locked_response()
 
         entries = entries_for_range(request.user, start, end)
         return Response(serialize_entries(entries, request))
 
     @transaction.atomic
     def post(self, request):
-        if planner_locked(request):
-            return planner_locked_response()
         serializer = WeeklyPlanEntrySerializer(
             data=request.data,
             context={"request": request},
         )
         serializer.is_valid(raise_exception=True)
         values = serializer.validated_data
+        if planner_locked(request, values["date"]):
+            return planner_locked_response()
         entry = WeeklyPlanEntry.objects.create(
             user=request.user,
             date=values["date"],
@@ -148,8 +160,6 @@ class WeeklyPlanEntryDetailAPIView(APIView):
         )
 
     def patch(self, request, pk):
-        if planner_locked(request):
-            return planner_locked_response()
         entry = self.get_object(request, pk)
         if entry is None:
             return Response(
@@ -163,6 +173,9 @@ class WeeklyPlanEntryDetailAPIView(APIView):
             context={"request": request},
         )
         serializer.is_valid(raise_exception=True)
+        new_date = serializer.validated_data.get("date", entry.date)
+        if planner_locked(request, entry.date) or planner_locked(request, new_date):
+            return planner_locked_response()
         serializer.save(user=request.user)
         return Response(serializer.data)
 
@@ -293,15 +306,15 @@ class WeeklyPlanShoppingListAPIView(APIView):
 
     @transaction.atomic
     def post(self, request):
-        if not request_has_premium(request):
-            return premium_required_response(
-                "planner_shopping_list",
-                "Die Einkaufsliste aus dem Wochenplan ist in Premium enthalten.",
-            )
         try:
             start, end = request_range(request)
         except ValueError as error:
             return Response({"detail": str(error)}, status=status.HTTP_400_BAD_REQUEST)
+        if planner_locked(request, start, end):
+            return premium_required_response(
+                "planner_shopping_list",
+                "Die Einkaufsliste aus weiteren Wochen ist in Premium enthalten.",
+            )
 
         entries = list(entries_for_range(
             request.user,
