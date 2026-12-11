@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 
 import { PremiumService } from '../services/premium.service';
 import { RecipeService } from '../services/recipe.service';
@@ -40,16 +40,6 @@ describe('WeeklyPlannerComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('keeps basic accounts in the current week', () => {
-    premium.hasPremium = false;
-    const weekBefore = component.weekStart.getTime();
-
-    component.nextWeek();
-
-    expect(component.weekStart.getTime()).toBe(weekBefore);
-    expect(component.feedbackMessage).toContain('Premium');
-  });
-
   it('lets premium accounts change the week', () => {
     const weekBefore = component.weekStart.getTime();
 
@@ -58,10 +48,24 @@ describe('WeeklyPlannerComponent', () => {
     expect(component.weekStart.getTime()).not.toBe(weekBefore);
   });
 
-  it('shows a premium lock instead of protein for basic accounts', () => {
+  it('shows the premium teaser instead of the planner for basic accounts', () => {
     premium.hasPremium = false;
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.querySelector('app-premium-lock')).not.toBeNull();
+    const element: HTMLElement = fixture.nativeElement;
+    expect(element.querySelector('.planner-premium-teaser')).not.toBeNull();
+    expect(element.querySelector('.planner-container')).toBeNull();
+  });
+
+  it('switches to the teaser when the server reports premium_required', () => {
+    plannerService.getEntries.and.returnValue(
+      throwError(() => ({ status: 403, error: { code: 'premium_required' } }))
+    );
+    component.goToCurrentWeek();
+    fixture.detectChanges();
+
+    expect(component.plannerLocked).toBeTrue();
+    expect(component.feedbackMessage).toBe('');
+    expect(fixture.nativeElement.querySelector('.planner-premium-teaser')).not.toBeNull();
   });
 });

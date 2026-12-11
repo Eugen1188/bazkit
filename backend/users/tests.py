@@ -152,7 +152,7 @@ class UserSettingsApiTests(APITestCase):
 
         user = User.objects.get(email="neu@example.com")
         self.assertIsNotNone(user.terms_accepted_at)
-        self.assertEqual(user.terms_version, "2026-12-09")
+        self.assertEqual(user.terms_version, "2026-12-11")
         self.assertFalse(user.is_active)
         self.assertIsNotNone(user.email_verification_token)
         self.assertEqual(len(mail.outbox), 1)

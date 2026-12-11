@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, HostListener, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { finalize, forkJoin } from 'rxjs';
 
 import { RecipeIngredient, RecipeService, RecipeSummary } from '../services/recipe.service';
@@ -11,6 +11,8 @@ import {
   WeeklyPlannerService
 } from '../services/weekly-planner.service';
 import {
+  UiButtonDirective,
+  UiCardDirective,
   UiDialogDirective,
   UiNumberInputDirective,
 } from '../components/ui-primitives/ui-primitives.directive';
@@ -53,7 +55,16 @@ interface PlannerDay {
 @Component({
   selector: 'app-weekly-planner',
   standalone: true,
-  imports: [PremiumLockComponent, CommonModule, FormsModule, UiDialogDirective, UiNumberInputDirective],
+  imports: [
+    PremiumLockComponent,
+    CommonModule,
+    FormsModule,
+    RouterLink,
+    UiButtonDirective,
+    UiCardDirective,
+    UiDialogDirective,
+    UiNumberInputDirective,
+  ],
   templateUrl: './weekly-planner.component.html',
   styleUrl: './weekly-planner.component.scss'
 })
@@ -103,9 +114,16 @@ export class WeeklyPlannerComponent implements OnInit {
     private readonly premiumService: PremiumService
   ) {}
 
-  /** Basis-Konten: nur aktuelle Woche, keine Makros, kein Automatik-Plan. */
+  /** Vom Backend gemeldet: Der Wochenplaner gehört komplett zu Premium. */
+  plannerLocked = false;
+
   get hasPremium(): boolean {
     return this.premiumService.hasPremium;
+  }
+
+  /** Basis-Konten sehen statt des Planers eine Premium-Vorschau. */
+  get showPremiumTeaser(): boolean {
+    return this.plannerLocked || !this.hasPremium;
   }
 
   ngOnInit(): void {
@@ -362,22 +380,11 @@ export class WeeklyPlannerComponent implements OnInit {
   }
 
   previousWeek(): void {
-    if (!this.allowOtherWeeks()) return;
     this.changeWeek(-7);
   }
 
   nextWeek(): void {
-    if (!this.allowOtherWeeks()) return;
     this.changeWeek(7);
-  }
-
-  private allowOtherWeeks(): boolean {
-    if (this.hasPremium) return true;
-    this.showFeedback(
-      'Im Basis-Konto planst du die aktuelle Woche. Weitere Wochen sind in Premium enthalten.',
-      'error'
-    );
-    return false;
   }
 
   private requirePremium(message: string): boolean {
@@ -575,10 +582,7 @@ export class WeeklyPlannerComponent implements OnInit {
           this.applyEntries(entries);
           this.selectedDayIndex = this.todayIndexForWeek();
         },
-        error: error => this.showFeedback(
-          this.apiError(error, 'Der Wochenplan konnte nicht geladen werden.'),
-          'error'
-        )
+        error: error => this.handleLoadError(error)
       });
   }
 
@@ -596,11 +600,19 @@ export class WeeklyPlannerComponent implements OnInit {
       .pipe(finalize(() => { this.isLoading = false; }))
       .subscribe({
         next: entries => this.applyEntries(entries),
-        error: error => this.showFeedback(
-          this.apiError(error, 'Der Wochenplan konnte nicht geladen werden.'),
-          'error'
-        )
+        error: error => this.handleLoadError(error)
       });
+  }
+
+  private handleLoadError(error: unknown): void {
+    if (PremiumService.isPremiumRequired(error)) {
+      this.plannerLocked = true;
+      return;
+    }
+    this.showFeedback(
+      this.apiError(error, 'Der Wochenplan konnte nicht geladen werden.'),
+      'error'
+    );
   }
 
   private openMealDialog(dayIndex: number, type: MealType, meal: Meal | null): void {

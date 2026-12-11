@@ -45,7 +45,7 @@ export class PremiumPageComponent implements OnInit {
   readonly features: Feature[] = [
     { label: 'Kalorien pro Portion', free: 'Ja', premium: 'Ja' },
     { label: 'Eiweiß, Kohlenhydrate, Fett, Ballaststoffe', free: '–', premium: 'Ja' },
-    { label: 'Wochenplaner', free: 'Aktuelle Woche', premium: 'Alle Wochen' },
+    { label: 'Wochenplaner', free: '–', premium: 'Ja' },
     { label: 'Automatischer Wochenplan', free: '–', premium: 'Ja' },
     { label: 'Einkaufsliste aus dem Wochenplan', free: '–', premium: 'Ja' },
     { label: 'KI-Rezepte pro Monat', free: '3', premium: '50' },

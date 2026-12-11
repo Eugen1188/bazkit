@@ -1,5 +1,26 @@
 <div class="weekly-planner-page">
 
+  @if (showPremiumTeaser) {
+    <section appUiCard class="planner-premium-teaser" aria-labelledby="planner-premium-title">
+      <span class="eyebrow">Premium</span>
+      <h1 id="planner-premium-title">Der Wochenplaner ist Teil von Premium</h1>
+      <p>
+        Plane deine Mahlzeiten für jede Woche, behalte Kalorien und Nährwerte
+        pro Tag im Blick und erstelle die Einkaufsliste direkt aus deinem Plan.
+      </p>
+      <ul>
+        <li>Frühstück, Mittag- und Abendessen für beliebige Wochen planen</li>
+        <li>Kalorien, Eiweiß, Kohlenhydrate, Fett und Ballaststoffe pro Tag</li>
+        <li>Automatischer Wochenplan aus deinen Rezepten</li>
+        <li>Einkaufsliste aus dem Wochenplan mit einem Klick</li>
+      </ul>
+      <div class="teaser-actions">
+        <a appUiButton="primary" routerLink="/main/premium">Premium ansehen</a>
+        <a class="teaser-code-link" routerLink="/main/premium">Ich habe einen Freischalt-Code</a>
+      </div>
+    </section>
+  } @else {
+
   <div class="planner-container">
 
     <!-- =========================================
@@ -1250,4 +1271,5 @@
     </section>
   </div>
 
+  }
 </div>

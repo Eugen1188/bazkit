@@ -95,9 +95,3 @@ def current_week_bounds(today=None):
     today = today or timezone.localdate(timezone=PLANNER_TIME_ZONE)
     start = today - timedelta(days=today.weekday())
     return start, start + timedelta(days=6)
-
-
-def within_free_planner_window(start, end, today=None):
-    """Basis-Konten planen nur die aktuelle Woche (Montag bis Sonntag)."""
-    week_start, week_end = current_week_bounds(today)
-    return week_start <= start and end <= week_end
