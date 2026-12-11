@@ -3,14 +3,38 @@
     <app-brand-logo></app-brand-logo>
   </a>
 
-  <a class="user-box" routerLink="/main/settings" aria-label="Kontoeinstellungen öffnen">
-    <span class="avatar">
-      <img *ngIf="user?.avatar_url; else desktopInitial" [src]="user?.avatar_url" alt="" />
-      <ng-template #desktopInitial>{{ userInitial }}</ng-template>
-    </span>
-    <span class="user-name">{{ userName }}</span>
-    <span class="chevron"><app-ui-icon name="chevron-down"></app-ui-icon></span>
-  </a>
+  <div class="user-menu-wrap">
+    <button
+      class="user-box"
+      type="button"
+      aria-haspopup="menu"
+      [attr.aria-expanded]="isUserMenuOpen"
+      aria-controls="user-menu"
+      (click)="toggleUserMenu($event)"
+    >
+      <span class="avatar">
+        <img *ngIf="user?.avatar_url; else desktopInitial" [src]="user?.avatar_url" alt="" />
+        <ng-template #desktopInitial>{{ userInitial }}</ng-template>
+      </span>
+      <span class="user-name">{{ userName }}</span>
+      <span class="chevron" [class.open]="isUserMenuOpen"><app-ui-icon name="chevron-down"></app-ui-icon></span>
+    </button>
+
+    <div id="user-menu" class="user-menu" role="menu" *ngIf="isUserMenuOpen" (click)="$event.stopPropagation()">
+      <a role="menuitem" routerLink="/main/settings" (click)="closeUserMenu()">
+        <app-ui-icon name="settings"></app-ui-icon> Einstellungen
+      </a>
+      <a role="menuitem" routerLink="/main/premium" (click)="closeUserMenu()">
+        <app-ui-icon name="crown"></app-ui-icon> Premium &amp; Abo
+      </a>
+      <a role="menuitem" routerLink="/main/verwaltung" *ngIf="isStaff" (click)="closeUserMenu()">
+        <app-ui-icon name="clipboard-list"></app-ui-icon> Verwaltung
+      </a>
+      <button role="menuitem" type="button" (click)="logout()">
+        <app-ui-icon name="log-out"></app-ui-icon> Abmelden
+      </button>
+    </div>
+  </div>
 
   <nav class="nav" aria-label="Hauptnavigation">
     <a class="nav-item" routerLink="/main/home" routerLinkActive="active">
@@ -123,6 +147,16 @@
     >
       <span class="mobile-popup-icon"><app-ui-icon name="settings"></app-ui-icon></span>
       <div><strong>Einstellungen</strong><small>Konto und App verwalten</small></div>
+    </a>
+    <a
+      class="mobile-popup-action"
+      routerLink="/main/verwaltung"
+      routerLinkActive="active"
+      *ngIf="isStaff"
+      (click)="isMobileMoreOpen = false"
+    >
+      <span class="mobile-popup-icon"><app-ui-icon name="clipboard-list"></app-ui-icon></span>
+      <div><strong>Verwaltung</strong><small>Statistik und Moderation</small></div>
     </a>
     <div class="mobile-menu-divider"></div>
     <a

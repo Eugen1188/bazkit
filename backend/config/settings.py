@@ -121,6 +121,8 @@ INSTALLED_APPS = [
 
     "users",
 
+    "staff",
+
     "lists",
 
     "products",

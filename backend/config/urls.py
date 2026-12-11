@@ -79,6 +79,13 @@ urlpatterns = [
     ),
 
     path(
+        "staff/",
+        include(
+            "staff.urls"
+        )
+    ),
+
+    path(
         "api/token/refresh/",
         ThrottledTokenRefreshView.as_view(),
         name="token_refresh"

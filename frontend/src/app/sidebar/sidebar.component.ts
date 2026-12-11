@@ -69,6 +69,13 @@ export class SidebarComponent {
   isMobileMoreOpen =
     false;
 
+  /** Kleines Kontomenü hinter dem Pfeil neben dem Namen. */
+  isUserMenuOpen = false;
+
+  get isStaff(): boolean {
+    return Boolean(this.user?.is_staff);
+  }
+
 
   constructor() {
 
@@ -90,6 +97,7 @@ export class SidebarComponent {
 
           this.isMobileMoreOpen =
             false;
+          this.isUserMenuOpen = false;
         }
       );
   }
@@ -130,6 +138,23 @@ export class SidebarComponent {
   }
 
 
+  toggleUserMenu(event: MouseEvent): void {
+    event.stopPropagation();
+    this.isUserMenuOpen = !this.isUserMenuOpen;
+  }
+
+
+  closeUserMenu(): void {
+    this.isUserMenuOpen = false;
+  }
+
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.isUserMenuOpen = false;
+  }
+
+
   closeMobileMore():
     void {
 
@@ -146,6 +171,7 @@ export class SidebarComponent {
 
     this.isMobileMoreOpen =
       false;
+    this.isUserMenuOpen = false;
   }
 
 
@@ -153,6 +179,7 @@ export class SidebarComponent {
     void {
 
     this.closeMobileMore();
+    this.closeUserMenu();
 
     this.authService.logout();
 

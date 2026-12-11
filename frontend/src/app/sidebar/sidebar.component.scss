@@ -1303,3 +1303,64 @@ VERY SMALL MOBILE
 @media (max-width: 900px) {
   .desktop-legal-links { display: none; }
 }
+
+
+/* =====================================
+KONTOMENÜ (Pfeil neben dem Namen)
+===================================== */
+
+.user-menu-wrap {
+  position: relative;
+  margin-bottom: 34px;
+
+  .user-box {
+    margin-bottom: 0;
+    color: inherit;
+  }
+}
+
+.chevron {
+  transition: transform 0.15s ease;
+}
+
+.chevron.open {
+  transform: rotate(180deg);
+}
+
+.user-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: grid;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--color-surface, var(--color-page-bg));
+  border: 1px solid var(--color-border, rgba(127, 127, 127, 0.25));
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+
+  a,
+  button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--color-text-primary);
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  a:hover,
+  button:hover,
+  a:focus-visible,
+  button:focus-visible {
+    background: rgba(127, 127, 127, 0.12);
+    outline: none;
+  }
+}

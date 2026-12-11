@@ -55,6 +55,10 @@ import {
 } from './premium/premium-page.component';
 
 import {
+  StaffPageComponent
+} from './staff/staff-page.component';
+
+import {
   WithdrawalPageComponent
 } from './withdrawal/withdrawal-page.component';
 
@@ -253,6 +257,10 @@ export const routes:
         {
           path: 'premium',
           component: PremiumPageComponent
+        },
+        {
+          path: 'verwaltung',
+          component: StaffPageComponent
         },
 
         {

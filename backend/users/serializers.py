@@ -244,6 +244,7 @@ class UserProfileSerializer(serializers.ModelSerializer):
             "email_verified",
             "avatar_url",
             "date_joined",
+            "is_staff",
         )
         read_only_fields = (
             "id",
@@ -251,6 +252,7 @@ class UserProfileSerializer(serializers.ModelSerializer):
             "email_verified",
             "avatar_url",
             "date_joined",
+            "is_staff",
         )
 
     def get_avatar_url(self, obj):

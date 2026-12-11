@@ -1,0 +1,175 @@
+<div class="staff-page">
+  <header class="staff-header">
+    <span class="eyebrow">Nur für dich</span>
+    <h1>Verwaltung</h1>
+  </header>
+
+  @if (forbidden) {
+    <app-ui-state kind="error" title="Kein Zugriff"
+      message="Dieser Bereich ist nur für Verwaltungskonten freigeschaltet." />
+  } @else {
+    <nav class="staff-tabs" aria-label="Bereiche der Verwaltung">
+      @for (item of tabs; track item.key) {
+        <button type="button" [class.active]="tab === item.key" (click)="selectTab(item.key)">
+          {{ item.label }}
+          @if (item.key === 'reports' && stats?.content?.open_reports) {
+            <span class="badge">{{ stats?.content?.open_reports }}</span>
+          }
+        </button>
+      }
+    </nav>
+
+    @if (notice) { <p class="notice" role="status">{{ notice }}</p> }
+    @if (error) { <p class="notice notice-error" role="alert">{{ error }}</p> }
+
+    @if (tab !== 'stats' && tab !== 'reports') {
+      <form class="search" (ngSubmit)="load()">
+        <input type="search" name="q" [(ngModel)]="query"
+          [placeholder]="tab === 'users' ? 'E-Mail oder Name suchen' : 'Text oder E-Mail suchen'" />
+        @if (tab === 'posts') {
+          <label class="check"><input type="checkbox" name="reported" [(ngModel)]="reportedOnly" (change)="load()" /> nur gemeldete</label>
+        }
+        <button appUiButton="secondary" type="submit">Suchen</button>
+      </form>
+    }
+
+    @if (loading) {
+      <app-ui-state kind="loading" message="Wird geladen …" />
+    } @else {
+      @switch (tab) {
+        @case ('stats') {
+          @if (stats; as s) {
+            <div class="stat-grid">
+              <section appUiCard class="stat"><span>Nutzer gesamt</span><strong>{{ s.users.total }}</strong>
+                <small>{{ s.users.verified }} bestätigt · {{ s.users.blocked }} gesperrt</small></section>
+              <section appUiCard class="stat"><span>Neu (7 / 30 Tage)</span><strong>{{ s.users.new_7_days }} / {{ s.users.new_30_days }}</strong>
+                <small>{{ s.users.active_30_days }} in 30 Tagen angemeldet</small></section>
+              <section appUiCard class="stat"><span>Premium-Abos</span><strong>{{ s.premium.subscriptions }}</strong>
+                <small>{{ s.premium.renewing }} verlängern sich · {{ s.premium.promo_codes }} per Code · {{ s.premium.manual }} manuell</small></section>
+              <section appUiCard class="stat"><span>KI-Rezepte diesen Monat</span><strong>{{ s.ai.generations_this_month }}</strong>
+                <small>ca. {{ (s.ai.generations_this_month * 0.02) | number:'1.2-2':'de-DE' }} € OpenAI-Kosten</small></section>
+              <section appUiCard class="stat"><span>Rezepte</span><strong>{{ s.content.recipes }}</strong>
+                <small>{{ s.content.recipes_with_image }} mit Bild · {{ s.content.avatars }} Profilbilder</small></section>
+              <section appUiCard class="stat"><span>Community</span><strong>{{ s.content.community_posts }}</strong>
+                <small>{{ s.content.community_comments }} Kommentare · {{ s.content.open_reports }} offene Meldungen</small></section>
+            </div>
+            <section appUiCard class="chart">
+              <h2>Registrierungen der letzten 14 Tage</h2>
+              <div class="bars" role="img" aria-label="Registrierungen pro Tag">
+                @for (day of s.users.signups_last_14_days; track day.date) {
+                  <div class="bar" [title]="(day.date | date:'dd.MM.') + ': ' + day.count">
+                    <span class="bar-fill" [style.height.%]="day.count / maxSignups * 100"></span>
+                    <small>{{ day.date | date:'dd.' }}</small>
+                  </div>
+                }
+              </div>
+            </section>
+          }
+        }
+
+        @case ('users') {
+          <p class="count">{{ resultCount }} Nutzer{{ resultCount > users.length ? ' (die neuesten ' + users.length + ' angezeigt)' : '' }}</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Nutzer</th><th>Registriert</th><th>Status</th><th>Rezepte</th><th>Beiträge</th><th></th></tr></thead>
+              <tbody>
+                @for (user of users; track user.id) {
+                  <tr [class.blocked]="!user.is_active">
+                    <td><strong>{{ user.name || user.username }}</strong><br /><small>{{ user.email }}</small></td>
+                    <td>{{ user.date_joined | date:'dd.MM.yy' }}<br /><small>zuletzt {{ user.last_login ? (user.last_login | date:'dd.MM.yy') : '–' }}</small></td>
+                    <td>
+                      @if (!user.is_active) { <span class="tag tag-danger">gesperrt</span> }
+                      @if (user.is_staff) { <span class="tag">Verwaltung</span> }
+                      @if (user.premium) { <span class="tag tag-accent">Premium</span> }
+                      @if (!user.email_verified) { <span class="tag">unbestätigt</span> }
+                    </td>
+                    <td>{{ user.recipes }}<br /><small>{{ user.recipes_with_image }} mit Bild</small></td>
+                    <td>{{ user.community_posts }}</td>
+                    <td class="actions">
+                      @if (!user.is_staff) {
+                        <button appUiButton="quiet" type="button" (click)="toggleActive(user)">{{ user.is_active ? 'Sperren' : 'Freigeben' }}</button>
+                        @if (user.community_posts) {
+                          <button appUiButton="danger" type="button" (click)="wipeCommunity(user)">Beiträge löschen</button>
+                        }
+                      }
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr><td colspan="6">Keine Nutzer gefunden.</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+
+        @case ('reports') {
+          <div class="filter-row">
+            <select [(ngModel)]="reportStatus" (change)="load()" aria-label="Status der Meldungen">
+              <option value="open">Offen</option>
+              <option value="reviewing">In Prüfung</option>
+              <option value="resolved">Erledigt</option>
+              <option value="dismissed">Abgewiesen</option>
+              <option value="all">Alle</option>
+            </select>
+          </div>
+          @for (report of reports; track report.id) {
+            <section appUiCard class="item">
+              <div>
+                <strong>{{ report.reason }}</strong> · <a [routerLink]="['/main/community', report.post.id]">{{ report.post.title }}</a>
+                <p>{{ report.details || 'Keine weiteren Angaben.' }}</p>
+                <small>gemeldet von {{ report.reporter }} am {{ report.created_at | date:'dd.MM.yy HH:mm' }}</small>
+              </div>
+              <div class="actions">
+                @if (report.status === 'open' || report.status === 'reviewing') {
+                  <button appUiButton="danger" type="button" (click)="deleteReportedPost(report)">Beitrag löschen</button>
+                  <button appUiButton="quiet" type="button" (click)="setReportStatus(report, 'dismissed')">Abweisen</button>
+                  <button appUiButton="quiet" type="button" (click)="setReportStatus(report, 'resolved')">Erledigt</button>
+                }
+              </div>
+            </section>
+          } @empty {
+            <app-ui-state kind="empty" message="Keine Meldungen in dieser Ansicht." />
+          }
+        }
+
+        @case ('posts') {
+          <p class="count">{{ resultCount }} Beiträge</p>
+          @for (post of posts; track post.id) {
+            <section appUiCard class="item">
+              <div>
+                <a [routerLink]="['/main/community', post.id]"><strong>{{ post.title }}</strong></a>
+                @if (post.open_reports) { <span class="tag tag-danger">{{ post.open_reports }} Meldung(en)</span> }
+                <p>{{ post.content }}</p>
+                <small>{{ post.author.name }} ({{ post.author.email }}) · {{ post.created_at | date:'dd.MM.yy HH:mm' }}</small>
+              </div>
+              <div class="actions">
+                <button appUiButton="danger" type="button" (click)="deletePost(post)">Löschen</button>
+              </div>
+            </section>
+          } @empty {
+            <app-ui-state kind="empty" message="Keine Beiträge gefunden." />
+          }
+        }
+
+        @case ('comments') {
+          <p class="count">{{ resultCount }} Kommentare</p>
+          @for (comment of comments; track comment.id) {
+            <section appUiCard class="item">
+              <div>
+                <p>{{ comment.content }}</p>
+                <small>{{ comment.author.name }} ({{ comment.author.email }}) zu
+                  <a [routerLink]="['/main/community', comment.post.id]">{{ comment.post.title }}</a>
+                  · {{ comment.created_at | date:'dd.MM.yy HH:mm' }}</small>
+              </div>
+              <div class="actions">
+                <button appUiButton="danger" type="button" (click)="deleteComment(comment)">Löschen</button>
+              </div>
+            </section>
+          } @empty {
+            <app-ui-state kind="empty" message="Keine Kommentare gefunden." />
+          }
+        }
+      }
+    }
+  }
+</div>

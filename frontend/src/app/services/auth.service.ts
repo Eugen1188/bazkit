@@ -19,6 +19,7 @@ export interface UserProfile {
   email_change_pending?: boolean;
   message?: string;
   date_joined?: string;
+  is_staff?: boolean;
 }
 
 
