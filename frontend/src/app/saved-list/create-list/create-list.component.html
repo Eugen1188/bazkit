@@ -285,6 +285,44 @@
 
 
     <!-- ============================= -->
+    <!-- AUS REZEPT ÜBERNEHMEN -->
+    <!-- ============================= -->
+
+    <section class="form-card recipe-import-card">
+      <div class="card-heading">
+        <div>
+          <h2>Aus Rezept übernehmen</h2>
+          <p>Alle Zutaten eines deiner Rezepte auf einmal hinzufügen.</p>
+        </div>
+      </div>
+
+      @if (!recipesLoaded) {
+        <p class="hint">Rezepte werden geladen …</p>
+      } @else if (!recipes.length) {
+        <p class="hint">Du hast noch keine Rezepte. Lege eines unter „Rezepte“ an oder lass dir eins von der KI erstellen.</p>
+      } @else {
+        <div class="recipe-import-row">
+          <select [(ngModel)]="selectedRecipeId" name="recipeSelect" aria-label="Rezept auswählen">
+            <option [ngValue]="null">Rezept auswählen …</option>
+            @for (recipe of recipes; track recipe.id) {
+              <option [ngValue]="recipe.id">{{ recipe.name }}</option>
+            }
+          </select>
+          <label class="servings-field">
+            Portionen
+            <input type="number" appUiNumberInput min="1" max="50" [(ngModel)]="recipeServings" name="recipeServings" />
+          </label>
+          <button type="button" class="secondary-button" [disabled]="!selectedRecipeId || recipeImporting" (click)="importRecipe()">
+            <app-ui-icon name="plus"></app-ui-icon>
+            {{ recipeImporting ? 'Wird übernommen …' : 'Zutaten hinzufügen' }}
+          </button>
+        </div>
+        @if (recipeNotice) { <p class="hint success">{{ recipeNotice }}</p> }
+      }
+    </section>
+
+
+    <!-- ============================= -->
     <!-- PRODUKTLISTE -->
     <!-- ============================= -->
 
@@ -416,6 +454,44 @@
 
       </div>
 
+    </section>
+
+
+    <!-- ============================= -->
+    <!-- GEMEINSAM NUTZEN -->
+    <!-- ============================= -->
+
+    <section class="form-card share-card">
+      <div class="card-heading">
+        <div>
+          <h2>Gemeinsam nutzen <small>(optional)</small></h2>
+          <p>Wer soll die Liste mitbenutzen? Alle sehen Änderungen und abgehakte Produkte sofort.</p>
+        </div>
+      </div>
+
+      @if (friends.length) {
+        <div class="friend-chips">
+          @for (friend of friends; track friend.user.id) {
+            <button type="button" class="friend-chip" [class.selected]="selectedFriendIds.has(friend.user.id)"
+              [attr.aria-pressed]="selectedFriendIds.has(friend.user.id)" (click)="toggleFriend(friend.user.id)">
+              <span class="chip-avatar">{{ friend.user.name.charAt(0).toUpperCase() }}</span>
+              {{ friend.user.name }}
+              <app-ui-icon [name]="selectedFriendIds.has(friend.user.id) ? 'check' : 'plus'"></app-ui-icon>
+            </button>
+          }
+        </div>
+      } @else {
+        <p class="hint">
+          Noch keine Freunde gespeichert. Unter „Freunde“ kannst du Familie oder Mitbewohner hinzufügen –
+          dann reicht hier ein Klick.
+        </p>
+      }
+
+      <div class="field">
+        <label for="inviteEmails">Oder per E-Mail einladen</label>
+        <input id="inviteEmails" type="text" [(ngModel)]="inviteEmails" name="inviteEmails"
+          placeholder="name@beispiel.de, zweite@beispiel.de" autocomplete="off" />
+      </div>
     </section>
 
 

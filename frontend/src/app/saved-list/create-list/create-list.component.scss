@@ -1193,3 +1193,121 @@
 
 .price-field small { display: block; margin-top: 6px; color: #6b746f; line-height: 1.35; }
 .product-price { color: #587665; font-weight: 700; white-space: nowrap; }
+
+
+/* Aus Rezept übernehmen / Gemeinsam nutzen */
+.recipe-import-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+
+  select {
+    flex: 1 1 220px;
+    min-height: 46px;
+    padding: 0 12px;
+    border-radius: 14px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text-primary);
+    font: inherit;
+  }
+}
+
+.servings-field {
+  display: grid;
+  gap: 4px;
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+
+  input {
+    width: 90px;
+    min-height: 46px;
+    padding: 0 10px;
+    border-radius: 14px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text-primary);
+    font: inherit;
+  }
+}
+
+.secondary-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 0 16px;
+  border-radius: 14px;
+  border: 1px solid var(--color-primary);
+  background: var(--color-primary-soft-bg);
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.secondary-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+.hint.success {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.share-card {
+  h2 small {
+    font-weight: 500;
+    font-size: 0.8em;
+    color: var(--color-text-secondary);
+  }
+}
+
+.friend-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.friend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  app-ui-icon {
+    color: var(--color-primary);
+  }
+}
+
+.friend-chip.selected {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft-bg);
+}
+
+.chip-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 0.8rem;
+}

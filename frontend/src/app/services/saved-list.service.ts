@@ -57,10 +57,26 @@ export interface SavedListInvitation {
 }
 
 
+export interface SavedListAddableFriend {
+  user_id: number;
+  display_name: string;
+  avatar_url?: string | null;
+}
+
+
 export interface SavedListCollaboration {
   members: SavedListMember[];
   invitations: SavedListInvitation[];
   can_manage: boolean;
+  /** Bestätigte Freunde, die noch nicht Mitglied sind (nur für den Eigentümer). */
+  friends?: SavedListAddableFriend[];
+}
+
+
+export interface AddRecipeToListResult {
+  added: number;
+  merged: number;
+  list_id: number;
 }
 
 
@@ -552,6 +568,33 @@ export class SavedListService {
     return this.http.post<SavedListInvitation>(
       `${this.apiUrl}${listId}/collaboration/`,
       { email: email.trim().toLowerCase(), role }
+    ).pipe(tap(() => this.invalidateListCache()));
+  }
+
+
+  /** Bestätigte Freunde ohne Einladungslink direkt hinzufügen. */
+  addFriendToList(
+    listId: number,
+    userId: number,
+    role: Exclude<SavedListRole, 'owner'> = 'editor'
+  ): Observable<SavedListMember> {
+    return this.http.post<SavedListMember>(
+      `${this.apiUrl}${listId}/collaboration/`,
+      { user_id: userId, role }
+    ).pipe(tap(() => this.invalidateListCache()));
+  }
+
+
+  /** Alle Zutaten eines Rezepts in die Liste übernehmen. */
+  addRecipeToList(
+    listId: number,
+    recipeId: number,
+    servings: number,
+    skipPantry = false
+  ): Observable<AddRecipeToListResult> {
+    return this.http.post<AddRecipeToListResult>(
+      `${this.apiUrl}${listId}/add-recipe/${recipeId}/`,
+      { servings, skip_pantry: skipPantry }
     ).pipe(tap(() => this.invalidateListCache()));
   }
 

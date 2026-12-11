@@ -20,6 +20,24 @@
         @if (profile.is_editorial) {
           <span class="tag">Bazkit-Redaktion</span>
         }
+        @if (friendState) {
+          <div class="friend-action">
+            @switch (friendState) {
+              @case ('friends') { <span class="friend-tag"><app-ui-icon name="check"></app-ui-icon> Ihr seid Freunde</span> }
+              @case ('outgoing') { <span class="friend-tag">Anfrage gesendet</span> }
+              @case ('incoming') {
+                <button type="button" (click)="addFriend()" [disabled]="friendBusy">
+                  <app-ui-icon name="check"></app-ui-icon> Freundschaftsanfrage annehmen
+                </button>
+              }
+              @default {
+                <button type="button" (click)="addFriend()" [disabled]="friendBusy">
+                  <app-ui-icon name="user-plus"></app-ui-icon> Als Freund hinzufügen
+                </button>
+              }
+            }
+          </div>
+        }
         <p>
           Dabei seit {{ profile.member_since | date:'MMMM yyyy':'':'de-DE' }} ·
           {{ profile.post_count }} {{ profile.post_count === 1 ? 'Beitrag' : 'Beiträge' }}

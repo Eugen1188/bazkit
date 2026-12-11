@@ -7,6 +7,7 @@ import { UiCardDirective } from '../../components/ui-primitives/ui-primitives.di
 import { UiStateComponent } from '../../components/ui-state/ui-state.component';
 import { CommunityPost, CommunityUserProfile } from '../../models/community.model';
 import { CommunityService } from '../../services/community.service';
+import { FriendState, FriendsService } from '../../services/friends.service';
 import { UiIconComponent } from '../../components/ui-icon/ui-icon.component';
 
 
@@ -15,7 +16,7 @@ import { UiIconComponent } from '../../components/ui-icon/ui-icon.component';
   selector: 'app-community-profile',
   standalone: true,
   imports: [
-    UiIconComponent,CommonModule, RouterLink, UiCardDirective, UiStateComponent],
+    UiIconComponent, CommonModule, RouterLink, UiCardDirective, UiStateComponent],
   templateUrl: './community-profile.component.html',
   styleUrl: './community-profile.component.scss',
 })
@@ -24,6 +25,10 @@ export class CommunityProfileComponent implements OnInit {
   posts: CommunityPost[] = [];
   loading = true;
   notFound = false;
+
+  friendState: FriendState | null = null;
+  friendRequestId: number | null = null;
+  friendBusy = false;
 
   readonly typeLabels: Record<string, string> = {
     recipe: 'Rezept',
@@ -34,6 +39,7 @@ export class CommunityProfileComponent implements OnInit {
   constructor(
     private readonly route: ActivatedRoute,
     private readonly community: CommunityService,
+    private readonly friends: FriendsService,
   ) {}
 
   ngOnInit(): void {
@@ -51,11 +57,40 @@ export class CommunityProfileComponent implements OnInit {
         this.profile = profile;
         this.posts = posts;
         this.loading = false;
+        if (!profile.is_me && !profile.is_editorial) {
+          this.friends.status(profile.id).subscribe({
+            next: status => {
+              this.friendState = status.state;
+              this.friendRequestId = status.request_id;
+            },
+            error: () => { this.friendState = null; },
+          });
+        }
       },
       error: () => {
         this.loading = false;
         this.notFound = true;
       },
+    });
+  }
+
+  addFriend(): void {
+    if (!this.profile || this.friendBusy) return;
+    this.friendBusy = true;
+    const done = (state: FriendState) => {
+      this.friendState = state === 'sent' ? 'outgoing' : state;
+      this.friendBusy = false;
+    };
+    if (this.friendState === 'incoming' && this.friendRequestId) {
+      this.friends.respond(this.friendRequestId, 'accept').subscribe({
+        next: () => done('friends'),
+        error: () => { this.friendBusy = false; },
+      });
+      return;
+    }
+    this.friends.requestByUser(this.profile.id).subscribe({
+      next: response => done(response.state),
+      error: () => { this.friendBusy = false; },
     });
   }
 }

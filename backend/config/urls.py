@@ -86,6 +86,13 @@ urlpatterns = [
     ),
 
     path(
+        "friends/",
+        include(
+            "friends.urls"
+        )
+    ),
+
+    path(
         "api/token/refresh/",
         ThrottledTokenRefreshView.as_view(),
         name="token_refresh"

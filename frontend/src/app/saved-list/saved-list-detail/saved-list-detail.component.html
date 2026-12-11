@@ -66,6 +66,10 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.17 6.81a1 1 0 0 0-3.99-3.98L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z" style="fill:currentColor;fill-opacity:.22"/><path d="m15 5 4 4"/></svg>
               <span>Liste bearbeiten</span>
             </button>
+            <button class="list-menu-item" type="button" *ngIf="savedList.can_edit" (click)="openRecipeDialog()">
+              <app-ui-icon name="chef-hat"></app-ui-icon>
+              <span>Zutaten aus Rezept</span>
+            </button>
             <button class="list-menu-item" type="button" (click)="shareList()">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/></svg>
               <span>Kopie teilen</span>
@@ -177,6 +181,30 @@
       <div class="dialog-loading" *ngIf="isCollaborationLoading">Freigaben werden geladen…</div>
       <div class="dialog-error" *ngIf="collaborationError" role="alert">{{ collaborationError }}</div>
 
+      <section class="friends-card" *ngIf="savedList?.is_owner && !isCollaborationLoading && collaboration">
+        <div class="section-heading">
+          <h3>Freunde hinzufügen</h3>
+          <a routerLink="/main/freunde" (click)="isCollaborationOpen = false">Freunde verwalten</a>
+        </div>
+        <div class="friend-chips" *ngIf="collaboration.friends?.length; else noFriends">
+          <button type="button" class="friend-chip" *ngFor="let friend of collaboration.friends"
+            [disabled]="addingFriendId === friend.user_id" (click)="addFriend(friend.user_id)">
+            <span class="person-avatar small">
+              <img *ngIf="friend.avatar_url" [src]="friend.avatar_url" alt="" />
+              <span *ngIf="!friend.avatar_url">{{ friend.display_name.charAt(0).toUpperCase() }}</span>
+            </span>
+            {{ friend.display_name }}
+            <app-ui-icon name="plus"></app-ui-icon>
+          </button>
+        </div>
+        <ng-template #noFriends>
+          <p class="friends-hint">
+            Tipp: Füge Familie oder Mitbewohner unter <a routerLink="/main/freunde" (click)="isCollaborationOpen = false">Freunde</a>
+            hinzu – dann reicht künftig ein Klick hier, ganz ohne Einladungslink.
+          </p>
+        </ng-template>
+      </section>
+
       <section class="invite-card" *ngIf="savedList?.is_owner && !isCollaborationLoading">
         <label for="invite-email">Per E-Mail einladen</label>
         <div class="invite-fields">
@@ -241,6 +269,39 @@
           <button type="button" class="remove-action" aria-label="Einladung zurückziehen" (click)="revokeInvitation(invitation)"><app-ui-icon name="x"></app-ui-icon></button>
         </div>
       </section>
+    </div>
+  </section>
+</div>
+
+
+<div class="dialog-backdrop" *ngIf="isRecipeDialogOpen" (click)="isRecipeDialogOpen = false">
+  <section appUiDialog class="collaboration-dialog recipe-dialog" role="dialog" aria-modal="true"
+    aria-labelledby="recipe-dialog-title" (click)="$event.stopPropagation()">
+    <header class="dialog-header">
+      <div>
+        <span class="dialog-eyebrow">Zur Liste hinzufügen</span>
+        <h2 id="recipe-dialog-title">Zutaten aus Rezept</h2>
+        <p>Alle Zutaten werden auf die Portionen umgerechnet. Gleiche Produkte werden zusammengefasst.</p>
+      </div>
+      <button type="button" class="dialog-close" aria-label="Fenster schließen" (click)="isRecipeDialogOpen = false"><app-ui-icon name="x"></app-ui-icon></button>
+    </header>
+    <div class="dialog-body">
+      <div class="dialog-loading" *ngIf="!recipesLoaded">Rezepte werden geladen…</div>
+      <p class="friends-hint" *ngIf="recipesLoaded && !recipes.length">Du hast noch keine eigenen Rezepte.</p>
+      <div class="recipe-pick" *ngIf="recipesLoaded && recipes.length">
+        <select [(ngModel)]="selectedRecipeId" name="detailRecipe" aria-label="Rezept auswählen">
+          <option [ngValue]="null">Rezept auswählen …</option>
+          <option *ngFor="let recipe of recipes" [ngValue]="recipe.id">{{ recipe.name }}</option>
+        </select>
+        <label>Portionen
+          <input type="number" appUiNumberInput min="1" max="50" [(ngModel)]="recipeServings" name="detailServings" />
+        </label>
+        <label class="check-row"><input type="checkbox" [(ngModel)]="skipPantry" name="skipPantry" /> Vorräte wie Salz und Öl weglassen</label>
+        <button type="button" class="primary-action" [disabled]="!selectedRecipeId || recipeAdding" (click)="addRecipeIngredients()">
+          {{ recipeAdding ? 'Wird hinzugefügt…' : 'Zutaten hinzufügen' }}
+        </button>
+      </div>
+      <div class="dialog-error" *ngIf="recipeError" role="alert">{{ recipeError }}</div>
     </div>
   </section>
 </div>

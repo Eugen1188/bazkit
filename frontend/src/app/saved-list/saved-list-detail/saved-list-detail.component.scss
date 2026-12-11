@@ -1369,3 +1369,98 @@
 html[data-theme="dark"] .dialog-error { background: rgba(180, 54, 54, 0.18); color: #ffb4b4; }
 html[data-theme="dark"] .product-action.delete,
 html[data-theme="dark"] .remove-action { background: rgba(180, 54, 54, 0.18); }
+
+
+/* Freunde direkt hinzufügen */
+.friends-card {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 16px;
+
+  .section-heading a {
+    font-size: 0.85rem;
+    color: var(--color-primary);
+  }
+}
+
+.friend-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.friend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  app-ui-icon {
+    color: var(--color-primary);
+  }
+}
+
+.friend-chip:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft-bg);
+}
+
+.friend-chip:disabled {
+  opacity: 0.6;
+}
+
+.person-avatar.small {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  font-size: 0.8rem;
+}
+
+.friends-hint {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.5;
+
+  a {
+    color: var(--color-primary);
+  }
+}
+
+
+.recipe-pick {
+  display: grid;
+  gap: 12px;
+
+  select,
+  input[type='number'] {
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 12px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text-primary);
+    font: inherit;
+  }
+
+  label {
+    display: grid;
+    gap: 4px;
+    font-size: 0.85rem;
+    color: var(--color-text-secondary);
+  }
+
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--color-text-primary);
+  }
+}

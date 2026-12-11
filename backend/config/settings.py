@@ -123,6 +123,8 @@ INSTALLED_APPS = [
 
     "staff",
 
+    "friends",
+
     "lists",
 
     "products",

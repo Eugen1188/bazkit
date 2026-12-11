@@ -1,6 +1,7 @@
 from django.urls import path
 
 from .views import (
+    AddRecipeToSavedListAPIView,
     SavedListListCreateAPIView,
     SavedListDetailAPIView,
     SavedListItemDetailAPIView,
@@ -77,6 +78,12 @@ urlpatterns = [
         "saved-lists/<int:list_id>/leave/",
         SavedListLeaveAPIView.as_view(),
         name="saved-list-leave"
+    ),
+
+    path(
+        "saved-lists/<int:list_id>/add-recipe/<int:recipe_id>/",
+        AddRecipeToSavedListAPIView.as_view(),
+        name="saved-list-add-recipe"
     ),
 
     path(

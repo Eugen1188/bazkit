@@ -63,6 +63,10 @@ import {
 } from './community/community-profile/community-profile.component';
 
 import {
+  FriendsPageComponent
+} from './friends/friends-page.component';
+
+import {
   WithdrawalPageComponent
 } from './withdrawal/withdrawal-page.component';
 
@@ -270,6 +274,10 @@ export const routes:
         {
           path: 'verwaltung',
           component: StaffPageComponent
+        },
+        {
+          path: 'freunde',
+          component: FriendsPageComponent
         },
 
         {

@@ -17,15 +17,25 @@
   <div class="empty-state" *ngIf="!isLoading && !errorMessage && savedLists.length === 0">
     <img src="assets/images/empty_list.png" alt="Leere Einkaufsliste" class="empty-image" />
     <h2>Noch keine Listen</h2>
-    <p>Erstelle deine erste Einkaufsliste und lade auf Wunsch Familie oder Freunde ein.</p>
+    <p>Listen sind wiederverwendbare Einkaufszettel – für dich allein oder gemeinsam mit Familie, Partner oder WG.</p>
+    <ol class="how-steps">
+      <li><span>1</span><div><strong>Liste anlegen</strong><small>Ein Name genügt, Produkte kannst du später ergänzen.</small></div></li>
+      <li><span>2</span><div><strong>Produkte oder Rezeptzutaten hinzufügen</strong><small>Einzeln eintippen oder alle Zutaten eines Rezepts auf einmal.</small></div></li>
+      <li><span>3</span><div><strong>Gemeinsam nutzen</strong><small>Freunde mit einem Klick hinzufügen – alle sehen Änderungen sofort.</small></div></li>
+    </ol>
     <a class="create-button" routerLink="/main/saved-list/create"><span>+</span> Neue Liste erstellen</a>
+    <a class="friends-link" routerLink="/main/freunde">Freunde für gemeinsame Listen hinzufügen</a>
   </div>
 
   <div class="lists-state" *ngIf="!isLoading && !errorMessage && savedLists.length > 0">
     <div class="lists-topbar">
-      <div></div>
+      <a class="friends-small-link" routerLink="/main/freunde">Freunde verwalten</a>
       <a class="create-small-button" routerLink="/main/saved-list/create"><span>+</span> Neue Liste</a>
     </div>
+    <p class="lists-tip">
+      Tipp: Öffne eine Liste und wähle „Personen einladen“, um sie gemeinsam zu nutzen,
+      oder „Zutaten aus Rezept“, um ein ganzes Rezept zu übernehmen.
+    </p>
 
     <div class="lists-heading">
       <img src="assets/images/empty_list.png" alt="" class="lists-image" />

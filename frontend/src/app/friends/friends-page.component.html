@@ -1,0 +1,90 @@
+<div class="friends-page">
+  <header class="page-header">
+    <span class="eyebrow">Gemeinsam einkaufen</span>
+    <h1>Freunde</h1>
+    <p>
+      Füge Familie, Partner oder Mitbewohner als Freunde hinzu. Danach kannst du sie
+      mit einem Klick zu einer gemeinsamen Liste hinzufügen – ganz ohne Einladungslink.
+    </p>
+  </header>
+
+  <section appUiCard class="card add-card">
+    <h2><app-ui-icon name="user-plus"></app-ui-icon> Freund hinzufügen</h2>
+    <form (ngSubmit)="sendRequest()">
+      <input type="email" name="email" [(ngModel)]="email" placeholder="E-Mail-Adresse der Person"
+        autocomplete="off" required aria-label="E-Mail-Adresse der Person" />
+      <button class="primary" type="submit" [disabled]="sending || !email.trim()">
+        {{ sending ? 'Wird gesendet …' : 'Anfrage senden' }}
+      </button>
+    </form>
+    <small>Die Person muss die Anfrage bestätigen. Du kannst Leute auch über ihr Community-Profil hinzufügen.</small>
+    @if (notice) { <p class="notice" role="status">{{ notice }}</p> }
+    @if (error) { <p class="notice notice-error" role="alert">{{ error }}</p> }
+  </section>
+
+  @if (loading) {
+    <app-ui-state kind="loading" message="Freunde werden geladen …" />
+  } @else {
+    @if (incoming.length) {
+      <section appUiCard class="card">
+        <h2>Anfragen an dich <span class="badge">{{ incoming.length }}</span></h2>
+        @for (entry of incoming; track entry.request_id) {
+          <div class="person">
+            <span class="avatar">
+              @if (entry.user.avatar_url) { <img [src]="entry.user.avatar_url" alt="" /> } @else { {{ entry.user.name.charAt(0).toUpperCase() }} }
+            </span>
+            <strong>{{ entry.user.name }}</strong>
+            <div class="actions">
+              <button class="primary" type="button" (click)="respond(entry, 'accept')">
+                <app-ui-icon name="check"></app-ui-icon> Annehmen
+              </button>
+              <button class="ghost" type="button" (click)="respond(entry, 'decline')">Ablehnen</button>
+            </div>
+          </div>
+        }
+      </section>
+    }
+
+    <section appUiCard class="card">
+      <h2><app-ui-icon name="users"></app-ui-icon> Deine Freunde</h2>
+      @for (entry of friends; track entry.request_id) {
+        <div class="person">
+          <span class="avatar">
+            @if (entry.user.avatar_url) { <img [src]="entry.user.avatar_url" alt="" /> } @else { {{ entry.user.name.charAt(0).toUpperCase() }} }
+          </span>
+          <strong>{{ entry.user.name }}</strong>
+          <div class="actions">
+            <button class="ghost" type="button" (click)="remove(entry)">Entfernen</button>
+          </div>
+        </div>
+      } @empty {
+        <p class="empty">
+          Noch keine Freunde. Schick oben eine Anfrage – sobald sie angenommen ist, erscheint die Person hier
+          und in jeder Liste unter „Personen einladen“.
+        </p>
+      }
+    </section>
+
+    @if (outgoing.length) {
+      <section appUiCard class="card">
+        <h2>Gesendete Anfragen</h2>
+        @for (entry of outgoing; track entry.request_id) {
+          <div class="person">
+            <span class="avatar">
+              @if (entry.user.avatar_url) { <img [src]="entry.user.avatar_url" alt="" /> } @else { {{ entry.user.name.charAt(0).toUpperCase() }} }
+            </span>
+            <strong>{{ entry.user.name }}</strong>
+            <span class="pending">wartet auf Bestätigung</span>
+            <div class="actions">
+              <button class="ghost" type="button" (click)="remove(entry, true)">Zurückziehen</button>
+            </div>
+          </div>
+        }
+      </section>
+    }
+
+    <a class="to-lists" routerLink="/main/saved-list">
+      <app-ui-icon name="clipboard-list"></app-ui-icon> Zu meinen Listen
+    </a>
+  }
+</div>

@@ -2,6 +2,11 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { catchError, forkJoin, of } from 'rxjs';
+
+import { RecipeService, RecipeSummary } from '../../services/recipe.service';
+import { FriendEntry, FriendsService } from '../../services/friends.service';
+import { UiNumberInputDirective } from '../../components/ui-primitives/ui-primitives.directive';
 
 import {
   CreateSavedListPayload,
@@ -32,6 +37,7 @@ interface Product {
     CommonModule,
     FormsModule,
     UiIconComponent,
+    UiNumberInputDirective,
     UiQuantityInputComponent
   ],
 
@@ -61,6 +67,19 @@ export class CreateListComponent {
 
   isSaving =
     false;
+
+  // Rezept übernehmen
+  recipes: RecipeSummary[] = [];
+  recipesLoaded = false;
+  selectedRecipeId: number | null = null;
+  recipeServings = 2;
+  recipeImporting = false;
+  recipeNotice = '';
+
+  // Gemeinsam nutzen
+  friends: FriendEntry[] = [];
+  selectedFriendIds = new Set<number>();
+  inviteEmails = '';
 
   errorMessage =
     '';
@@ -98,11 +117,77 @@ export class CreateListComponent {
       SavedListService,
 
     private userSettings:
-      UserSettingsService
+      UserSettingsService,
+
+    private recipeService:
+      RecipeService,
+
+    private friendsService:
+      FriendsService
   ) {
 
     this.productUnit =
       this.userSettings.current.shopping_default_unit;
+
+    this.recipeService.getRecipeSummaries().subscribe({
+      next: recipes => {
+        this.recipes = recipes;
+        this.recipesLoaded = true;
+      },
+      error: () => { this.recipesLoaded = true; },
+    });
+    this.friendsService.overview().subscribe({
+      next: overview => { this.friends = overview.friends; },
+      error: () => { this.friends = []; },
+    });
+  }
+
+
+  toggleFriend(userId: number): void {
+    if (this.selectedFriendIds.has(userId)) this.selectedFriendIds.delete(userId);
+    else this.selectedFriendIds.add(userId);
+  }
+
+
+  /** Zutaten eines Rezepts (umgerechnet auf die Portionen) zur Liste hinzufügen. */
+  importRecipe(): void {
+    const recipeId = this.selectedRecipeId;
+    if (!recipeId || this.recipeImporting) return;
+    this.recipeImporting = true;
+    this.recipeNotice = '';
+    this.recipeService.getRecipe(recipeId).subscribe({
+      next: recipe => {
+        const servings = Math.max(1, Math.min(50, Number(this.recipeServings) || recipe.servings || 1));
+        const factor = servings / Math.max(1, recipe.servings || 1);
+        let added = 0;
+        for (const ingredient of recipe.ingredients ?? []) {
+          const quantity = ingredient.quantity ? Math.round(ingredient.quantity * factor * 100) / 100 : 1;
+          const existing = this.products.find(item =>
+            item.name.toLocaleLowerCase('de') === ingredient.name.toLocaleLowerCase('de')
+            && item.unit === ingredient.unit
+          );
+          if (existing) {
+            existing.quantity = Math.round((existing.quantity + quantity) * 100) / 100;
+          } else {
+            this.products.push({
+              product: ingredient.product ?? null,
+              name: ingredient.name,
+              quantity,
+              unit: ingredient.unit || 'Stück',
+              note: ingredient.note || `für ${recipe.name}`,
+            });
+          }
+          added++;
+        }
+        this.recipeImporting = false;
+        this.selectedRecipeId = null;
+        this.recipeNotice = `${added} Zutaten aus „${recipe.name}“ übernommen.`;
+      },
+      error: () => {
+        this.recipeImporting = false;
+        this.recipeNotice = 'Das Rezept konnte nicht geladen werden.';
+      },
+    });
   }
 
 
@@ -214,14 +299,8 @@ export class CreateListComponent {
       )
       .subscribe({
 
-        next: () => {
-
-          this.isSaving =
-            false;
-
-          this.router.navigate([
-            '/main/saved-list'
-          ]);
+        next: (created) => {
+          this.shareAfterCreate(created.id);
         },
 
 
@@ -292,4 +371,31 @@ export class CreateListComponent {
 
   }
 
+
+
+  /** Nach dem Erstellen: Freunde hinzufügen und E-Mail-Einladungen senden, dann zur Liste. */
+  private shareAfterCreate(listId: number): void {
+    const emails = this.inviteEmails
+      .split(/[\s,;]+/)
+      .map(email => email.trim().toLowerCase())
+      .filter(email => email.includes('@'))
+      .slice(0, 10);
+    const requests = [
+      ...[...this.selectedFriendIds].map(userId =>
+        this.savedListService.addFriendToList(listId, userId).pipe(catchError(() => of(null)))
+      ),
+      ...emails.map(email =>
+        this.savedListService.inviteToList(listId, email, 'editor').pipe(catchError(() => of(null)))
+      ),
+    ];
+    const done = () => {
+      this.isSaving = false;
+      this.router.navigate(['/main/saved-list', listId]);
+    };
+    if (!requests.length) {
+      done();
+      return;
+    }
+    forkJoin(requests).subscribe({ next: done, error: done });
+  }
 }

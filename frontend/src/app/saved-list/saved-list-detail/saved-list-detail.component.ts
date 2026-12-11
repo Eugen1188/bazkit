@@ -2,7 +2,7 @@ import { QuantityPipe } from '../../pipes/quantity.pipe';
 import { CommonModule } from '@angular/common';
 import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 
 import {
@@ -17,7 +17,8 @@ import {
 import { ListShareService } from '../../services/list-share.service';
 import { UiStateComponent } from '../../components/ui-state/ui-state.component';
 import { SavedListRealtimeService } from '../../services/saved-list-realtime.service';
-import { UiDialogDirective } from '../../components/ui-primitives/ui-primitives.directive';
+import { UiDialogDirective, UiNumberInputDirective } from '../../components/ui-primitives/ui-primitives.directive';
+import { RecipeService, RecipeSummary } from '../../services/recipe.service';
 import { UiIconComponent } from '../../components/ui-icon/ui-icon.component';
 
 
@@ -26,7 +27,7 @@ import { UiIconComponent } from '../../components/ui-icon/ui-icon.component';
   standalone: true,
   imports: [
     UiIconComponent,
-    QuantityPipe,CommonModule, FormsModule, UiStateComponent, UiDialogDirective],
+    QuantityPipe, CommonModule, FormsModule, RouterLink, UiStateComponent, UiDialogDirective, UiNumberInputDirective],
   templateUrl: './saved-list-detail.component.html',
   styleUrl: './saved-list-detail.component.scss'
 })
@@ -43,6 +44,17 @@ export class SavedListDetailComponent implements OnInit, OnDestroy {
   isCollaborationOpen = false;
   isCollaborationLoading = false;
   isInviting = false;
+  addingFriendId: number | null = null;
+
+  // Zutaten aus Rezept
+  isRecipeDialogOpen = false;
+  recipes: RecipeSummary[] = [];
+  recipesLoaded = false;
+  selectedRecipeId: number | null = null;
+  recipeServings = 2;
+  skipPantry = true;
+  recipeAdding = false;
+  recipeError = '';
   errorMessage = '';
   collaborationError = '';
   shareMessage = '';
@@ -61,7 +73,8 @@ export class SavedListDetailComponent implements OnInit, OnDestroy {
     private readonly router: Router,
     private readonly savedListService: SavedListService,
     private readonly listShareService: ListShareService,
-    private readonly savedListRealtime: SavedListRealtimeService
+    private readonly savedListRealtime: SavedListRealtimeService,
+    private readonly recipeService: RecipeService
   ) {}
 
   ngOnInit(): void {
@@ -158,6 +171,7 @@ export class SavedListDetailComponent implements OnInit, OnDestroy {
   @HostListener('document:keydown.escape')
   closeDialog(): void {
     if (this.isCollaborationOpen) this.isCollaborationOpen = false;
+    if (this.isRecipeDialogOpen) this.isRecipeDialogOpen = false;
   }
 
   editList(): void {
@@ -373,6 +387,57 @@ export class SavedListDetailComponent implements OnInit, OnDestroy {
     this.isCollaborationOpen = true;
     this.loadCollaboration();
   }
+
+  openRecipeDialog(): void {
+    this.isMenuOpen = false;
+    this.isRecipeDialogOpen = true;
+    this.recipeError = '';
+    if (this.recipesLoaded) return;
+    this.recipeService.getRecipeSummaries().subscribe({
+      next: recipes => { this.recipes = recipes; this.recipesLoaded = true; },
+      error: () => { this.recipesLoaded = true; this.recipeError = 'Deine Rezepte konnten nicht geladen werden.'; },
+    });
+  }
+
+
+  addRecipeIngredients(): void {
+    if (!this.savedList || !this.selectedRecipeId || this.recipeAdding) return;
+    this.recipeAdding = true;
+    this.recipeError = '';
+    const servings = Math.max(1, Math.min(50, Number(this.recipeServings) || 1));
+    this.savedListService.addRecipeToList(this.savedList.id, this.selectedRecipeId, servings, this.skipPantry).subscribe({
+      next: result => {
+        this.recipeAdding = false;
+        this.isRecipeDialogOpen = false;
+        this.selectedRecipeId = null;
+        this.showMessage(`${result.added + result.merged} Zutaten zur Liste hinzugefügt.`);
+        this.refreshSavedList();
+      },
+      error: error => {
+        this.recipeAdding = false;
+        this.recipeError = error?.error?.detail || 'Die Zutaten konnten nicht hinzugefügt werden.';
+      },
+    });
+  }
+
+
+  addFriend(userId: number): void {
+    if (!this.savedList || this.addingFriendId !== null) return;
+    this.addingFriendId = userId;
+    this.collaborationError = '';
+    this.savedListService.addFriendToList(this.savedList.id, userId, this.inviteRole).subscribe({
+      next: member => {
+        this.addingFriendId = null;
+        this.showMessage(`${member.display_name} kann die Liste jetzt mitbenutzen.`);
+        this.loadCollaboration();
+      },
+      error: error => {
+        this.addingFriendId = null;
+        this.collaborationError = error?.error?.detail || 'Die Person konnte nicht hinzugefügt werden.';
+      },
+    });
+  }
+
 
   loadCollaboration(): void {
     this.isCollaborationLoading = true;

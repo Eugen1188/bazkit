@@ -24,6 +24,9 @@
       <a role="menuitem" routerLink="/main/settings" (click)="closeUserMenu()">
         <app-ui-icon name="settings"></app-ui-icon> Einstellungen
       </a>
+      <a role="menuitem" routerLink="/main/freunde" (click)="closeUserMenu()">
+        <app-ui-icon name="users"></app-ui-icon> Freunde
+      </a>
       <a role="menuitem" routerLink="/main/premium" (click)="closeUserMenu()">
         <app-ui-icon name="crown"></app-ui-icon> Premium &amp; Abo
       </a>
@@ -138,6 +141,15 @@
     >
       <span class="mobile-popup-icon"><app-ui-icon name="calendar-days"></app-ui-icon></span>
       <div><strong>Wochenplaner</strong><small>Mahlzeiten für deine Woche planen</small></div>
+    </a>
+    <a
+      class="mobile-popup-action"
+      routerLink="/main/freunde"
+      routerLinkActive="active"
+      (click)="isMobileMoreOpen = false"
+    >
+      <span class="mobile-popup-icon"><app-ui-icon name="users"></app-ui-icon></span>
+      <div><strong>Freunde</strong><small>Für gemeinsame Listen</small></div>
     </a>
     <a
       class="mobile-popup-action"

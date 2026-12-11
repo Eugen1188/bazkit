@@ -1,4 +1,5 @@
 import logging
+from decimal import Decimal
 from datetime import timedelta
 
 from django.conf import settings
@@ -539,10 +540,26 @@ class SavedListCollaborationAPIView(APIView):
                 context={"frontend_url": settings.FRONTEND_URL},
             ).data
 
+        addable_friends = []
+        if saved_list.user_id == request.user.id:
+            from friends.models import Friendship
+
+            member_ids = {member["user_id"] for member in members}
+            addable_friends = [
+                {
+                    "user_id": friend.id,
+                    "display_name": display_name(friend),
+                    "avatar_url": get_avatar_url(friend.avatar_key),
+                }
+                for friend in Friendship.friends_of(request.user).order_by("first_name", "username")
+                if friend.id not in member_ids
+            ]
+
         return Response({
             "members": members,
             "invitations": invitations,
             "can_manage": saved_list.user_id == request.user.id,
+            "friends": addable_friends,
         })
 
     def post(self, request, list_id):
@@ -575,6 +592,10 @@ class SavedListCollaborationAPIView(APIView):
                 {"role": ["Bitte wähle eine gültige Berechtigung."]},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+
+        friend_id = request.data.get("user_id")
+        if friend_id not in (None, ""):
+            return self.add_friend(request, saved_list, friend_id, role)
         if email:
             try:
                 validate_email(email)
@@ -648,6 +669,56 @@ class SavedListCollaborationAPIView(APIView):
         payload["email_sent"] = email_sent
         touch_saved_list(saved_list.id, request.user, "invitation.created")
         return Response(payload, status=status.HTTP_201_CREATED)
+
+
+    def add_friend(self, request, saved_list, friend_id, role):
+        """Freunde ohne Einladungslink direkt zur Liste hinzufügen."""
+        from friends.models import Friendship
+
+        try:
+            friend = User.objects.filter(pk=int(friend_id), is_active=True).first()
+        except (TypeError, ValueError):
+            friend = None
+        if friend is None or not Friendship.are_friends(request.user, friend):
+            return Response(
+                {"detail": "Nur bestätigte Freunde können direkt hinzugefügt werden."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if saved_list.memberships.count() >= 25:
+            return Response(
+                {"detail": "Eine Liste kann mit höchstens 25 weiteren Personen geteilt werden."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        membership, created = SavedListMembership.objects.get_or_create(
+            saved_list=saved_list,
+            user=friend,
+            defaults={"role": role},
+        )
+        if not created and membership.role != role:
+            membership.role = role
+            membership.save(update_fields=["role"])
+        if created:
+            try:
+                list_url = f"{settings.FRONTEND_URL.rstrip('/')}/main/saved-list/{saved_list.id}"
+                send_mail(
+                    f"Du wurdest zur bazkit-Liste „{saved_list.title}“ hinzugefügt",
+                    (
+                        f"{display_name(request.user)} hat dich zur Einkaufsliste "
+                        f"„{saved_list.title}“ hinzugefügt.\n\nZur Liste: {list_url}"
+                    ),
+                    None,
+                    [friend.email],
+                    fail_silently=True,
+                )
+            except Exception:
+                logger.exception("Friend added email could not be sent", extra={"monitoring_source": "email"})
+        touch_saved_list(saved_list.id, request.user, "member.added")
+        return Response(
+            collaboration_member(
+                friend, membership.role, membership_id=membership.id, joined_at=membership.joined_at,
+            ),
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
+        )
 
 
 class SavedListInvitationManageAPIView(APIView):
@@ -1283,4 +1354,91 @@ class AddRecipeToShoppingListAPIView(
                 shopping_list
             ).data,
             status=status.HTTP_200_OK
+        )
+
+
+class AddRecipeToSavedListAPIView(APIView):
+    """Alle Zutaten eines eigenen Rezepts in eine gespeicherte Liste übernehmen.
+
+    Optional mit Portionszahl (Mengen werden umgerechnet) und ohne die Vorräte,
+    die man meist zu Hause hat (Salz, Öl …). Gleiche Produkte mit gleicher Einheit,
+    die noch nicht abgehakt sind, werden zusammengefasst.
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    @transaction.atomic
+    def post(self, request, list_id, recipe_id):
+        saved_list = saved_list_queryset(request.user).filter(id=list_id).first()
+        if not saved_list:
+            return Response({"detail": "Liste nicht gefunden."}, status=status.HTTP_404_NOT_FOUND)
+        if not can_edit_saved_list(saved_list, request.user):
+            return Response(
+                {"detail": "Du darfst diese Liste nur ansehen."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        recipe = (
+            Recipe.objects.filter(id=recipe_id, user=request.user)
+            .prefetch_related("ingredients__product")
+            .first()
+        )
+        if not recipe:
+            return Response({"detail": "Rezept nicht gefunden."}, status=status.HTTP_404_NOT_FOUND)
+
+        try:
+            servings = int(request.data.get("servings") or recipe.servings or 1)
+        except (TypeError, ValueError):
+            servings = recipe.servings or 1
+        servings = max(1, min(servings, 50))
+        factor = Decimal(servings) / Decimal(max(recipe.servings or 1, 1))
+        skip_pantry = bool(request.data.get("skip_pantry", False))
+
+        open_items = {
+            (item.product_id, (item.unit or "").lower()): item
+            for item in saved_list.items.filter(is_checked=False, product__isnull=False)
+        }
+        added = 0
+        merged = 0
+        for ingredient in recipe.ingredients.all():
+            if skip_pantry and ingredient.product is not None and ingredient.product.is_common_pantry:
+                continue
+            quantity = (ingredient.quantity * factor).quantize(Decimal("0.01")) if ingredient.quantity else ingredient.quantity
+            key = (ingredient.product_id, (ingredient.unit or "").lower())
+            existing = open_items.get(key) if ingredient.product_id else None
+            if existing is not None and existing.quantity is not None and quantity is not None:
+                existing.quantity = existing.quantity + quantity
+                existing.save(update_fields=["quantity", "updated_at"])
+                merged += 1
+                continue
+            price_data = {field: getattr(ingredient, field) for field in PRICE_SNAPSHOT_FIELDS}
+            if ingredient.package_price is not None:
+                price_data["estimated_price"] = scaled_price(
+                    ingredient.package_price,
+                    ingredient.package_quantity,
+                    ingredient.package_unit,
+                    quantity,
+                    ingredient.unit,
+                    mode="purchase",
+                )
+                price_data["price_min"] = None
+                price_data["price_max"] = None
+            item = SavedListItem.objects.create(
+                saved_list=saved_list,
+                product=ingredient.product,
+                name=ingredient.name,
+                quantity=quantity,
+                unit=ingredient.unit,
+                note=(f"für {recipe.name}"[:100] if not ingredient.note else ingredient.note),
+                is_checked=False,
+                created_by=request.user,
+                **price_data,
+            )
+            if ingredient.product_id:
+                open_items[key] = item
+            added += 1
+
+        touch_saved_list(saved_list.id, request.user, "items.added", notify=True)
+        return Response(
+            {"added": added, "merged": merged, "list_id": saved_list.id},
+            status=status.HTTP_200_OK,
         )
