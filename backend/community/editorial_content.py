@@ -20,7 +20,8 @@ EDITORIAL_PROFILES = (
     {
         "username": "bazkit-backstube",
         "email": "backstube@redaktion.bazkit.local",
-        "display_name": "Bazkit Backstube",
+        # Interner Name bleibt, das Profil zeigt jetzt schnelle Alltagsgerichte.
+        "display_name": "Bazkit Schnelle Küche",
     },
 )
 
@@ -242,129 +243,130 @@ EDITORIAL_RECIPES = (
     },
     {
         "profile": "bazkit-backstube",
-        "name": "Saftiger Karottenkuchen mit Frischkäse-Creme",
-        "description": "Ein lockerer Rührkuchen mit Möhren, Walnüssen und einer leichten Frischkäse-Creme.",
-        "servings": 12,
-        "preparation_time": 70,
-        "category": "dessert",
+        "name": "Overnight Oats mit Beeren",
+        "description": "Am Abend vorbereitet, morgens fertig: cremiges Frühstück aus dem Kühlschrank.",
+        "servings": 2,
+        "preparation_time": 10,
+        "category": "breakfast",
         "instructions": (
-            "1. Backofen auf 175 °C Ober-/Unterhitze vorheizen und eine Springform (26 cm) einfetten.\n"
-            "2. Karotten fein reiben, Walnüsse grob hacken.\n"
-            "3. Eier mit Zucker schaumig schlagen, Rapsöl langsam einlaufen lassen.\n"
-            "4. Mehl, gemahlene Mandeln, Backpulver und Zimt mischen und kurz unterrühren.\n"
-            "5. Karotten und Walnüsse unterheben, den Teig einfüllen und etwa 45 Minuten backen.\n"
-            "6. Frischkäse mit Puderzucker und etwas Zitronensaft glatt rühren und auf dem ausgekühlten Kuchen verstreichen."
+            "1. Haferflocken, Chiasamen, Milch und Joghurt in einer Schüssel verrühren.\n"
+            "2. Mit Honig süßen und auf zwei Gläser verteilen.\n"
+            "3. Abgedeckt über Nacht, mindestens aber 4 Stunden, in den Kühlschrank stellen.\n"
+            "4. Vor dem Servieren durchrühren und mit Beeren belegen."
         ),
-        "notes": "Die Creme erst auf den vollständig abgekühlten Kuchen geben, sonst läuft sie herunter.",
+        "notes": "Hält sich im Kühlschrank zwei Tage – praktisch zum Vorbereiten.",
         "ingredients": (
-            ("Karotte", "300", "g", "fein gerieben"),
-            ("Weizenmehl Type 405", "200", "g", ""),
-            ("Gemahlene Mandeln", "100", "g", ""),
-            ("Walnuss", "80", "g", "grob gehackt"),
-            ("Ei", "4", "Stück", ""),
-            ("Zucker", "160", "g", ""),
-            ("Rapsöl", "150", "ml", ""),
-            ("Backpulver", "15", "g", ""),
-            ("Zimt", "5", "g", ""),
-            ("Frischkäse", "200", "g", ""),
-            ("Puderzucker", "60", "g", ""),
-            ("Zitrone", "20", "g", "Saft"),
+            ("Haferflocken", "100", "g", ""),
+            ("Chiasamen", "20", "g", ""),
+            ("Milch", "250", "ml", ""),
+            ("Naturjoghurt", "150", "g", ""),
+            ("Honig", "20", "g", "nach Geschmack"),
+            ("Heidelbeere", "100", "g", ""),
+            ("Erdbeere", "100", "g", "geviertelt"),
         ),
         "image_prompt": (
-            "A slice of moist carrot cake with a thick layer of cream cheese frosting and "
-            "chopped walnuts on top, the rest of the round cake behind it"
+            "Two glass jars of creamy overnight oats layered with yogurt, topped with fresh "
+            "blueberries and strawberries"
         ),
     },
     {
         "profile": "bazkit-backstube",
-        "name": "Zitronen-Joghurt-Kastenkuchen",
-        "description": "Frischer, saftiger Kastenkuchen mit Joghurt und einem dünnen Zitronenguss.",
-        "servings": 12,
-        "preparation_time": 65,
-        "category": "dessert",
+        "name": "Chili con Carne mit Kidneybohnen",
+        "description": "Würziger Eintopf mit Hackfleisch, Bohnen und Mais – lässt sich gut vorkochen.",
+        "servings": 4,
+        "preparation_time": 50,
+        "category": "dinner",
         "instructions": (
-            "1. Backofen auf 170 °C Ober-/Unterhitze vorheizen und eine Kastenform auslegen.\n"
-            "2. Schale einer Zitrone abreiben und den Saft auspressen.\n"
-            "3. Eier mit Zucker hell aufschlagen, Joghurt, Rapsöl und Zitronenschale einrühren.\n"
-            "4. Mehl und Backpulver mischen und unterheben.\n"
-            "5. Teig in die Form füllen und etwa 50 Minuten backen (Stäbchenprobe).\n"
-            "6. Puderzucker mit Zitronensaft verrühren und über den noch warmen Kuchen ziehen."
+            "1. Zwiebel und Knoblauch fein würfeln, Paprika in kleine Stücke schneiden.\n"
+            "2. Hackfleisch in Olivenöl krümelig anbraten, Zwiebel und Knoblauch kurz mitbraten.\n"
+            "3. Tomatenmark, Kreuzkümmel, Paprika- und Chilipulver einrühren und eine Minute rösten.\n"
+            "4. Passierte Tomaten und Paprika zugeben und 20 Minuten offen köcheln lassen.\n"
+            "5. Kidneybohnen und Mais abspülen, unterrühren und weitere 10 Minuten köcheln. Mit Salz abschmecken."
         ),
-        "notes": "Hält sich gut verpackt drei bis vier Tage saftig.",
+        "notes": "Schmeckt am nächsten Tag noch besser. Dazu passen Reis, Brot oder ein Klecks Joghurt.",
         "ingredients": (
-            ("Weizenmehl Type 405", "250", "g", ""),
+            ("Rinderhackfleisch", "500", "g", ""),
+            ("Zwiebel", "150", "g", "fein gewürfelt"),
+            ("Knoblauch", "10", "g", "fein gehackt"),
+            ("Paprika", "200", "g", "gewürfelt"),
+            ("Passierte Tomaten", "500", "ml", ""),
+            ("Tomatenmark", "30", "g", ""),
+            ("Kidneybohnen", "250", "g", "abgetropft"),
+            ("Mais", "150", "g", "abgetropft"),
+            ("Olivenöl", "15", "ml", ""),
+            ("Kreuzkümmel", "3", "g", "gemahlen"),
+            ("Paprikapulver", "5", "g", "edelsüß"),
+            ("Chilipulver", "2", "g", "nach Geschmack"),
+            ("Salz", "6", "g", "nach Geschmack"),
+        ),
+        "image_prompt": (
+            "A rustic bowl of hearty chili con carne with kidney beans, corn and minced beef "
+            "in a rich tomato sauce, a spoonful of yogurt on top"
+        ),
+    },
+    {
+        "profile": "bazkit-backstube",
+        "name": "Hähnchen-Wraps mit Joghurt-Dip",
+        "description": "Knackige Wraps mit gebratenem Hähnchen und frischem Gemüse – auch gut für die Mittagspause.",
+        "servings": 4,
+        "preparation_time": 25,
+        "category": "lunch",
+        "instructions": (
+            "1. Hähnchenbrust in Streifen schneiden, mit Paprikapulver und Salz würzen und in Olivenöl 6–8 Minuten braten.\n"
+            "2. Gurke fein reiben, ausdrücken und mit Joghurt, Knoblauch und gehackter Minze verrühren.\n"
+            "3. Salat in Streifen schneiden, Tomaten würfeln.\n"
+            "4. Tortillas kurz in einer trockenen Pfanne erwärmen, mit Dip bestreichen, mit Salat, Tomaten und Hähnchen belegen und einrollen."
+        ),
+        "notes": "Für die Brotdose die Wraps fest in Backpapier einwickeln und den Dip separat mitnehmen.",
+        "ingredients": (
+            ("Weizentortilla", "4", "Stück", ""),
+            ("Hähnchenbrust", "400", "g", "in Streifen"),
             ("Naturjoghurt", "200", "g", ""),
-            ("Ei", "3", "Stück", ""),
-            ("Zucker", "150", "g", ""),
-            ("Rapsöl", "100", "ml", ""),
-            ("Backpulver", "12", "g", ""),
-            ("Zitrone", "120", "g", "Schale und Saft"),
-            ("Puderzucker", "80", "g", ""),
-        ),
-        "image_prompt": (
-            "A golden lemon yogurt loaf cake with a thin white lemon glaze, two slices cut, "
-            "fresh lemons next to it"
-        ),
-    },
-    {
-        "profile": "bazkit-backstube",
-        "name": "Herzhafte Zucchini-Feta-Muffins",
-        "description": "Saftige Gemüsemuffins für unterwegs, die Brotdose oder als Beilage zur Suppe.",
-        "servings": 12,
-        "preparation_time": 40,
-        "category": "snack",
-        "instructions": (
-            "1. Backofen auf 180 °C Ober-/Unterhitze vorheizen und ein Muffinblech einfetten.\n"
-            "2. Zucchini grob raspeln und leicht ausdrücken, Feta zerbröseln.\n"
-            "3. Eier mit Milch und Rapsöl verquirlen.\n"
-            "4. Mehl, Backpulver und Salz mischen, die flüssigen Zutaten kurz unterrühren.\n"
-            "5. Zucchini und Feta unterheben, auf zwölf Mulden verteilen und 25 Minuten goldbraun backen."
-        ),
-        "notes": "Schmecken lauwarm am besten und lassen sich gut einfrieren.",
-        "ingredients": (
-            ("Zucchini", "300", "g", "grob geraspelt"),
-            ("Feta", "150", "g", "zerbröselt"),
-            ("Dinkelmehl Type 630", "250", "g", ""),
-            ("Ei", "2", "Stück", ""),
-            ("Milch", "150", "ml", ""),
-            ("Rapsöl", "60", "ml", ""),
-            ("Backpulver", "12", "g", ""),
+            ("Gurke", "150", "g", ""),
+            ("Eisbergsalat", "120", "g", ""),
+            ("Tomate", "200", "g", "gewürfelt"),
+            ("Knoblauch", "5", "g", ""),
+            ("Minze", "5", "g", "gehackt"),
+            ("Olivenöl", "10", "ml", ""),
+            ("Paprikapulver", "4", "g", ""),
             ("Salz", "4", "g", ""),
         ),
         "image_prompt": (
-            "Savory zucchini and feta muffins with visible green zucchini flecks and crumbled "
-            "feta, on a wooden board"
+            "Chicken wraps cut in half showing grilled chicken strips, lettuce and tomato, "
+            "with a small bowl of cucumber yogurt dip"
         ),
     },
     {
         "profile": "bazkit-backstube",
-        "name": "Heidelbeer-Quark-Schnitten vom Blech",
-        "description": "Fruchtiger Blechkuchen mit Quarkteig und Heidelbeeren – ideal für Besuch.",
-        "servings": 16,
+        "name": "Gefüllte Paprika mit Reis und Mozzarella",
+        "description": "Ofengemüse für die ganze Familie: Paprikaschoten mit würziger Reisfüllung.",
+        "servings": 4,
         "preparation_time": 55,
-        "category": "dessert",
+        "category": "dinner",
         "instructions": (
-            "1. Backofen auf 180 °C Ober-/Unterhitze vorheizen und ein Blech mit Backpapier auslegen.\n"
-            "2. Butter mit Zucker cremig rühren, Eier nacheinander unterrühren.\n"
-            "3. Magerquark und Milch einrühren, dann Mehl und Backpulver unterheben.\n"
-            "4. Teig auf dem Blech verstreichen und die Heidelbeeren darauf verteilen.\n"
-            "5. Etwa 30 Minuten backen, abkühlen lassen und mit Puderzucker bestäuben."
+            "1. Reis nach Packungsangabe in Gemüsebrühe garen.\n"
+            "2. Backofen auf 200 °C Ober-/Unterhitze vorheizen.\n"
+            "3. Paprika halbieren und entkernen, die Hälften in eine Auflaufform legen.\n"
+            "4. Zwiebel würfeln und in Olivenöl glasig dünsten, mit Reis, Mais, Tomatenwürfeln und Petersilie mischen und würzen.\n"
+            "5. Füllung in die Paprika geben, mit Mozzarella belegen und 25 Minuten überbacken."
         ),
-        "notes": "Tiefgekühlte Heidelbeeren unaufgetaut verwenden, dann färben sie den Teig weniger.",
+        "notes": "Wer mag, mischt 200 g angebratenes Hackfleisch unter die Füllung.",
         "ingredients": (
-            ("Magerquark", "250", "g", ""),
-            ("Weizenmehl Type 405", "300", "g", ""),
-            ("Butter", "120", "g", "weich"),
-            ("Zucker", "150", "g", ""),
-            ("Ei", "3", "Stück", ""),
-            ("Milch", "100", "ml", ""),
-            ("Backpulver", "15", "g", ""),
-            ("Heidelbeere", "350", "g", "frisch oder tiefgekühlt"),
-            ("Puderzucker", "15", "g", "zum Bestäuben"),
+            ("Paprika", "800", "g", "4 große Schoten"),
+            ("Reis", "150", "g", "ungekocht"),
+            ("Gemüsebrühe", "350", "ml", ""),
+            ("Zwiebel", "100", "g", ""),
+            ("Mais", "140", "g", "abgetropft"),
+            ("Tomate", "200", "g", "gewürfelt"),
+            ("Mozzarella", "125", "g", "in Scheiben"),
+            ("Petersilie", "10", "g", "gehackt"),
+            ("Olivenöl", "10", "ml", ""),
+            ("Paprikapulver", "3", "g", ""),
+            ("Salz", "4", "g", ""),
         ),
         "image_prompt": (
-            "Square slices of blueberry quark sheet cake dusted with powdered sugar, "
-            "juicy blueberries baked into the top"
+            "Oven-baked halved bell peppers stuffed with rice, corn and tomato, topped with "
+            "melted golden mozzarella in a baking dish"
         ),
     },
 )
