@@ -560,11 +560,11 @@
       <button type="button" (click)="closeDialog()" aria-label="Fenster schließen"><app-ui-icon name="x"></app-ui-icon></button>
     </div>
     <p class="danger-copy">Diese Aktion kann nicht rückgängig gemacht werden. Deine Rezepte, Listen und Community-Beiträge werden ebenfalls gelöscht.</p>
-    <label>Gib zur Bestätigung <strong>LÖSCHEN</strong> ein<input name="deleteConfirmation" [(ngModel)]="deleteConfirmation" autocomplete="off" required /></label>
+    <label>Gib zur Bestätigung <strong>LÖSCHEN</strong> ein<input name="deleteConfirmation" [(ngModel)]="deleteConfirmation" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" required /></label>
     <p class="dialog-error" *ngIf="dialogError" role="alert">{{ dialogError }}</p>
     <div class="dialog-actions">
       <button class="outline-button" type="button" (click)="closeDialog()">Abbrechen</button>
-      <button class="danger-button" type="submit" [disabled]="deleteConfirmation !== 'LÖSCHEN' || isDialogSaving">
+      <button class="danger-button" type="submit" [disabled]="!isDeleteConfirmed || isDialogSaving">
         {{ isDialogSaving ? 'Wird gelöscht…' : 'Konto endgültig löschen' }}
       </button>
     </div>

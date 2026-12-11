@@ -106,3 +106,26 @@ class ShoppingListMigrationTests(TestCase):
         self.assertEqual(item.estimated_price, Decimal("0.89"))
         # Die alte Liste bleibt als Sicherung unverändert.
         self.assertEqual(old.items.count(), 1)
+
+
+class AccountDeletionTests(TestCase):
+    def test_account_with_shared_shopping_list_and_messages_can_be_deleted(self):
+        from friends.models import DirectMessage, Friendship
+        User = get_user_model()
+        anna = User.objects.create_user(username="del-anna", email="del-anna@example.com", password="pw")
+        ben = User.objects.create_user(username="del-ben", email="del-ben@example.com", password="pw")
+        Friendship.objects.create(requester=anna, addressee=ben, status=Friendship.ACCEPTED)
+        DirectMessage.objects.create(sender=anna, recipient=ben, body="Hallo")
+        anna_client = APIClient()
+        anna_client.force_authenticate(anna)
+        anna_list = anna_client.get("/lists/shopping-list/").data
+        SavedListMembership.objects.create(saved_list_id=anna_list["id"], user=ben, role=SavedListMembership.EDITOR)
+        ben_client = APIClient()
+        ben_client.force_authenticate(ben)
+        ben_client.put("/lists/shopping-list/primary/", {"list_id": anna_list["id"]}, format="json")
+
+        response = anna_client.delete("/users/me/")
+        self.assertIn(response.status_code, (200, 204))
+        self.assertFalse(User.objects.filter(pk=anna.pk).exists())
+        # Ben fällt automatisch auf eine eigene Einkaufsliste zurück.
+        self.assertTrue(ben_client.get("/lists/shopping-list/").data["is_owner"])

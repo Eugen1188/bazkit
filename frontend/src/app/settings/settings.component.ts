@@ -454,8 +454,17 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.pageMessage = 'Deine Profil- und Einstellungsdaten wurden heruntergeladen.';
   }
 
+  /**
+   * Handy-Tastaturen hängen oft ein Leerzeichen an, schreiben klein oder
+   * setzen das Ö aus zwei Zeichen zusammen (O + Punkte). All das soll zählen.
+   */
+  get isDeleteConfirmed(): boolean {
+    const typed = this.deleteConfirmation.normalize('NFC').trim().toLocaleUpperCase('de-DE');
+    return typed === 'LÖSCHEN' || typed === 'LOESCHEN';
+  }
+
   deleteAccount(): void {
-    if (this.deleteConfirmation !== 'LÖSCHEN' || this.isDialogSaving) return;
+    if (!this.isDeleteConfirmed || this.isDialogSaving) return;
 
     this.isDialogSaving = true;
     this.dialogError = '';
