@@ -40,7 +40,8 @@ async function login(page: Page, email: string, password = defaultPassword): Pro
   await page.locator('input[name="email"]').fill(email);
   await page.locator('input[name="password"]').fill(password);
   await page.getByRole('button', { name: 'Login', exact: true }).click();
-  await expect(page).toHaveURL(/\/main\/home/);
+  // Neue Konten landen im geführten Start, bestehende auf der Startseite.
+  await expect(page).toHaveURL(/\/main\/(home|start)/);
 }
 
 async function accessToken(page: Page): Promise<string> {
@@ -118,13 +119,26 @@ test('registration, email confirmation and password reset work end to end', asyn
   await page.getByRole('button', { name: 'Passwort speichern' }).click();
   await expect(page.getByText('erfolgreich geändert')).toBeVisible();
   await login(page, email, 'NeuesE2ePasswort456');
+
+  // Geführter Start: frisch registrierte Konten werden einmal hindurchgeführt.
+  await expect(page).toHaveURL(/\/main\/start/);
+  await expect(page.getByRole('heading', { name: 'Mit wem kaufst du ein?' })).toBeVisible();
+  await page.getByRole('button', { name: /Nur ich/ }).click();
+  await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+  await expect(page.getByRole('heading', { name: /Was gibt's diese Woche/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Ohne Gerichte weiter' }).click();
+  await expect(page.getByRole('heading', { name: 'Fertig!' })).toBeVisible();
+  await page.getByRole('link', { name: 'Zur Startseite' }).click();
+  await expect(page.getByRole('heading', { name: 'Diese Woche' })).toBeVisible();
+  await page.reload();
+  await expect(page).toHaveURL(/\/main\/home/);
 });
 
 test('a recipe can be created and edited through the browser', async ({ page }) => {
   const email = 'recipe-e2e@example.com';
   createUser(email, 'Rezept');
   await login(page, email);
-  await page.goto('/main/recipe-list/create');
+  await page.goto('/main/recipe-list/create/details');
 
   await page.locator('#recipeName').fill('E2E Kartoffelgericht');
   await page.locator('#description').fill('Im Browser vollständig angelegt.');
@@ -150,6 +164,22 @@ test('a recipe can be created and edited through the browser', async ({ page }) 
   await page.getByRole('button', { name: 'Weiter', exact: true }).click();
   await page.getByRole('button', { name: 'Änderungen speichern' }).click();
   await expect(page.getByRole('heading', { name: 'E2E Kartoffelgericht bearbeitet' })).toBeVisible();
+});
+
+test('a recipe can be created quickly from plain text', async ({ page }) => {
+  const email = 'quick-recipe-e2e@example.com';
+  createUser(email, 'Schnell');
+  await login(page, email);
+  await page.goto('/main/recipe-list/create');
+
+  await page.locator('input[name="name"]').fill('E2E Schnelle Kartoffeln');
+  await page.locator('textarea[name="ingredients"]').fill('500 g Kartoffel');
+  await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Stimmt das so?' })).toBeVisible();
+  await expect(page.locator('select[aria-label="Produkt"]').first()).toContainText('Kartoffel');
+  await page.getByRole('button', { name: 'Rezept speichern' }).click();
+  await expect(page.getByRole('heading', { name: 'E2E Schnelle Kartoffeln' })).toBeVisible();
+  await expect(page.getByText('Rezept gespeichert.')).toBeVisible();
 });
 
 test('the weekly plan is transferred to the shopping list', async ({ page }) => {

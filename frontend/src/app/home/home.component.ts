@@ -73,7 +73,9 @@ export class HomeComponent implements OnInit {
 
     this.settings.load().subscribe({
       next: settings => {
-        if (settings.onboarding_completed === false) {
+        // Nur umleiten, wenn man noch auf der Startseite ist – nicht, wenn
+        // man inzwischen schon woanders hin geklickt hat.
+        if (settings.onboarding_completed === false && this.router.url.startsWith('/main/home')) {
           this.router.navigate(['/main/start'], { replaceUrl: true });
         }
       },

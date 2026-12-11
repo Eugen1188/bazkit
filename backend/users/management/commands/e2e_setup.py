@@ -1,6 +1,7 @@
 import shutil
 
 from django.conf import settings
+from users.models import UserSettings
 from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 
@@ -75,6 +76,8 @@ class Command(BaseCommand):
             user.is_active = True
             user.set_password(options["password"])
             user.save()
+            # Testkonten gelten als bestehende Nutzer: kein geführter Start.
+            UserSettings.objects.update_or_create(user=user, defaults={"onboarding_completed": True})
             self.stdout.write(str(user.pk))
             return
 
