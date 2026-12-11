@@ -520,7 +520,7 @@ class RecipeSerializerTests(TestCase):
 
         with Image.open(BytesIO(optimized)) as image:
             self.assertEqual(image.format, "WEBP")
-            self.assertLessEqual(max(image.size), 1920)
+            self.assertLessEqual(max(image.size), 1600)
 
     @patch("recipes.serializers.get_recipe_image_url", return_value="https://example.test/image.webp")
     @patch("recipes.views.upload_recipe_image", return_value="recipes/1/test.webp")
@@ -680,3 +680,86 @@ class AIRecipeUsageApiTests(APITestCase):
         response = self.client.get("/recipes/ai-usage/")
         self.assertEqual(response.data["plan"], "premium")
         self.assertEqual(response.data["limit"], 50)
+
+
+@override_settings(
+    RECIPE_LIMIT_BASIC=2,
+    RECIPE_IMAGE_LIMIT_BASIC=1,
+    PREMIUM_ENFORCEMENT_ENABLED=True,
+)
+class RecipeAbuseLimitTests(APITestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username="limit-user", email="limit@example.com", password="test-password",
+        )
+        self.client = APIClient()
+        self.client.force_authenticate(self.user)
+
+    def make_recipe(self, name, image_key=""):
+        return Recipe.objects.create(
+            user=self.user, name=name, servings=2, category="dinner",
+            instructions="1. Kochen", image_key=image_key,
+        )
+
+    def payload(self):
+        return {
+            "name": "Noch eins", "servings": 2, "category": "dinner",
+            "instructions": "1. Kochen", "ingredients": [],
+        }
+
+    def test_recipe_limit_blocks_new_recipes(self):
+        self.make_recipe("Eins")
+        self.make_recipe("Zwei")
+        response = self.client.post("/recipes/", self.payload(), format="json")
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.data["code"], "limit_reached")
+        self.assertEqual(Recipe.objects.filter(user=self.user).count(), 2)
+
+    def test_community_snapshots_do_not_count(self):
+        self.make_recipe("Eins")
+        Recipe.objects.create(
+            user=self.user, name="Snapshot", servings=2, category="dinner",
+            instructions="1. Kochen", is_community_snapshot=True,
+        )
+        response = self.client.post("/recipes/", self.payload(), format="json")
+        self.assertNotEqual(response.status_code, 403)
+
+    @patch("recipes.views.upload_recipe_image", return_value="recipes/1/new.webp")
+    def test_image_limit_blocks_new_images_but_allows_replacing(self, upload_mock):
+        with_image = self.make_recipe("Mit Bild", image_key="recipes/1/old.webp")
+        without_image = self.make_recipe("Ohne Bild")
+
+        def upload(recipe):
+            file = SimpleUploadedFile("bild.jpg", b"x", content_type="image/jpeg")
+            return self.client.post(f"/recipes/{recipe.id}/image/", {"image": file}, format="multipart")
+
+        response = upload(without_image)
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.data["code"], "limit_reached")
+        upload_mock.assert_not_called()
+
+        with patch("recipes.views.delete_recipe_image_if_unused"):
+            response = upload(with_image)
+        self.assertEqual(response.status_code, 200)
+
+    def test_premium_gets_higher_limits(self):
+        UserSettings.objects.update_or_create(user=self.user, defaults={"premium_active": True})
+        self.make_recipe("Eins")
+        self.make_recipe("Zwei")
+        with override_settings(RECIPE_LIMIT_PREMIUM=5):
+            response = self.client.post("/recipes/", self.payload(), format="json")
+        self.assertNotEqual(response.status_code, 403)
+
+    @override_settings(RECIPE_THROTTLES_ENABLED=True)
+    def test_daily_create_throttle(self):
+        from django.core.cache import cache
+        from .throttles import RecipeCreateThrottle
+
+        cache.clear()
+        with patch.object(RecipeCreateThrottle, "rate", "1/day"), \
+                override_settings(RECIPE_LIMIT_BASIC=100):
+            first = self.client.post("/recipes/", self.payload(), format="json")
+            second = self.client.post("/recipes/", self.payload(), format="json")
+        self.assertNotEqual(first.status_code, 429)
+        self.assertEqual(second.status_code, 429)
+        cache.clear()

@@ -609,3 +609,14 @@ R2_BUCKET_NAME = os.getenv("R2_BUCKET_NAME", "")
 R2_ENDPOINT_URL = os.getenv("R2_ENDPOINT_URL", "")
 R2_PRESIGNED_URL_TTL = int(os.getenv("R2_PRESIGNED_URL_TTL", "3600"))
 RECIPE_IMAGE_MAX_BYTES = int(os.getenv("RECIPE_IMAGE_MAX_BYTES", str(10 * 1024 * 1024)))
+
+# Missbrauchsschutz: Obergrenzen pro Konto (eigene Rezepte / Rezepte mit Bild)
+# und Tageslimits für neue Rezepte und Uploads, siehe recipes/limits.py.
+RECIPE_LIMIT_BASIC = int(os.getenv("RECIPE_LIMIT_BASIC", "500"))
+RECIPE_LIMIT_PREMIUM = int(os.getenv("RECIPE_LIMIT_PREMIUM", "3000"))
+RECIPE_IMAGE_LIMIT_BASIC = int(os.getenv("RECIPE_IMAGE_LIMIT_BASIC", "200"))
+RECIPE_IMAGE_LIMIT_PREMIUM = int(os.getenv("RECIPE_IMAGE_LIMIT_PREMIUM", "1500"))
+RECIPE_THROTTLES_ENABLED = os.getenv(
+    "RECIPE_THROTTLES_ENABLED",
+    "True",
+).lower() in {"1", "true", "yes", "on"}

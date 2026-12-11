@@ -31,6 +31,14 @@ from .storage import (
     delete_recipe_image_if_unused,
     upload_recipe_image,
 )
+from .limits import (
+    IMAGE_LIMIT_MESSAGE,
+    RECIPE_LIMIT_MESSAGE,
+    image_limit_reached,
+    limit_response,
+    recipe_limit_reached,
+)
+from .throttles import RecipeCreateThrottle, RecipeImageUploadThrottle
 from .usage import (
     AIRecipeQuotaExceeded,
     get_ai_recipe_usage,
@@ -88,6 +96,16 @@ class RecipeListCreateAPIView(
 
         return queryset.order_by("-created_at")
 
+    def get_throttles(self):
+        if self.request.method == "POST":
+            return [RecipeCreateThrottle()]
+        return super().get_throttles()
+
+    def create(self, request, *args, **kwargs):
+        if recipe_limit_reached(request.user):
+            return limit_response(RECIPE_LIMIT_MESSAGE)
+        return super().create(request, *args, **kwargs)
+
 
 class RecipeDetailAPIView(
     generics.RetrieveUpdateDestroyAPIView
@@ -125,6 +143,11 @@ class RecipeImageAPIView(APIView):
     permission_classes = [IsAuthenticated]
     parser_classes = [MultiPartParser, FormParser]
 
+    def get_throttles(self):
+        if self.request.method == "POST":
+            return [RecipeImageUploadThrottle()]
+        return super().get_throttles()
+
     def get_recipe(self, request, pk):
         return Recipe.objects.filter(user=request.user, pk=pk).first()
 
@@ -136,6 +159,8 @@ class RecipeImageAPIView(APIView):
         uploaded_file = request.FILES.get("image")
         if uploaded_file is None:
             return Response({"image": "Bitte wähle ein Bild aus."}, status=status.HTTP_400_BAD_REQUEST)
+        if image_limit_reached(request.user, replacing=bool(recipe.image_key)):
+            return limit_response(IMAGE_LIMIT_MESSAGE)
 
         try:
             new_key = upload_recipe_image(uploaded_file, request.user.id)

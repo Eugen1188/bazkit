@@ -13,7 +13,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 
 
 ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
-MAX_IMAGE_DIMENSION = 1920
+MAX_IMAGE_DIMENSION = 1600
 MAX_IMAGE_PIXELS = 25_000_000
 
 
@@ -68,7 +68,7 @@ def prepare_recipe_image(uploaded_file) -> bytes:
                 image = image.convert("RGBA" if has_alpha else "RGB")
                 image.thumbnail((MAX_IMAGE_DIMENSION, MAX_IMAGE_DIMENSION), Image.Resampling.LANCZOS)
                 output = io.BytesIO()
-                image.save(output, format="WEBP", quality=86, method=6)
+                image.save(output, format="WEBP", quality=80, method=6)
                 return output.getvalue()
     except RecipeImageError:
         raise

@@ -2,12 +2,12 @@
  * Verkleinert ein Foto im Browser, bevor es hochgeladen wird.
  *
  * Handyfotos sind oft 3–8 MB groß und 4000 px breit. Der Server speichert
- * ohnehin höchstens 1920 px, also schicken wir gleich eine kleinere Version:
+ * ohnehin höchstens 1600 px, also schicken wir gleich eine kleinere Version:
  * Der Upload ist schneller und bleibt sicher unter Größenlimits.
  * Klappt das Verkleinern nicht (alter Browser, exotisches Format), wird das
  * Originalbild verwendet.
  */
-export const MAX_UPLOAD_DIMENSION = 1920;
+export const MAX_UPLOAD_DIMENSION = 1600;
 
 export async function resizeImageForUpload(
   file: File,

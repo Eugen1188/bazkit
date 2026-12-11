@@ -542,6 +542,13 @@ class UserAvatarView(APIView):
     permission_classes = [IsAuthenticated]
     parser_classes = [MultiPartParser, FormParser]
 
+    def get_throttles(self):
+        if self.request.method == "PUT":
+            from recipes.throttles import AvatarUploadThrottle
+
+            return [AvatarUploadThrottle()]
+        return super().get_throttles()
+
     def put(self, request):
         uploaded_file = request.FILES.get("avatar")
         if uploaded_file is None:
