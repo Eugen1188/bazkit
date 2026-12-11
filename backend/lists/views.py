@@ -1378,7 +1378,10 @@ class AddRecipeToSavedListAPIView(APIView):
                 status=status.HTTP_403_FORBIDDEN,
             )
         recipe = (
-            Recipe.objects.filter(id=recipe_id, user=request.user)
+            # Eigene Rezepte und in der Community veröffentlichte Rezepte.
+            Recipe.objects.filter(id=recipe_id)
+            .filter(Q(user=request.user) | Q(community_posts__isnull=False))
+            .distinct()
             .prefetch_related("ingredients__product")
             .first()
         )

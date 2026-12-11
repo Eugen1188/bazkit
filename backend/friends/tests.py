@@ -134,3 +134,14 @@ class AddRecipeToSavedListTests(APITestCase):
         other_recipe = Recipe.objects.create(user=self.viewer, name="X", servings=1, category="dinner", instructions="-")
         response = self.client.post(f"/lists/saved-lists/{self.saved_list.id}/add-recipe/{other_recipe.id}/", {}, format="json")
         self.assertEqual(response.status_code, 404)
+
+    def test_community_recipe_can_be_added(self):
+        from community.models import CommunityPost
+        other_recipe = Recipe.objects.create(user=self.viewer, name="Pelmeni", servings=2, category="dinner", instructions="-")
+        Ingredients.objects.create(recipe=other_recipe, name="Mehl", quantity=Decimal("300"), unit="g")
+        CommunityPost.objects.create(
+            author=self.viewer, post_type=CommunityPost.POST_TYPE_RECIPE, recipe=other_recipe, title="Pelmeni",
+        )
+        response = self.client.post(f"/lists/saved-lists/{self.saved_list.id}/add-recipe/{other_recipe.id}/", {}, format="json")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["added"], 1)

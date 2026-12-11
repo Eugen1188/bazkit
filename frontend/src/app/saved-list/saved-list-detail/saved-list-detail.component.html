@@ -116,9 +116,14 @@
 
       <div class="products-empty" *ngIf="itemCount === 0">
         <strong>Diese Liste ist leer</strong>
-        <p *ngIf="savedList.can_edit">Füge die ersten Produkte hinzu und lade anschließend andere Personen ein.</p>
+        <p *ngIf="savedList.can_edit">Füge einzelne Produkte hinzu oder übernimm alle Zutaten eines Rezepts auf einmal.</p>
         <p *ngIf="!savedList.can_edit">Der Eigentümer hat noch keine Produkte hinzugefügt.</p>
-        <button type="button" *ngIf="savedList.can_edit" (click)="editList()">Produkte hinzufügen</button>
+        <div class="empty-actions" *ngIf="savedList.can_edit">
+          <button type="button" (click)="editList()">Produkte hinzufügen</button>
+          <button type="button" class="secondary" (click)="openRecipeDialog()">
+            <app-ui-icon name="chef-hat"></app-ui-icon> Zutaten aus Rezept
+          </button>
+        </div>
       </div>
 
       <div class="product-row" [class.checked]="item.is_checked"
@@ -287,7 +292,10 @@
     </header>
     <div class="dialog-body">
       <div class="dialog-loading" *ngIf="!recipesLoaded">Rezepte werden geladen…</div>
-      <p class="friends-hint" *ngIf="recipesLoaded && !recipes.length">Du hast noch keine eigenen Rezepte.</p>
+      <p class="friends-hint" *ngIf="recipesLoaded && !recipes.length">
+        Du hast noch keine eigenen Rezepte. Lege eins unter <a routerLink="/main/recipe-list" (click)="isRecipeDialogOpen = false">Rezepte</a> an
+        oder speichere ein Rezept aus der Community, dann erscheint es hier.
+      </p>
       <div class="recipe-pick" *ngIf="recipesLoaded && recipes.length">
         <select [(ngModel)]="selectedRecipeId" name="detailRecipe" aria-label="Rezept auswählen">
           <option [ngValue]="null">Rezept auswählen …</option>
