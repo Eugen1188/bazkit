@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 
 import { PremiumService } from '../services/premium.service';
 import { RecipeService } from '../services/recipe.service';
@@ -10,11 +10,11 @@ import { WeeklyPlannerComponent } from './weekly-planner.component';
 describe('WeeklyPlannerComponent', () => {
   let component: WeeklyPlannerComponent;
   let fixture: ComponentFixture<WeeklyPlannerComponent>;
-  let premium: { hasPremium: boolean; ensureLoaded: () => void };
+  let premium: { hasPremium: boolean; ensureLoaded: () => void; check: () => Observable<boolean> };
   let plannerService: { getEntries: jasmine.Spy };
 
   beforeEach(async () => {
-    premium = { hasPremium: true, ensureLoaded: () => undefined };
+    premium = { hasPremium: true, ensureLoaded: () => undefined, check: () => of(premium.hasPremium) };
     plannerService = { getEntries: jasmine.createSpy('getEntries').and.returnValue(of([])) };
 
     await TestBed.configureTestingModule({
@@ -55,6 +55,14 @@ describe('WeeklyPlannerComponent', () => {
     const element: HTMLElement = fixture.nativeElement;
     expect(element.querySelector('.planner-premium-teaser')).not.toBeNull();
     expect(element.querySelector('.planner-container')).toBeNull();
+  });
+
+  it('does not request planner data for basic accounts', () => {
+    plannerService.getEntries.calls.reset();
+    premium.hasPremium = false;
+    component.ngOnInit();
+
+    expect(plannerService.getEntries).not.toHaveBeenCalled();
   });
 
   it('switches to the teaser when the server reports premium_required', () => {

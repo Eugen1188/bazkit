@@ -25,6 +25,11 @@ export class PremiumService {
     return this.usageService.current?.is_premium ?? true;
   }
 
+  /** Lädt den Tarif (falls nötig) und meldet, ob der Nutzer Premium hat. */
+  check(): Observable<boolean> {
+    return this.usageService.load().pipe(map(usage => usage.is_premium));
+  }
+
   ensureLoaded(): void {
     if (this.usageService.current) return;
     this.usageService.load().subscribe({ error: () => undefined });

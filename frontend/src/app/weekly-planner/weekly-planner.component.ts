@@ -127,9 +127,19 @@ export class WeeklyPlannerComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.premiumService.ensureLoaded();
     this.buildDays();
-    this.loadInitialData();
+    // Erst den Tarif prüfen: Basis-Konten sehen die Premium-Vorschau und
+    // fragen die gesperrten Planer-Daten gar nicht erst an.
+    this.premiumService.check().subscribe({
+      next: hasPremium => {
+        if (hasPremium) {
+          this.loadInitialData();
+        } else {
+          this.isLoading = false;
+        }
+      },
+      error: () => this.loadInitialData(),
+    });
   }
 
   @HostListener('document:keydown.escape')

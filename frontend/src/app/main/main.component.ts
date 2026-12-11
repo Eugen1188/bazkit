@@ -15,6 +15,7 @@ import {
 } from '../sidebar/sidebar.component';
 
 import { CommunityService } from '../services/community.service';
+import { PremiumService } from '../services/premium.service';
 import { RecipeService } from '../services/recipe.service';
 import { SavedListService } from '../services/saved-list.service';
 import { ShoppingListService } from '../services/shopping-list.service';
@@ -55,6 +56,7 @@ export class MainComponent implements AfterViewInit, OnDestroy {
     private readonly savedListService: SavedListService,
     private readonly weeklyPlannerService: WeeklyPlannerService,
     private readonly communityService: CommunityService,
+    private readonly premiumService: PremiumService,
     private readonly hostElement: ElementRef<HTMLElement>,
     private readonly changeDetectorRef: ChangeDetectorRef
   ) {
@@ -103,8 +105,15 @@ export class MainComponent implements AfterViewInit, OnDestroy {
     this.shoppingListService.getShoppingList().subscribe(ignorePrefetchError);
     this.recipeService.getRecipeSummaries().subscribe(ignorePrefetchError);
     this.savedListService.getSavedLists().subscribe(ignorePrefetchError);
-    const { start, end } = this.currentWeekRange();
-    this.weeklyPlannerService.getEntries(start, end).subscribe(ignorePrefetchError);
+    // Der Wochenplaner gehört zu Premium: Basis-Konten würden nur 403 bekommen.
+    this.premiumService.check().subscribe({
+      next: hasPremium => {
+        if (!hasPremium) return;
+        const { start, end } = this.currentWeekRange();
+        this.weeklyPlannerService.getEntries(start, end).subscribe(ignorePrefetchError);
+      },
+      error: () => undefined,
+    });
     this.communityService.getPosts().subscribe(ignorePrefetchError);
   }
 
