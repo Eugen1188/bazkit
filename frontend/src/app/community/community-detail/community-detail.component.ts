@@ -33,6 +33,7 @@ import {
   UiDialogDirective,
 } from '../../components/ui-primitives/ui-primitives.directive';
 import { PremiumLockComponent } from '../../components/premium-lock/premium-lock.component';
+import { UiIconComponent } from '../../components/ui-icon/ui-icon.component';
 
 
 @Component({
@@ -43,6 +44,7 @@ import { PremiumLockComponent } from '../../components/premium-lock/premium-lock
     true,
 
   imports: [
+    UiIconComponent,
     QuantityPipe,
     PremiumLockComponent,
     CommonModule,

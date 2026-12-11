@@ -12,6 +12,7 @@ import { UiQuantityInputComponent } from '../../components/ui-quantity-input/ui-
 import { UiNumberInputDirective } from '../../components/ui-primitives/ui-primitives.directive';
 import { PremiumLockComponent } from '../../components/premium-lock/premium-lock.component';
 import { PremiumService } from '../../services/premium.service';
+import { UiIconComponent } from '../../components/ui-icon/ui-icon.component';
 
 interface PreparationStep { text: string; }
 interface IngredientSearch { index: number; query: string; }
@@ -20,6 +21,7 @@ interface IngredientSearch { index: number; query: string; }
   selector: 'app-create-recipe',
   standalone: true,
   imports: [
+    UiIconComponent,
     QuantityPipe,PremiumLockComponent, CommonModule, FormsModule, UiQuantityInputComponent, UiNumberInputDirective],
   templateUrl: '../recipe-wizard/recipe-wizard.component.html',
   styleUrl: '../recipe-wizard/recipe-wizard.component.scss',

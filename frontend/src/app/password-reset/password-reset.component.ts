@@ -5,12 +5,14 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { BrandLogoComponent } from '../components/brand-logo/brand-logo.component';
 import { AuthService } from '../services/auth.service';
+import { UiIconComponent } from '../components/ui-icon/ui-icon.component';
 
 
 @Component({
   selector: 'app-password-reset',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, BrandLogoComponent],
+  imports: [
+    UiIconComponent,CommonModule, FormsModule, RouterLink, BrandLogoComponent],
   templateUrl: './password-reset.component.html',
   styleUrl: './password-reset.component.scss',
 })

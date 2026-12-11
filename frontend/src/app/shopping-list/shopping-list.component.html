@@ -211,7 +211,7 @@
               <svg
                 viewBox="0 0 24 24"
                 aria-hidden="true"
-              ><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+              ><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" style="fill:currentColor;fill-opacity:.22"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
 
               <span>
                 Liste leeren
@@ -343,7 +343,7 @@
 
         <div class="category-heading">
           <span class="category-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" style="fill:currentColor;fill-opacity:.22"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
           </span>
           <h2>{{ group.label }}</h2>
         </div>
@@ -439,7 +439,7 @@
             (click)="startNoteEdit(item)"
           >
 
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" style="fill:currentColor;fill-opacity:.22"/></svg>
 
             <span *ngIf="item.note">
               {{ item.note }}
@@ -481,7 +481,7 @@
                 [disabled]="isSavingNote"
                 (click)="saveNote(item)"
               >
-                ✓
+                <app-ui-icon name="check"></app-ui-icon>
               </button>
 
               <button
@@ -491,7 +491,7 @@
                 [disabled]="isSavingNote"
                 (click)="cancelNoteEdit()"
               >
-                ×
+                <app-ui-icon name="x"></app-ui-icon>
               </button>
 
             </div>
@@ -514,7 +514,7 @@
 
           <svg
             viewBox="0 0 24 24"
-          ><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+          ><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" style="fill:currentColor;fill-opacity:.22"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
 
         </button>
 

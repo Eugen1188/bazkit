@@ -6,7 +6,7 @@
   <section class="verification-card" aria-live="polite">
     <div class="status-icon" [class.success]="state === 'success'" [class.error]="state === 'error'">
       <span class="spinner" *ngIf="state === 'loading'"></span>
-      <span *ngIf="state === 'success'" aria-hidden="true">✓</span>
+      <span *ngIf="state === 'success'" aria-hidden="true"><app-ui-icon name="check"></app-ui-icon></span>
       <span *ngIf="state === 'error'" aria-hidden="true">!</span>
     </div>
 

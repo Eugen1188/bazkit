@@ -615,7 +615,7 @@
               <h3>Pro Portion</h3>
             </div>
 
-            <span class="nutrition-verified">✓ vollständig berechnet</span>
+            <span class="nutrition-verified"><app-ui-icon name="check"></app-ui-icon> vollständig berechnet</span>
           </div>
 
           <div class="nutrition-grid">
@@ -684,7 +684,7 @@
               </strong>
 
               <span class="ingredient-verified" title="Geprüfte Zutat mit vollständigen Nährwerten">
-                ✓
+                <app-ui-icon name="check"></app-ui-icon>
               </span>
 
             </div>
@@ -782,7 +782,7 @@
             [disabled]="isGenerating || isSaving"
             (click)="regenerateRecipe()"
           >
-            ↻ Neu generieren
+            <app-ui-icon name="refresh"></app-ui-icon> Neu generieren
           </button>
 
 

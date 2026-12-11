@@ -48,6 +48,7 @@ import { UiQuantityInputComponent } from '../../components/ui-quantity-input/ui-
 import { UiNumberInputDirective } from '../../components/ui-primitives/ui-primitives.directive';
 import { PremiumLockComponent } from '../../components/premium-lock/premium-lock.component';
 import { PremiumService } from '../../services/premium.service';
+import { UiIconComponent } from '../../components/ui-icon/ui-icon.component';
 
 
 interface PreparationStep {
@@ -68,6 +69,7 @@ interface IngredientSearch {
     true,
 
   imports: [
+    UiIconComponent,
     QuantityPipe,
     PremiumLockComponent,
     CommonModule,

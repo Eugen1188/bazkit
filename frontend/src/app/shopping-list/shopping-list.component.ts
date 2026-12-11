@@ -46,6 +46,7 @@ import {
   ShoppingSorting,
   UserSettingsService
 } from '../services/user-settings.service';
+import { UiIconComponent } from '../components/ui-icon/ui-icon.component';
 
 
 type ShoppingFilter = 'all' | 'open' | 'completed';
@@ -64,6 +65,7 @@ interface ShoppingCategoryGroup {
   standalone: true,
 
   imports: [
+    UiIconComponent,
     QuantityPipe,
     CommonModule,
     FormsModule,

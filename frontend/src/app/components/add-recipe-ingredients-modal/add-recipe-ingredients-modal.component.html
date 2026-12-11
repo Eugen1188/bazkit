@@ -42,7 +42,7 @@
         aria-label="Schließen"
         (click)="closeModal()"
       >
-        ×
+        <app-ui-icon name="x"></app-ui-icon>
       </button>
 
     </div>
@@ -184,7 +184,7 @@
               selectedRecipeId !== recipe.id
             "
           >
-            ›
+            <app-ui-icon name="chevron-right"></app-ui-icon>
           </span>
 
         </div>
@@ -228,7 +228,7 @@
           />
 
           <span class="pantry-check" aria-hidden="true">
-            ✓
+            <app-ui-icon name="check"></app-ui-icon>
           </span>
 
           <span class="pantry-name">

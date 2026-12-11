@@ -7,13 +7,15 @@ import { UiCardDirective } from '../../components/ui-primitives/ui-primitives.di
 import { UiStateComponent } from '../../components/ui-state/ui-state.component';
 import { CommunityPost, CommunityUserProfile } from '../../models/community.model';
 import { CommunityService } from '../../services/community.service';
+import { UiIconComponent } from '../../components/ui-icon/ui-icon.component';
 
 
 /** Öffentliches Kurzprofil eines Community-Mitglieds mit seinen Beiträgen. */
 @Component({
   selector: 'app-community-profile',
   standalone: true,
-  imports: [CommonModule, RouterLink, UiCardDirective, UiStateComponent],
+  imports: [
+    UiIconComponent,CommonModule, RouterLink, UiCardDirective, UiStateComponent],
   templateUrl: './community-profile.component.html',
   styleUrl: './community-profile.component.scss',
 })

@@ -18,12 +18,14 @@ import { ListShareService } from '../../services/list-share.service';
 import { UiStateComponent } from '../../components/ui-state/ui-state.component';
 import { SavedListRealtimeService } from '../../services/saved-list-realtime.service';
 import { UiDialogDirective } from '../../components/ui-primitives/ui-primitives.directive';
+import { UiIconComponent } from '../../components/ui-icon/ui-icon.component';
 
 
 @Component({
   selector: 'app-saved-list-detail',
   standalone: true,
   imports: [
+    UiIconComponent,
     QuantityPipe,CommonModule, FormsModule, UiStateComponent, UiDialogDirective],
   templateUrl: './saved-list-detail.component.html',
   styleUrl: './saved-list-detail.component.scss'

@@ -25,7 +25,7 @@
           <span>{{ checkedCount }} von {{ itemCount }} erledigt</span>
           <span class="meta-separator">•</span>
           <button type="button" class="members-link" (click)="openCollaboration()">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4" style="fill:currentColor;fill-opacity:.22"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             {{ savedList.member_count }} {{ savedList.member_count === 1 ? 'Person' : 'Personen' }}
           </button>
           <span class="sync-indicator" [class.active]="isRefreshing || isSyncingOfflineChanges" [class.offline]="isOffline" [class.pending]="pendingToggleItemIds.size > 0 || hasPendingListUpdate">
@@ -45,7 +45,7 @@
 
       <div class="header-actions">
         <button class="collaboration-button" type="button" (click)="openCollaboration()">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4" style="fill:currentColor;fill-opacity:.22"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>
           {{ savedList.is_owner ? 'Gemeinsam nutzen' : 'Mitglieder' }}
         </button>
 
@@ -63,7 +63,7 @@
 
           <div class="list-menu" *ngIf="isMenuOpen">
             <button class="list-menu-item" type="button" *ngIf="savedList.can_edit" (click)="editList()">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.17 6.81a1 1 0 0 0-3.99-3.98L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/><path d="m15 5 4 4"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.17 6.81a1 1 0 0 0-3.99-3.98L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z" style="fill:currentColor;fill-opacity:.22"/><path d="m15 5 4 4"/></svg>
               <span>Liste bearbeiten</span>
             </button>
             <button class="list-menu-item" type="button" (click)="shareList()">
@@ -71,12 +71,12 @@
               <span>Kopie teilen</span>
             </button>
             <button class="list-menu-item" type="button" (click)="openCollaboration()">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4" style="fill:currentColor;fill-opacity:.22"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>
               <span>{{ savedList.is_owner ? 'Personen einladen' : 'Mitglieder ansehen' }}</span>
             </button>
             <div class="list-menu-divider"></div>
             <button class="list-menu-item danger" type="button" *ngIf="savedList.is_owner" (click)="deleteList()">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" style="fill:currentColor;fill-opacity:.22"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
               <span>Liste löschen</span>
             </button>
             <button class="list-menu-item danger" type="button" *ngIf="!savedList.is_owner" (click)="leaveList()">
@@ -144,17 +144,17 @@
         </div>
 
         <div class="product-note">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" style="fill:currentColor;fill-opacity:.22"/></svg>
           <span *ngIf="item.note">{{ item.note }}</span>
           <span class="empty-note" *ngIf="!item.note">Keine Notiz</span>
         </div>
 
         <div class="product-actions" *ngIf="savedList.can_edit">
           <button class="product-action edit" type="button" aria-label="Produkt bearbeiten" (click)="editItem(item)">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.17 6.81a1 1 0 0 0-3.99-3.98L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/><path d="m15 5 4 4"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.17 6.81a1 1 0 0 0-3.99-3.98L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z" style="fill:currentColor;fill-opacity:.22"/><path d="m15 5 4 4"/></svg>
           </button>
           <button class="product-action delete" type="button" aria-label="Produkt löschen" (click)="deleteItem(item)">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" style="fill:currentColor;fill-opacity:.22"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
           </button>
         </div>
       </div>
@@ -170,7 +170,7 @@
         <h2 id="collaboration-title">{{ savedList?.is_owner ? 'Personen einladen' : 'Mitglieder' }}</h2>
         <p>{{ savedList?.is_owner ? 'Alle sehen Änderungen und abgehakte Produkte automatisch.' : 'Diese Personen haben Zugriff auf die Liste.' }}</p>
       </div>
-      <button type="button" class="dialog-close" aria-label="Fenster schließen" (click)="isCollaborationOpen = false">×</button>
+      <button type="button" class="dialog-close" aria-label="Fenster schließen" (click)="isCollaborationOpen = false"><app-ui-icon name="x"></app-ui-icon></button>
     </header>
 
     <div class="dialog-body">
@@ -220,7 +220,7 @@
               <option value="editor">Kann bearbeiten</option>
               <option value="viewer">Kann ansehen</option>
             </select>
-            <button type="button" class="remove-action" aria-label="Mitglied entfernen" (click)="removeMember(member)">×</button>
+            <button type="button" class="remove-action" aria-label="Mitglied entfernen" (click)="removeMember(member)"><app-ui-icon name="x"></app-ui-icon></button>
           </ng-container>
         </div>
       </section>
@@ -228,7 +228,7 @@
       <section class="people-section" *ngIf="savedList?.is_owner && collaboration?.invitations?.length">
         <div class="section-heading"><h3>Offene Einladungen</h3><span>{{ collaboration!.invitations.length }}</span></div>
         <div class="person-row invitation-row" *ngFor="let invitation of collaboration!.invitations">
-          <div class="person-avatar pending">✉</div>
+          <div class="person-avatar pending"><app-ui-icon name="mail"></app-ui-icon></div>
           <div class="person-copy">
             <strong>{{ invitation.email || 'Einladungslink' }}</strong>
             <span>Gültig bis {{ formatDate(invitation.expires_at) }}</span>
@@ -238,7 +238,7 @@
             <option value="viewer">Kann ansehen</option>
           </select>
           <button type="button" class="copy-action" (click)="copyInviteLink(invitation.invite_url)">Link</button>
-          <button type="button" class="remove-action" aria-label="Einladung zurückziehen" (click)="revokeInvitation(invitation)">×</button>
+          <button type="button" class="remove-action" aria-label="Einladung zurückziehen" (click)="revokeInvitation(invitation)"><app-ui-icon name="x"></app-ui-icon></button>
         </div>
       </section>
     </div>

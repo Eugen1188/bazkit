@@ -22,6 +22,7 @@ import {
 import { UserSettingsService } from '../../services/user-settings.service';
 import { UiQuantityInputComponent } from '../ui-quantity-input/ui-quantity-input.component';
 import { UiDialogDirective } from '../ui-primitives/ui-primitives.directive';
+import { UiIconComponent } from '../ui-icon/ui-icon.component';
 
 
 @Component({
@@ -31,6 +32,7 @@ import { UiDialogDirective } from '../ui-primitives/ui-primitives.directive';
   standalone: true,
 
   imports: [
+    UiIconComponent,
     CommonModule,
     FormsModule,
     UiQuantityInputComponent,

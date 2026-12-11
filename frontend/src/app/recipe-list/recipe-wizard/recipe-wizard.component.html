@@ -59,7 +59,7 @@
       </nav>
 
       <div class="wizard-message" *ngIf="errorMessage" role="alert">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" style="fill:currentColor;fill-opacity:.22"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
         <span>{{ errorMessage }}</span>
       </div>
 
@@ -98,7 +98,7 @@
               <label for="servings">Portionen</label>
               <div class="input-icon-wrap">
                 <input appUiNumberInput id="servings" type="number" min="1" max="100" step="1" [(ngModel)]="servings" />
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4" style="fill:currentColor;fill-opacity:.22"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
               </div>
             </div>
 
@@ -112,7 +112,7 @@
           </div>
 
           <div class="friendly-tip">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" style="fill:currentColor;fill-opacity:.22"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
             <span>Du musst noch nicht alles perfekt formulieren. Alle Angaben lassen sich später ändern.</span>
           </div>
         </div>
@@ -123,7 +123,7 @@
               <span>OPTIONAL</span>
               <h3>Rezeptbild</h3>
             </div>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" style="fill:currentColor;fill-opacity:.22"/><circle cx="12" cy="13" r="3"/></svg>
           </div>
 
           <div
@@ -226,7 +226,7 @@
                   <div class="field product-field">
                     <label [for]="'ingredientName' + i">Zutat</label>
                     <div class="search-input-wrap" [class.has-product]="!!selectedProducts[i]">
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8" style="fill:currentColor;fill-opacity:.22"/><path d="m21 21-4.3-4.3"/></svg>
                       <input
                         [id]="'ingredientName' + i"
                         type="text"
@@ -288,7 +288,7 @@
                   </div>
 
                   <button class="remove-button" type="button" aria-label="Zutat entfernen" *ngIf="hasIngredientContent(i)" (click)="removeIngredient(i)">
-                    <svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                    <svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" style="fill:currentColor;fill-opacity:.22"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
                   </button>
                 </div>
 
@@ -358,7 +358,7 @@
               <div class="step-actions">
                 <button type="button" [disabled]="i === 0" aria-label="Schritt nach oben" (click)="moveStepUp(i)"><svg viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg></button>
                 <button type="button" [disabled]="i === preparationSteps.length - 1" aria-label="Schritt nach unten" (click)="moveStepDown(i)"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
-                <button class="danger" type="button" *ngIf="hasStepContent(i)" aria-label="Schritt entfernen" (click)="removePreparationStep(i)"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button>
+                <button class="danger" type="button" *ngIf="hasStepContent(i)" aria-label="Schritt entfernen" (click)="removePreparationStep(i)"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" style="fill:currentColor;fill-opacity:.22"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button>
               </div>
             </div>
           </div>
@@ -392,8 +392,8 @@
               <h2>{{ recipeName || 'Dein neues Rezept' }}</h2>
               <p>{{ description || 'Noch keine Beschreibung vorhanden.' }}</p>
               <div class="review-meta">
-                <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>{{ preparationTime || '–' }} Min.</span>
-                <span><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>{{ servings }} Portionen</span>
+                <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" style="fill:currentColor;fill-opacity:.22"/><path d="M12 6v6l4 2"/></svg>{{ preparationTime || '–' }} Min.</span>
+                <span><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4" style="fill:currentColor;fill-opacity:.22"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>{{ servings }} Portionen</span>
                 <span><svg viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>{{ ingredientCount }} Zutaten</span>
               </div>
             </div>

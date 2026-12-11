@@ -71,7 +71,7 @@
       <div class="list-title-row">
         <h2>{{ list.title }}</h2>
         <span class="shared-badge" *ngIf="list.member_count > 1">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4" style="fill:currentColor;fill-opacity:.22"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>
           {{ list.member_count }}
         </span>
       </div>
@@ -92,11 +92,11 @@
         </button>
         <div class="list-menu" *ngIf="openedMenuId === list.id">
           <button class="list-menu-item" type="button" *ngIf="list.can_edit" (click)="editList($event, list)">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.17 6.81a1 1 0 0 0-3.99-3.98L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/><path d="m15 5 4 4"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.17 6.81a1 1 0 0 0-3.99-3.98L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z" style="fill:currentColor;fill-opacity:.22"/><path d="m15 5 4 4"/></svg>
             <span>Liste bearbeiten</span>
           </button>
           <button class="list-menu-item" type="button" (click)="openCollaboration($event, list)">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4" style="fill:currentColor;fill-opacity:.22"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>
             <span>{{ list.is_owner ? 'Gemeinsam nutzen' : 'Mitglieder ansehen' }}</span>
           </button>
           <button class="list-menu-item" type="button" (click)="shareList($event, list)">
@@ -105,7 +105,7 @@
           </button>
           <div class="list-menu-divider"></div>
           <button class="list-menu-item danger" type="button" *ngIf="list.is_owner" (click)="deleteList($event, list)">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" style="fill:currentColor;fill-opacity:.22"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
             <span>Liste löschen</span>
           </button>
           <button class="list-menu-item danger" type="button" *ngIf="!list.is_owner" (click)="leaveList($event, list)">

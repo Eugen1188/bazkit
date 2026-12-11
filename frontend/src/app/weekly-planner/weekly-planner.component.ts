@@ -18,6 +18,7 @@ import {
 import { PremiumLockComponent } from '../components/premium-lock/premium-lock.component';
 import { PlannerPremiumTeaserComponent } from './planner-premium-teaser/planner-premium-teaser.component';
 import { PremiumService } from '../services/premium.service';
+import { UiIconComponent } from '../components/ui-icon/ui-icon.component';
 
 
 type MealType = PlannerMealType;
@@ -56,6 +57,7 @@ interface PlannerDay {
   selector: 'app-weekly-planner',
   standalone: true,
   imports: [
+    UiIconComponent,
     PremiumLockComponent,
     CommonModule,
     FormsModule,
