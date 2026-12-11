@@ -1354,9 +1354,18 @@
   .invitation-row .role-select { margin-left: 53px; }
 }
 
+@media (max-width: 900px) {
+  .dialog-backdrop { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+  .collaboration-dialog { max-height: 100%; }
+}
+
 @media (max-width: 520px) {
-  .dialog-backdrop { padding: 0; align-items: flex-end; }
-  .collaboration-dialog { max-height: 92dvh; border-radius: 20px 20px 0 0; }
+  /* Über der mobilen Navigationsleiste schweben, damit nichts verdeckt wird */
+  .dialog-backdrop {
+    align-items: flex-end;
+    padding: 12px 10px calc(88px + env(safe-area-inset-bottom));
+  }
+  .collaboration-dialog { width: 100%; max-height: 100%; border-radius: 20px; }
   .dialog-header { padding: 21px 19px 17px; }
   .dialog-body { padding: 18px 19px max(26px, env(safe-area-inset-bottom)); }
   .link-action-row { align-items: flex-start; flex-direction: column; }
@@ -1437,7 +1446,16 @@ html[data-theme="dark"] .remove-action { background: rgba(180, 54, 54, 0.18); }
 
 .recipe-pick {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
+
+  select,
+  input[type='number'] {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    text-overflow: ellipsis;
+  }
 
   select,
   input[type='number'] {
