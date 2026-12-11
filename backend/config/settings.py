@@ -443,6 +443,18 @@ OPENAI_RECIPE_MAX_OUTPUT_TOKENS = int(
     os.getenv("OPENAI_RECIPE_MAX_OUTPUT_TOKENS", "3000")
 )
 
+# Bilder für die Redaktionsrezepte der Community (einmalig beim Deploy).
+# Kosten mit Qualität "low" und 1536x1024 laut Preisliste etwa 2–3 Cent je Bild.
+OPENAI_IMAGE_MODEL = os.getenv("OPENAI_IMAGE_MODEL", "gpt-image-2.6-flare")
+OPENAI_IMAGE_QUALITY = os.getenv("OPENAI_IMAGE_QUALITY", "low")
+OPENAI_IMAGE_SIZE = os.getenv("OPENAI_IMAGE_SIZE", "1536x1024")
+OPENAI_IMAGE_TIMEOUT_SECONDS = float(os.getenv("OPENAI_IMAGE_TIMEOUT_SECONDS", "120"))
+EDITORIAL_IMAGES_ENABLED = os.getenv(
+    "EDITORIAL_IMAGES_ENABLED",
+    "True",
+).lower() in {"1", "true", "yes", "on"}
+EDITORIAL_IMAGES_PER_RUN = int(os.getenv("EDITORIAL_IMAGES_PER_RUN", "20"))
+
 
 # Während der Startphase erhalten alle Konten das Premium-Kontingent. Sobald
 # das Bezahlmodell verfügbar ist, genügt PREMIUM_ENFORCEMENT_ENABLED=True; dann

@@ -763,3 +763,18 @@ class RecipeAbuseLimitTests(APITestCase):
         self.assertNotEqual(first.status_code, 429)
         self.assertEqual(second.status_code, 429)
         cache.clear()
+
+
+class RecipeImageGenerationTests(TestCase):
+    @override_settings(OPENAI_API_KEY="sk-test")
+    def test_generated_image_is_decoded(self):
+        import base64
+        from .image_generation import build_prompt, generate_image_bytes
+
+        fake = SimpleNamespace(data=[SimpleNamespace(b64_json=base64.b64encode(b"img").decode())])
+        with patch("openai.OpenAI") as client_class:
+            client_class.return_value.images.generate.return_value = fake
+            self.assertEqual(generate_image_bytes("Linsensuppe"), b"img")
+            kwargs = client_class.return_value.images.generate.call_args.kwargs
+        self.assertIn("Linsensuppe", kwargs["prompt"])
+        self.assertIn("No text", build_prompt("Suppe"))

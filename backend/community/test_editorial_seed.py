@@ -91,3 +91,67 @@ class EditorialCommunitySeedTests(TestCase):
             call_command("seed_editorial_community")
 
         self.assertEqual(CommunityPost.objects.count(), 0)
+
+
+class EditorialSeedRetirementAndImageTests(EditorialCommunitySeedTests):
+    """Erbt die Produkt-Testdaten; die geerbten Tests laufen hier noch einmal mit."""
+
+    def test_retired_recipes_and_their_posts_are_removed(self):
+        call_command("seed_editorial_community", stdout=StringIO())
+        backstube = get_user_model().objects.get(username="bazkit-backstube")
+        old = Recipe.objects.create(
+            user=backstube, name="Alte Pfannkuchen", servings=2, category="breakfast",
+            instructions="Backen",
+        )
+        snapshot = Recipe.objects.create(
+            user=backstube, name="Alte Pfannkuchen", servings=2, category="breakfast",
+            instructions="Backen", is_community_snapshot=True,
+        )
+        CommunityPost.objects.create(
+            author=backstube, post_type=CommunityPost.POST_TYPE_RECIPE,
+            source_recipe=old, recipe=snapshot,
+        )
+
+        output = StringIO()
+        call_command("seed_editorial_community", stdout=output)
+
+        self.assertFalse(Recipe.objects.filter(name="Alte Pfannkuchen").exists())
+        self.assertEqual(CommunityPost.objects.count(), len(EDITORIAL_RECIPES))
+        self.assertIn("1 alte Rezepte entfernt", output.getvalue())
+
+    def test_missing_images_are_generated_and_copied_to_posts(self):
+        from unittest.mock import patch
+        from django.test import override_settings
+
+        with override_settings(EDITORIAL_IMAGES_ENABLED=True, EDITORIAL_IMAGES_PER_RUN=2), \
+                patch("community.management.commands.seed_editorial_community.image_generation_available",
+                      return_value=True), \
+                patch("community.management.commands.seed_editorial_community.generate_image_bytes",
+                      return_value=b"png") as generate, \
+                patch("community.management.commands.seed_editorial_community.store_generated_image",
+                      side_effect=["recipes/1/a.webp", "recipes/1/b.webp"]):
+            output = StringIO()
+            call_command("seed_editorial_community", stdout=output)
+
+        self.assertEqual(generate.call_count, 2)
+        self.assertIn("2 Bilder erzeugt", output.getvalue())
+        with_image = Recipe.objects.filter(is_community_snapshot=False).exclude(image_key="")
+        self.assertEqual(with_image.count(), 2)
+        for recipe in with_image:
+            post = CommunityPost.objects.get(source_recipe=recipe)
+            self.assertEqual(post.recipe.image_key, recipe.image_key)
+
+    def test_image_errors_do_not_stop_the_seed(self):
+        from unittest.mock import patch
+        from django.test import override_settings
+        from recipes.image_generation import ImageGenerationError
+
+        with override_settings(EDITORIAL_IMAGES_ENABLED=True), \
+                patch("community.management.commands.seed_editorial_community.image_generation_available",
+                      return_value=True), \
+                patch("community.management.commands.seed_editorial_community.generate_image_bytes",
+                      side_effect=ImageGenerationError("kaputt")):
+            output = StringIO()
+            call_command("seed_editorial_community", stdout=output)
+        self.assertIn("0 Bilder erzeugt", output.getvalue())
+        self.assertEqual(CommunityPost.objects.count(), len(EDITORIAL_RECIPES))

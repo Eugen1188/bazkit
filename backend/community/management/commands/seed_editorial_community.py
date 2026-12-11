@@ -9,10 +9,21 @@ from django.utils import timezone
 
 from community.editorial_content import EDITORIAL_PROFILES, EDITORIAL_RECIPES
 from community.models import CommunityPost
-from community.snapshots import INGREDIENT_FIELDS, RECIPE_FIELDS, clone_recipe
+from community.snapshots import (
+    INGREDIENT_FIELDS,
+    RECIPE_FIELDS,
+    clone_recipe,
+    delete_post_snapshot,
+)
 from products.models import Product
+from recipes.image_generation import (
+    generate_image_bytes,
+    image_generation_available,
+    store_generated_image,
+)
 from recipes.models import Ingredients, Recipe
 from recipes.serializers import calculate_recipe_nutrition
+from recipes.storage import delete_recipe_image_if_unused
 
 
 class Command(BaseCommand):
@@ -21,9 +32,17 @@ class Command(BaseCommand):
         "Community-Rezepten an. Der Befehl kann gefahrlos mehrfach laufen."
     )
 
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--no-images",
+            action="store_true",
+            help="Keine Rezeptbilder per KI erzeugen.",
+        )
+
     def handle(self, *args, **options):
         with transaction.atomic():
             profiles, created_profiles = self._ensure_profiles()
+            removed_recipes = self._remove_retired_recipes(profiles)
             created_recipes = 0
             updated_recipes = 0
             created_posts = 0
@@ -45,6 +64,10 @@ class Command(BaseCommand):
                 else:
                     updated_posts += 1
 
+        images_created = 0
+        if not options.get("no_images"):
+            images_created = self._ensure_images(profiles)
+
         if unresolved_products:
             self.stdout.write(self.style.WARNING(
                 "Für folgende Zutaten wurde kein passender Katalogeintrag gefunden; "
@@ -54,8 +77,60 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS(
             f"Bazkit-Redaktion befüllt: {created_profiles} Profile neu, "
             f"{created_recipes} Rezepte neu, {updated_recipes} aktualisiert, "
-            f"{created_posts} Veröffentlichungen neu, {updated_posts} aktualisiert."
+            f"{created_posts} Veröffentlichungen neu, {updated_posts} aktualisiert, "
+            f"{removed_recipes} alte Rezepte entfernt, {images_created} Bilder erzeugt."
         ))
+
+    def _remove_retired_recipes(self, profiles):
+        """Rezepte der Redaktionsprofile, die nicht mehr in der Liste stehen, löschen."""
+        wanted = {(definition["profile"], definition["name"]) for definition in EDITORIAL_RECIPES}
+        removed = 0
+        for username, user in profiles.items():
+            retired = [
+                recipe for recipe in Recipe.objects.filter(user=user, is_community_snapshot=False)
+                if (username, recipe.name) not in wanted
+            ]
+            for recipe in retired:
+                for post in CommunityPost.objects.filter(author=user, source_recipe=recipe):
+                    delete_post_snapshot(post)
+                image_key = recipe.image_key
+                recipe.delete()
+                delete_recipe_image_if_unused(image_key)
+                removed += 1
+        return removed
+
+    def _ensure_images(self, profiles):
+        """Fehlende Bilder per KI erzeugen. Fehler stoppen den Deploy nicht."""
+        if not settings.EDITORIAL_IMAGES_ENABLED or not image_generation_available():
+            return 0
+        prompts = {
+            (definition["profile"], definition["name"]): definition.get("image_prompt")
+            or f"{definition['name']}: {definition['description']}"
+            for definition in EDITORIAL_RECIPES
+        }
+        created = 0
+        for username, user in profiles.items():
+            for recipe in Recipe.objects.filter(user=user, is_community_snapshot=False, image_key=""):
+                if created >= settings.EDITORIAL_IMAGES_PER_RUN:
+                    return created
+                prompt = prompts.get((username, recipe.name))
+                if not prompt:
+                    continue
+                try:
+                    image_key = store_generated_image(generate_image_bytes(prompt), user.id)
+                except Exception as error:  # noqa: BLE001 – Bilder sind optional
+                    self.stdout.write(self.style.WARNING(
+                        f"Bild für {recipe.name!r} nicht erzeugt: {error}"
+                    ))
+                    continue
+                recipe.image_key = image_key
+                recipe.save(update_fields=["image_key", "updated_at"])
+                Recipe.objects.filter(
+                    community_posts__source_recipe=recipe,
+                    is_community_snapshot=True,
+                ).update(image_key=image_key)
+                created += 1
+        return created
 
     def _ensure_profiles(self):
         User = get_user_model()

@@ -242,72 +242,129 @@ EDITORIAL_RECIPES = (
     },
     {
         "profile": "bazkit-backstube",
-        "name": "Saftige Bananen-Hafer-Muffins",
-        "description": "Weiche Muffins mit Banane und Haferflocken für Frühstück oder Pause.",
+        "name": "Saftiger Karottenkuchen mit Frischkäse-Creme",
+        "description": "Ein lockerer Rührkuchen mit Möhren, Walnüssen und einer leichten Frischkäse-Creme.",
         "servings": 12,
-        "preparation_time": 35,
-        "category": "snack",
-        "instructions": (
-            "1. Backofen auf 180 °C Ober-/Unterhitze vorheizen und ein Muffinblech vorbereiten.\n"
-            "2. Bananen zerdrücken und mit Eiern, Milch und geschmolzener Butter verrühren.\n"
-            "3. Mehl, Haferflocken und Zucker kurz unterheben, bis gerade ein Teig entsteht.\n"
-            "4. Auf zwölf Mulden verteilen und etwa 22 Minuten goldbraun backen."
-        ),
-        "notes": "Sehr reife Bananen geben den Muffins mehr Süße und Aroma.",
-        "ingredients": (
-            ("Banane", "300", "g", "sehr reif, ohne Schale"),
-            ("Haferflocken", "150", "g", ""),
-            ("Weizenmehl Type 405", "180", "g", ""),
-            ("Ei", "2", "Stück", ""),
-            ("Milch", "120", "ml", ""),
-            ("Butter", "80", "g", "geschmolzen"),
-            ("Zucker", "60", "g", ""),
-        ),
-    },
-    {
-        "profile": "bazkit-backstube",
-        "name": "Apfel-Zimt-Crumble",
-        "description": "Warme Äpfel unter knusprigen Butterstreuseln – schlicht und gemütlich.",
-        "servings": 6,
-        "preparation_time": 45,
+        "preparation_time": 70,
         "category": "dessert",
         "instructions": (
-            "1. Backofen auf 190 °C Ober-/Unterhitze vorheizen und eine Form einfetten.\n"
-            "2. Äpfel würfeln, mit der Hälfte des Zuckers und etwas Zimt mischen und in die Form geben.\n"
-            "3. Mehl, Haferflocken, restlichen Zucker und kalte Butter zu Streuseln verkneten.\n"
-            "4. Streusel verteilen und 30 Minuten goldbraun backen."
+            "1. Backofen auf 175 °C Ober-/Unterhitze vorheizen und eine Springform (26 cm) einfetten.\n"
+            "2. Karotten fein reiben, Walnüsse grob hacken.\n"
+            "3. Eier mit Zucker schaumig schlagen, Rapsöl langsam einlaufen lassen.\n"
+            "4. Mehl, gemahlene Mandeln, Backpulver und Zimt mischen und kurz unterrühren.\n"
+            "5. Karotten und Walnüsse unterheben, den Teig einfüllen und etwa 45 Minuten backen.\n"
+            "6. Frischkäse mit Puderzucker und etwas Zitronensaft glatt rühren und auf dem ausgekühlten Kuchen verstreichen."
         ),
-        "notes": "Schmeckt warm besonders gut mit Naturjoghurt.",
+        "notes": "Die Creme erst auf den vollständig abgekühlten Kuchen geben, sonst läuft sie herunter.",
         "ingredients": (
-            ("Apfel", "900", "g", "entkernt und gewürfelt"),
-            ("Weizenmehl Type 405", "160", "g", ""),
-            ("Haferflocken", "100", "g", ""),
-            ("Butter", "140", "g", "kalt, in Würfeln"),
-            ("Zucker", "100", "g", ""),
+            ("Karotte", "300", "g", "fein gerieben"),
+            ("Weizenmehl Type 405", "200", "g", ""),
+            ("Gemahlene Mandeln", "100", "g", ""),
+            ("Walnuss", "80", "g", "grob gehackt"),
+            ("Ei", "4", "Stück", ""),
+            ("Zucker", "160", "g", ""),
+            ("Rapsöl", "150", "ml", ""),
+            ("Backpulver", "15", "g", ""),
             ("Zimt", "5", "g", ""),
+            ("Frischkäse", "200", "g", ""),
+            ("Puderzucker", "60", "g", ""),
+            ("Zitrone", "20", "g", "Saft"),
+        ),
+        "image_prompt": (
+            "A slice of moist carrot cake with a thick layer of cream cheese frosting and "
+            "chopped walnuts on top, the rest of the round cake behind it"
         ),
     },
     {
         "profile": "bazkit-backstube",
-        "name": "Fluffige Frühstückspfannkuchen",
-        "description": "Ein einfaches Grundrezept für goldbraune, lockere Pfannkuchen.",
-        "servings": 4,
-        "preparation_time": 25,
-        "category": "breakfast",
+        "name": "Zitronen-Joghurt-Kastenkuchen",
+        "description": "Frischer, saftiger Kastenkuchen mit Joghurt und einem dünnen Zitronenguss.",
+        "servings": 12,
+        "preparation_time": 65,
+        "category": "dessert",
         "instructions": (
-            "1. Mehl, Zucker und Salz in einer Schüssel mischen.\n"
-            "2. Eier und Milch verquirlen, zu den trockenen Zutaten geben und glatt rühren.\n"
-            "3. Die Hälfte der Butter schmelzen und unter den Teig rühren.\n"
-            "4. Restliche Butter portionsweise in einer Pfanne erhitzen und die Pfannkuchen goldbraun ausbacken."
+            "1. Backofen auf 170 °C Ober-/Unterhitze vorheizen und eine Kastenform auslegen.\n"
+            "2. Schale einer Zitrone abreiben und den Saft auspressen.\n"
+            "3. Eier mit Zucker hell aufschlagen, Joghurt, Rapsöl und Zitronenschale einrühren.\n"
+            "4. Mehl und Backpulver mischen und unterheben.\n"
+            "5. Teig in die Form füllen und etwa 50 Minuten backen (Stäbchenprobe).\n"
+            "6. Puderzucker mit Zitronensaft verrühren und über den noch warmen Kuchen ziehen."
         ),
-        "notes": "Den Teig vor dem Backen zehn Minuten ruhen lassen.",
+        "notes": "Hält sich gut verpackt drei bis vier Tage saftig.",
         "ingredients": (
             ("Weizenmehl Type 405", "250", "g", ""),
-            ("Milch", "400", "ml", ""),
+            ("Naturjoghurt", "200", "g", ""),
             ("Ei", "3", "Stück", ""),
-            ("Zucker", "30", "g", ""),
-            ("Butter", "50", "g", ""),
-            ("Salz", "2", "g", ""),
+            ("Zucker", "150", "g", ""),
+            ("Rapsöl", "100", "ml", ""),
+            ("Backpulver", "12", "g", ""),
+            ("Zitrone", "120", "g", "Schale und Saft"),
+            ("Puderzucker", "80", "g", ""),
+        ),
+        "image_prompt": (
+            "A golden lemon yogurt loaf cake with a thin white lemon glaze, two slices cut, "
+            "fresh lemons next to it"
+        ),
+    },
+    {
+        "profile": "bazkit-backstube",
+        "name": "Herzhafte Zucchini-Feta-Muffins",
+        "description": "Saftige Gemüsemuffins für unterwegs, die Brotdose oder als Beilage zur Suppe.",
+        "servings": 12,
+        "preparation_time": 40,
+        "category": "snack",
+        "instructions": (
+            "1. Backofen auf 180 °C Ober-/Unterhitze vorheizen und ein Muffinblech einfetten.\n"
+            "2. Zucchini grob raspeln und leicht ausdrücken, Feta zerbröseln.\n"
+            "3. Eier mit Milch und Rapsöl verquirlen.\n"
+            "4. Mehl, Backpulver und Salz mischen, die flüssigen Zutaten kurz unterrühren.\n"
+            "5. Zucchini und Feta unterheben, auf zwölf Mulden verteilen und 25 Minuten goldbraun backen."
+        ),
+        "notes": "Schmecken lauwarm am besten und lassen sich gut einfrieren.",
+        "ingredients": (
+            ("Zucchini", "300", "g", "grob geraspelt"),
+            ("Feta", "150", "g", "zerbröselt"),
+            ("Dinkelmehl Type 630", "250", "g", ""),
+            ("Ei", "2", "Stück", ""),
+            ("Milch", "150", "ml", ""),
+            ("Rapsöl", "60", "ml", ""),
+            ("Backpulver", "12", "g", ""),
+            ("Salz", "4", "g", ""),
+        ),
+        "image_prompt": (
+            "Savory zucchini and feta muffins with visible green zucchini flecks and crumbled "
+            "feta, on a wooden board"
+        ),
+    },
+    {
+        "profile": "bazkit-backstube",
+        "name": "Heidelbeer-Quark-Schnitten vom Blech",
+        "description": "Fruchtiger Blechkuchen mit Quarkteig und Heidelbeeren – ideal für Besuch.",
+        "servings": 16,
+        "preparation_time": 55,
+        "category": "dessert",
+        "instructions": (
+            "1. Backofen auf 180 °C Ober-/Unterhitze vorheizen und ein Blech mit Backpapier auslegen.\n"
+            "2. Butter mit Zucker cremig rühren, Eier nacheinander unterrühren.\n"
+            "3. Magerquark und Milch einrühren, dann Mehl und Backpulver unterheben.\n"
+            "4. Teig auf dem Blech verstreichen und die Heidelbeeren darauf verteilen.\n"
+            "5. Etwa 30 Minuten backen, abkühlen lassen und mit Puderzucker bestäuben."
+        ),
+        "notes": "Tiefgekühlte Heidelbeeren unaufgetaut verwenden, dann färben sie den Teig weniger.",
+        "ingredients": (
+            ("Magerquark", "250", "g", ""),
+            ("Weizenmehl Type 405", "300", "g", ""),
+            ("Butter", "120", "g", "weich"),
+            ("Zucker", "150", "g", ""),
+            ("Ei", "3", "Stück", ""),
+            ("Milch", "100", "ml", ""),
+            ("Backpulver", "15", "g", ""),
+            ("Heidelbeere", "350", "g", "frisch oder tiefgekühlt"),
+            ("Puderzucker", "15", "g", "zum Bestäuben"),
+        ),
+        "image_prompt": (
+            "Square slices of blueberry quark sheet cake dusted with powdered sugar, "
+            "juicy blueberries baked into the top"
         ),
     },
 )
