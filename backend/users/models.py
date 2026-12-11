@@ -76,6 +76,8 @@ class UserSettings(models.Model):
     notification_shared_lists = models.BooleanField(default=True)
     notification_product_updates = models.BooleanField(default=False)
     premium_active = models.BooleanField(default=False)
+    # Geführter Start für neue Konten (3 Schritte) wurde abgeschlossen oder übersprungen.
+    onboarding_completed = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):

@@ -66,6 +66,8 @@ import {
   FriendsPageComponent
 } from './friends/friends-page.component';
 import { FriendChatComponent } from './friends/friend-chat/friend-chat.component';
+import { OnboardingComponent } from './onboarding/onboarding.component';
+import { QuickRecipeComponent } from './recipe-list/quick-recipe/quick-recipe.component';
 
 import {
   WithdrawalPageComponent
@@ -226,6 +228,11 @@ export const routes:
 
         {
           path: 'recipe-list/create',
+          component: QuickRecipeComponent
+        },
+
+        {
+          path: 'recipe-list/create/details',
           component: CreateRecipeComponent
         },
 
@@ -284,6 +291,11 @@ export const routes:
         {
           path: 'freunde/:id',
           component: FriendChatComponent
+        },
+
+        {
+          path: 'start',
+          component: OnboardingComponent
         },
 
         {

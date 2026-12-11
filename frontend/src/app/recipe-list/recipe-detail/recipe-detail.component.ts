@@ -68,7 +68,13 @@ implements OnInit {
   ) {}
 
 
+  /** Gerade im Schnellmodus angelegt? Dann einmal kurz erklären, wie es weitergeht. */
+  isNew = false;
+
+
   ngOnInit(): void {
+
+    this.isNew = this.route.snapshot.queryParamMap.get('neu') === '1';
 
     const id = Number(
       this.route.snapshot

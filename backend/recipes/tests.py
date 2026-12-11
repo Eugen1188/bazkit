@@ -55,6 +55,21 @@ class RecipeSerializerTests(TestCase):
             is_active=True,
         )
 
+    def test_quick_recipe_without_instructions_is_valid(self):
+        serializer = RecipeSerializer(data={
+            "name": "Schnelles Rezept",
+            "description": "",
+            "servings": 2,
+            "preparation_time": None,
+            "category": "dinner",
+            "instructions": "",
+            "notes": "",
+            "ingredients": [{"product": self.product.id, "name": "Tomate", "quantity": "200", "unit": "g", "note": ""}],
+        }, context={"request": SimpleNamespace(user=self.user)})
+        self.assertTrue(serializer.is_valid(), serializer.errors)
+        recipe = serializer.save()
+        self.assertEqual(recipe.instructions, "")
+
     def test_recipe_ignores_manual_prices_and_calculates_price_and_nutrition(self):
         serializer = RecipeSerializer(data={
             "name": "Tomatenrezept",

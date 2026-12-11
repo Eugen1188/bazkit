@@ -329,6 +329,7 @@ class UserSettingsSerializer(serializers.ModelSerializer):
             "notification_shopping_reminders",
             "notification_shared_lists",
             "notification_product_updates",
+            "onboarding_completed",
             "premium_active",
             "updated_at",
         )

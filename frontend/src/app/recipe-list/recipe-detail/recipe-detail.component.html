@@ -1,5 +1,10 @@
 <div class="recipe-detail-page">
 
+  <div class="new-recipe-hint" *ngIf="isNew && !isLoading" role="status">
+    <strong>Rezept gespeichert.</strong>
+    Du kannst es jetzt planen oder auf die Einkaufsliste setzen. Bild und Schritte ergänzt du über „Bearbeiten“.
+  </div>
+
   <!-- LOADING -->
 
   <app-ui-state
@@ -377,7 +382,8 @@
           "
         >
 
-          Keine Zubereitungsschritte vorhanden.
+          Noch keine Zubereitungsschritte.
+          <button type="button" class="inline-link" (click)="editRecipe()">Jetzt ergänzen</button>
 
         </div>
 

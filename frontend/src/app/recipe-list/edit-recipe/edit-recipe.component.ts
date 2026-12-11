@@ -1332,15 +1332,7 @@ implements OnInit, OnDestroy {
         );
 
 
-    if (
-      validSteps.length === 0
-    ) {
-
-      this.errorMessage =
-        'Bitte füge mindestens einen Zubereitungsschritt hinzu.';
-
-      return;
-    }
+    // Zubereitungsschritte sind optional (Schnell-Rezepte haben anfangs keine).
 
 
     const instructions =
@@ -1570,10 +1562,6 @@ implements OnInit, OnDestroy {
         this.errorMessage = 'Bitte gib für jede Zutat eine Menge größer als null an.';
         return false;
       }
-    }
-    if (step === 3 && !this.stepCount) {
-      this.errorMessage = 'Füge bitte mindestens einen Zubereitungsschritt hinzu.';
-      return false;
     }
     return true;
   }

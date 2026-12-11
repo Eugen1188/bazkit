@@ -1,0 +1,118 @@
+<div class="onboarding">
+  <header class="top">
+    <div class="dots" role="progressbar" aria-valuemin="1" aria-valuemax="3" [attr.aria-valuenow]="stepNumber"
+      [attr.aria-label]="'Schritt ' + stepNumber + ' von 3'">
+      @for (n of [1, 2, 3]; track n) { <i [class.on]="n <= stepNumber"></i> }
+    </div>
+    @if (step !== 'done') {
+      <button type="button" class="skip" (click)="skipAll()">Überspringen</button>
+    }
+  </header>
+
+  @switch (step) {
+    @case ('household') {
+      <section class="card">
+        <span class="eyebrow">Willkommen bei bazkit</span>
+        <h1>Mit wem kaufst du ein?</h1>
+        <p class="lead">Deine Einkaufsliste kann von mehreren Personen genutzt werden – alle sehen sofort, was abgehakt ist.</p>
+
+        <div class="choices">
+          <button type="button" class="choice" [class.active]="together === false" (click)="together = false">
+            <app-ui-icon name="user"></app-ui-icon>
+            <strong>Nur ich</strong>
+            <small>Du kannst später jederzeit jemanden einladen.</small>
+          </button>
+          <button type="button" class="choice" [class.active]="together === true" (click)="together = true">
+            <app-ui-icon name="users"></app-ui-icon>
+            <strong>Gemeinsam</strong>
+            <small>Mit Partner, Familie oder WG.</small>
+          </button>
+        </div>
+
+        @if (together) {
+          <div class="invite">
+            <label for="invite-0">Wen möchtest du einladen?</label>
+            @for (email of emails; track trackIndex($index); let i = $index) {
+              <input [id]="'invite-' + i" type="email" autocomplete="off" placeholder="name@beispiel.de"
+                [(ngModel)]="emails[i]" [name]="'invite' + i" />
+            }
+            @if (emails.length < 3) {
+              <button type="button" class="link" (click)="addEmailField()">+ Weitere Person</button>
+            }
+            <small>Die Person bekommt eine E-Mail mit Link zu eurer gemeinsamen Einkaufsliste.</small>
+          </div>
+        }
+
+        @if (inviteError) { <p class="error" role="alert">{{ inviteError }}</p> }
+
+        <div class="actions">
+          <button type="button" class="primary" [disabled]="together === null || inviting" (click)="continueFromHousehold()">
+            {{ inviting ? 'Einladungen werden verschickt …' : 'Weiter' }}
+          </button>
+        </div>
+      </section>
+    }
+
+    @case ('recipes') {
+      <section class="card wide">
+        <span class="eyebrow">{{ invitedCount ? invitedCount + (invitedCount === 1 ? ' Einladung' : ' Einladungen') + ' verschickt ✓' : 'Fast geschafft' }}</span>
+        <h1>Was gibt's diese Woche?</h1>
+        <p class="lead">Tippe 2–3 Gerichte an. Alle Zutaten landen automatisch auf deiner Einkaufsliste.</p>
+
+        @if (recipesLoading) {
+          <p class="muted">Rezepte werden geladen …</p>
+        } @else if (!recipes.length) {
+          <p class="muted">Gerade gibt es keine Vorschläge. Du kannst eigene Rezepte später unter „Rezepte“ anlegen.</p>
+        } @else {
+          <div class="recipe-grid">
+            @for (post of recipes; track post.id) {
+              <button type="button" class="recipe" [class.active]="selected.has(post.recipe!.id)"
+                [attr.aria-pressed]="selected.has(post.recipe!.id)" (click)="toggle(post.recipe!.id)">
+                <span class="thumb">
+                  @if (post.recipe!.image_url) {
+                    <img [src]="post.recipe!.image_url" alt="" loading="lazy" />
+                  } @else {
+                    <app-ui-icon name="chef-hat"></app-ui-icon>
+                  }
+                  <span class="tick" aria-hidden="true"><app-ui-icon name="check"></app-ui-icon></span>
+                </span>
+                <strong>{{ post.recipe!.name }}</strong>
+                @if (post.recipe!.preparation_time) { <small>{{ post.recipe!.preparation_time }} Min.</small> }
+              </button>
+            }
+          </div>
+        }
+
+        @if (addError) { <p class="error" role="alert">{{ addError }}</p> }
+
+        <div class="actions">
+          <button type="button" class="ghost" (click)="finish()">Ohne Gerichte weiter</button>
+          <button type="button" class="primary" [disabled]="!selected.size || adding" (click)="addSelectedRecipes()">
+            @if (adding) { Zutaten werden übernommen … }
+            @else if (selected.size) { {{ selected.size }} {{ selected.size === 1 ? 'Gericht' : 'Gerichte' }} übernehmen }
+            @else { Gerichte auswählen }
+          </button>
+        </div>
+      </section>
+    }
+
+    @case ('done') {
+      <section class="card done">
+        <span class="done-icon"><app-ui-icon name="check"></app-ui-icon></span>
+        <h1>Fertig!</h1>
+        <p class="lead">
+          @if (addedProducts) {
+            Deine Einkaufsliste ist bereit: <strong>{{ addedProducts }} Produkte</strong>, schon nach Kategorien sortiert.
+          } @else {
+            Alles eingerichtet. Füge Produkte hinzu oder plane deine Woche.
+          }
+        </p>
+        <div class="actions column">
+          <a class="primary" routerLink="/main/shopping-list">Einkaufsliste ansehen</a>
+          <a class="ghost" routerLink="/main/weekly-planner">Woche planen</a>
+          <a class="link" routerLink="/main/home">Zur Startseite</a>
+        </div>
+      </section>
+    }
+  }
+</div>

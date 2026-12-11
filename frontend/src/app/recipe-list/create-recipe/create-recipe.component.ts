@@ -343,7 +343,6 @@ export class CreateRecipeComponent implements OnDestroy {
     if (!this.recipeName.trim()) return this.fail('Bitte gib einen Rezeptnamen ein.');
     if (this.servings < 1) return this.fail('Bitte gib mindestens eine Portion an.');
     if (!ingredients.length) return this.fail('Bitte füge mindestens eine Zutat hinzu.');
-    if (!steps.length) return this.fail('Bitte füge mindestens einen Zubereitungsschritt hinzu.');
     const payload: RecipePayload = {
       name: this.recipeName.trim(), description: this.description.trim(), servings: this.servings,
       preparation_time: this.preparationTime, category: this.category,
@@ -497,7 +496,6 @@ export class CreateRecipeComponent implements OnDestroy {
         this.fail('Bitte gib für jede Zutat eine Menge größer als null an.'); return false;
       }
     }
-    if (step === 3 && !this.stepCount) { this.fail('Füge bitte mindestens einen Zubereitungsschritt hinzu.'); return false; }
     return true;
   }
   private scrollWizardToTop(): void {

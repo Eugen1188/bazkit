@@ -44,7 +44,8 @@ class Recipe(models.Model):
         default="other"
     )
 
-    instructions = models.TextField()
+    # Darf leer sein: Schnell angelegte Rezepte bekommen die Schritte später.
+    instructions = models.TextField(blank=True, default="")
 
     notes = models.TextField(
         blank=True

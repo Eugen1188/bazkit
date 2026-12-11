@@ -22,6 +22,8 @@ export interface UserSettings {
   notification_shopping_reminders: boolean;
   notification_shared_lists: boolean;
   notification_product_updates: boolean;
+  /** Geführter Start erledigt? Unbekannt zählt als erledigt, damit niemand fälschlich hineinläuft. */
+  onboarding_completed?: boolean;
   readonly premium_active?: boolean;
   updated_at?: string;
 }
@@ -39,6 +41,7 @@ export const DEFAULT_USER_SETTINGS: UserSettings = {
   notification_shopping_reminders: true,
   notification_shared_lists: true,
   notification_product_updates: false,
+  onboarding_completed: true,
 };
 
 
@@ -123,6 +126,12 @@ export class UserSettingsService {
 
   save(settings: UserSettings): Observable<UserSettings> {
     return this.http.patch<UserSettings>(this.apiUrl, settings).pipe(
+      tap(savedSettings => this.acceptSettings(savedSettings))
+    );
+  }
+
+  completeOnboarding(): Observable<UserSettings> {
+    return this.http.patch<UserSettings>(this.apiUrl, { onboarding_completed: true }).pipe(
       tap(savedSettings => this.acceptSettings(savedSettings))
     );
   }

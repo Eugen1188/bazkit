@@ -1,0 +1,93 @@
+<div class="quick-recipe">
+  <a class="back" routerLink="/main/recipe-list"><app-ui-icon name="chevron-left"></app-ui-icon> Rezepte</a>
+
+  <header>
+    <h1>Neues Rezept</h1>
+    <p>Name und Zutaten genügen. Bild, Schritte und Nährwerte kannst du später ergänzen.</p>
+  </header>
+
+  @if (!reviewing) {
+    <section class="card">
+      <label class="field">
+        <span>Name</span>
+        <input type="text" name="name" [(ngModel)]="name" placeholder="z. B. Chili con Carne" maxlength="120" required />
+      </label>
+
+      <div class="row">
+        <label class="field">
+          <span>Portionen</span>
+          <input type="number" appUiNumberInput name="servings" min="1" max="50" [(ngModel)]="servings" />
+        </label>
+        <label class="field">
+          <span>Kategorie</span>
+          <select name="category" [(ngModel)]="category">
+            @for (option of categories; track option.value) { <option [value]="option.value">{{ option.label }}</option> }
+          </select>
+        </label>
+      </div>
+
+      <label class="field">
+        <span>Zutaten <small>– eine pro Zeile, mit Menge</small></span>
+        <textarea name="ingredients" rows="8" [(ngModel)]="ingredientText" [placeholder]="placeholder"></textarea>
+      </label>
+
+      <details class="more">
+        <summary>Zubereitung hinzufügen (optional)</summary>
+        <label class="field">
+          <span>Ein Schritt pro Zeile</span>
+          <textarea name="steps" rows="5" [(ngModel)]="stepsText" placeholder="Zwiebeln würfeln und anbraten&#10;Hackfleisch dazugeben …"></textarea>
+        </label>
+      </details>
+
+      @if (error) { <p class="error" role="alert">{{ error }}</p> }
+
+      <div class="actions">
+        <a class="link" routerLink="/main/recipe-list/create/details">Ausführlich anlegen (mit Bild)</a>
+        <button type="button" class="primary" [disabled]="resolving" (click)="checkIngredients()">
+          {{ resolving ? 'Zutaten werden erkannt …' : 'Weiter' }}
+        </button>
+      </div>
+    </section>
+  } @else {
+    <section class="card">
+      <h2>Stimmt das so?</h2>
+      <p class="hint">
+        bazkit hat deine Zutaten diesen Produkten zugeordnet – so stimmen Nährwerte und Preise.
+        @if (unmatched) { <strong>{{ unmatched }} {{ unmatched === 1 ? 'Zutat wurde' : 'Zutaten wurden' }} nicht gefunden.</strong> }
+      </p>
+
+      <ul class="rows">
+        @for (row of rows; track $index; let i = $index) {
+          <li [class.missing]="!row.product">
+            <span class="raw">{{ row.parsed.raw }}</span>
+            <div class="edit">
+              <input type="number" appUiNumberInput min="0" step="any" [(ngModel)]="row.quantity" [name]="'q' + i" aria-label="Menge" />
+              <select [(ngModel)]="row.unit" [name]="'u' + i" aria-label="Einheit">
+                @for (unit of units; track unit) { <option [value]="unit">{{ unit }}</option> }
+              </select>
+              <select class="product" [ngModel]="productIndex(row)" (ngModelChange)="chooseProduct(row, $event)" [name]="'p' + i" aria-label="Produkt">
+                @if (!row.options.length) { <option [ngValue]="-1">Nicht gefunden</option> }
+                @for (option of row.options; track $index; let o = $index) {
+                  <option [ngValue]="o">{{ option.name }}{{ option.brand ? ' (' + option.brand + ')' : '' }}</option>
+                }
+              </select>
+              <button type="button" class="remove" (click)="removeRow(i)" aria-label="Zutat entfernen">
+                <app-ui-icon name="x"></app-ui-icon>
+              </button>
+            </div>
+            @if (!row.product) { <small>Tipp: Schreib den Namen einfacher, z. B. „Tomaten“ statt „Tomaten aus der Dose, gehackt“.</small> }
+          </li>
+        }
+      </ul>
+
+      @if (error) { <p class="error" role="alert">{{ error }}</p> }
+
+      <div class="actions">
+        <button type="button" class="ghost" (click)="backToText()">Zurück zum Text</button>
+        <button type="button" class="primary" [disabled]="saving" (click)="save()">
+          {{ saving ? 'Wird gespeichert …' : 'Rezept speichern' }}
+        </button>
+      </div>
+    </section>
+  }
+</div>
