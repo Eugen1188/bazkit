@@ -43,7 +43,23 @@ class BillingAccount(models.Model):
     def has_active_subscription(self, now=None):
         if self.premium_until is None:
             return False
+        if not self.environment_counts():
+            return False
         return self.premium_until > (now or timezone.now())
+
+    def environment_counts(self):
+        """Test-Abos zählen nur, solange der Server selbst im Testmodus läuft.
+
+        Sonst würden Testkäufe aus der Sandbox nach dem Umstieg auf echte
+        Zahlungen weiter Premium freischalten.
+        """
+        if (self.environment or "").lower() != "sandbox":
+            return True
+        if self.store == "stripe":
+            from . import stripe_api
+
+            return stripe_api.configured() and not stripe_api.live_mode()
+        return bool(settings.REVENUECAT_ACCEPT_SANDBOX)
 
     def clear_subscription(self):
         self.premium_until = None

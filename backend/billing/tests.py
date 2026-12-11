@@ -124,6 +124,28 @@ class RevenueCatWebhookTests(TestCase):
             self.post(webhook_event(self.account, environment="SANDBOX", event_id="evt-2"))
             self.assertTrue(user_has_premium(self.user))
 
+    def test_old_sandbox_subscriptions_stop_counting_once_live(self):
+        self.account.premium_until = timezone.now() + timedelta(days=20)
+        self.account.environment = "sandbox"
+        self.account.store = "stripe"
+        self.account.save()
+        test_mode = {
+            "STRIPE_SECRET_KEY": "rk_test_x",
+            "STRIPE_PRICE_MONTHLY": "price_m",
+            "STRIPE_PRICE_YEARLY": "price_y",
+        }
+        with override_settings(**test_mode):
+            self.assertTrue(user_has_premium(self.user))
+        with override_settings(**{**test_mode, "STRIPE_SECRET_KEY": "rk_live_x"}):
+            self.assertFalse(user_has_premium(self.user))
+
+        self.account.store = "rc_billing"
+        self.account.save()
+        with override_settings(REVENUECAT_ACCEPT_SANDBOX=False):
+            self.assertFalse(user_has_premium(self.user))
+        with override_settings(REVENUECAT_ACCEPT_SANDBOX=True):
+            self.assertTrue(user_has_premium(self.user))
+
     def test_unknown_customer_is_acknowledged(self):
         payload = webhook_event(self.account, app_user_id="not-a-uuid", original_app_user_id="x", aliases=[])
         response = self.post(payload)
