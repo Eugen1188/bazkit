@@ -2,13 +2,58 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
-  <title>bazkit – Einkäufe, Rezepte und Wochenplanung</title>
-  <meta name="description" content="Mit bazkit planst du Rezepte und Mahlzeiten, erstellst Einkaufslisten und erledigst Einkäufe gemeinsam." />
+  <title>bazkit – Essenswoche planen, Einkaufsliste automatisch</title>
+  <meta name="description" content="Mit bazkit planst du eure Essenswoche aus Rezepten und bekommst die passende Einkaufsliste automatisch – allein oder gemeinsam mit Partner, Familie oder WG. Kostenlos starten." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://bazkit.de/" />
+  <meta name="theme-color" content="#587664" />
+
+  <!-- Vorschau beim Teilen (WhatsApp, Instagram, Facebook, X, LinkedIn) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="bazkit" />
+  <meta property="og:locale" content="de_DE" />
+  <meta property="og:url" content="https://bazkit.de/" />
+  <meta property="og:title" content="bazkit – Woche planen. Einkauf erledigt." />
+  <meta property="og:description" content="Rezepte in die Woche legen – die Einkaufsliste entsteht automatisch. Allein oder gemeinsam." />
+  <meta property="og:image" content="https://bazkit.de/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="bazkit: Woche planen, Einkauf erledigt" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="bazkit – Woche planen. Einkauf erledigt." />
+  <meta name="twitter:description" content="Rezepte in die Woche legen – die Einkaufsliste entsteht automatisch." />
+  <meta name="twitter:image" content="https://bazkit.de/og-image.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "bazkit",
+    "url": "https://bazkit.de/",
+    "applicationCategory": "LifestyleApplication",
+    "operatingSystem": "Web",
+    "inLanguage": "de",
+    "description": "Essenswoche aus Rezepten planen und die Einkaufsliste automatisch erstellen – allein oder gemeinsam.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+  }
+  </script>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
 </head>
 <body>
-  <app-root></app-root>
+  <app-root>
+    <!-- Wird von Angular beim Start ersetzt. Suchmaschinen und Link-Vorschauen
+         sehen so schon ohne JavaScript, worum es geht. -->
+    <main style="max-width:640px;margin:15vh auto 0;padding:0 24px;font-family:system-ui,sans-serif;color:#1c2530;">
+      <h1 style="font-size:2rem;margin:0 0 12px;">bazkit – Woche planen. Einkauf erledigt.</h1>
+      <p style="line-height:1.6;color:#545e68;">
+        Rezepte sammeln, die Essenswoche planen und daraus automatisch eine Einkaufsliste erstellen –
+        allein oder gemeinsam mit Partner, Familie oder WG. Mengen werden auf die Portionen umgerechnet,
+        gleiche Zutaten zusammengefasst, und alle sehen Änderungen sofort.
+      </p>
+      <p><a href="/register" style="color:#587664;font-weight:700;">Kostenlos loslegen</a></p>
+    </main>
+  </app-root>
 </body>
 </html>

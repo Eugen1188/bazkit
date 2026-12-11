@@ -1,0 +1,10 @@
+# bazkit – Hinweise für Suchmaschinen
+User-agent: *
+Allow: /
+Disallow: /main/
+Disallow: /invite/
+Disallow: /verify-email
+Disallow: /passwort-zuruecksetzen
+Disallow: /api/
+
+Sitemap: https://bazkit.de/sitemap.xml
