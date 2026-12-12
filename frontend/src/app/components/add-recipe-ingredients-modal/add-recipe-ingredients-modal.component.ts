@@ -3,6 +3,7 @@ import {
   Component,
   EventEmitter,
   HostListener,
+  Input,
   OnInit,
   Output
 } from '@angular/core';
@@ -51,6 +52,9 @@ implements OnInit {
   onEscape(): void {
     this.closeModal();
   }
+
+  /** Ziel-Liste; leer = die Einkaufsliste des Kontos. */
+  @Input() listId: number | null = null;
 
   @Output()
   close =
@@ -329,7 +333,8 @@ implements OnInit {
     this.shoppingListService
       .addRecipe(
         recipe.id,
-        includedPantryProductIds
+        includedPantryProductIds,
+        this.listId
       )
       .subscribe({
 

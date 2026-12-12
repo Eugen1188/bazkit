@@ -6,7 +6,7 @@
     role="status"
     aria-live="polite"
   >
-    Einkaufsliste wird geladen...
+    Liste wird geladen …
   </div>
 
 
@@ -39,74 +39,17 @@
   </div>
 
 
-  <div
-    class="empty-state"
-    *ngIf="
-      !isLoading &&
-      !errorMessage &&
-      items.length === 0
-    "
-  >
-
-    <img
-      src="assets/images/empty_list.png"
-      alt="Leere Einkaufsliste"
-      class="empty-image"
-    />
-
-
-    <h2>
-      Deine Einkaufsliste ist leer
-    </h2>
-
-
-    <p>
-      Füge Produkte hinzu, übernimm alle Zutaten eines Rezepts
-      oder plane die Woche – die Zutaten landen dann automatisch hier.
-    </p>
-
-
-    <div class="empty-actions">
-      <button
-        class="create-button"
-        type="button"
-        (click)="openAddOptions()"
-      >
-
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-
-        Etwas hinzufügen
-
-      </button>
-
-      <button
-        class="create-button secondary"
-        type="button"
-        (click)="openSharing()"
-        *ngIf="list"
-      >
-        <app-ui-icon name="user-plus"></app-ui-icon>
-        {{ memberCount > 1 ? 'Geteilt mit ' + (memberCount - 1) + (memberCount === 2 ? ' Person' : ' Personen') : 'Gemeinsam nutzen' }}
-      </button>
-    </div>
-
-  </div>
-
-
-  <div
-    class="shopping-list-state"
-    *ngIf="
-      !isLoading &&
-      items.length > 0
-    "
-  >
-
+  <ng-container *ngIf="!isLoading && list">
     <header class="shopping-header">
 
       <div class="shopping-heading">
 
+        <a class="back-link" *ngIf="listId" routerLink="/main/saved-list">
+          <app-ui-icon name="chevron-left"></app-ui-icon> Meine Listen
+        </a>
         <h1>
-          {{ list?.title || 'Einkaufsliste' }}
+          {{ list.title || 'Einkaufsliste' }}
+          <span class="primary-badge" *ngIf="list?.is_primary && listId">Einkaufsliste</span>
         </h1>
 
 
@@ -123,19 +66,8 @@
             {{ memberCount > 1 ? memberCount + ' Personen' : 'Teilen' }}
           </button>
 
-          {{ items.length }}
-
-          {{
-            items.length === 1
-              ? 'Produkt'
-              : 'Produkte'
-          }}
-
-          ·
-
-          {{ completedCount }}
-
-          erledigt
+          {{ completedCount }} von {{ items.length }} erledigt
+          <span class="sync-state" *ngIf="isOffline" role="status">· Offline</span>
 
         </p>
 
@@ -147,12 +79,13 @@
         <button
           class="add-button"
           type="button"
+          *ngIf="canEdit && items.length > 0"
           (click)="openAddOptions()"
         >
 
           <span class="add-button-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></span>
 
-          Produkt hinzufügen
+          Hinzufügen
 
         </button>
 
@@ -196,62 +129,36 @@
           </button>
 
 
-          <div
-            class="list-menu"
-            *ngIf="isListMenuOpen"
-          >
-
-            <button
-              class="list-menu-item"
-              type="button"
-              (click)="shareShoppingList()"
-            >
-
-              <svg
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              ><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/></svg>
-
-              <span>
-                Als Text teilen
-              </span>
-
-            </button>
-
-
-            <button
-              class="list-menu-item"
-              type="button"
-              (click)="openSharing()"
-            >
+          <div class="list-menu" *ngIf="isListMenuOpen">
+            <button class="list-menu-item" type="button" (click)="openSharing()">
               <app-ui-icon name="user-plus"></app-ui-icon>
-              <span>
-                Personen einladen
-              </span>
+              <span>{{ isOwner ? 'Gemeinsam nutzen' : 'Mitglieder' }}</span>
             </button>
-
-
-            <div class="list-menu-divider">
-            </div>
-
-
-            <button
-              class="list-menu-item danger"
-              type="button"
-              (click)="clearShoppingList()"
-            >
-
-              <svg
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              ><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" style="fill:currentColor;fill-opacity:.22"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
-
-              <span>
-                Liste leeren
-              </span>
-
+            <button class="list-menu-item" type="button" (click)="shareShoppingList()">
+              <app-ui-icon name="share"></app-ui-icon>
+              <span>Als Text teilen</span>
             </button>
-
+            <button class="list-menu-item" type="button" *ngIf="canEdit && !list?.is_primary" (click)="useAsShoppingList()">
+              <app-ui-icon name="shopping-cart"></app-ui-icon>
+              <span>Als Einkaufsliste verwenden</span>
+            </button>
+            <button class="list-menu-item" type="button" *ngIf="canEdit" (click)="editList()">
+              <app-ui-icon name="pencil"></app-ui-icon>
+              <span>Umbenennen &amp; bearbeiten</span>
+            </button>
+            <div class="list-menu-divider"></div>
+            <button class="list-menu-item danger" type="button" *ngIf="canEdit && items.length" (click)="clearShoppingList()">
+              <app-ui-icon name="trash"></app-ui-icon>
+              <span>Liste leeren</span>
+            </button>
+            <button class="list-menu-item danger" type="button" *ngIf="isOwner && !list?.is_primary" (click)="deleteList()">
+              <app-ui-icon name="trash"></app-ui-icon>
+              <span>Liste löschen</span>
+            </button>
+            <button class="list-menu-item danger" type="button" *ngIf="!isOwner" (click)="leaveList()">
+              <app-ui-icon name="log-out"></app-ui-icon>
+              <span>Liste verlassen</span>
+            </button>
           </div>
 
         </div>
@@ -259,6 +166,82 @@
       </div>
 
     </header>
+
+    <aside class="list-hint" *ngIf="suggestAsShoppingList">
+      <app-ui-icon name="users"></app-ui-icon>
+      <p>Kauft ihr gemeinsam ein? Nutze diese Liste als <strong>deine Einkaufsliste</strong> – dann seht ihr beide dasselbe unter „Einkauf“.</p>
+      <button type="button" (click)="useAsShoppingList()">Als Einkaufsliste verwenden</button>
+    </aside>
+
+    <aside class="list-hint muted" *ngIf="!canEdit">
+      <app-ui-icon name="eye"></app-ui-icon>
+      <p>{{ list.owner_name }} hat dir diese Liste zum Ansehen freigegeben.</p>
+    </aside>
+  </ng-container>
+
+  <div
+    class="empty-state"
+    *ngIf="
+      !isLoading &&
+      !errorMessage &&
+      items.length === 0
+    "
+  >
+
+    <img
+      src="assets/images/empty_list.png"
+      alt=""
+      class="empty-image"
+    />
+
+
+    <h2>
+      {{ list?.is_primary ? 'Deine Einkaufsliste ist leer' : 'Diese Liste ist noch leer' }}
+    </h2>
+    <p *ngIf="canEdit">
+      Füge Produkte hinzu oder übernimm alle Zutaten eines Rezepts.
+      <ng-container *ngIf="list?.is_primary">Auch geplante Gerichte aus dem Wochenplaner landen hier.</ng-container>
+    </p>
+    <p *ngIf="!canEdit">Sobald jemand etwas einträgt, siehst du es hier.</p>
+
+
+    <div class="empty-actions">
+      <button
+        class="create-button"
+        type="button"
+        *ngIf="canEdit"
+        (click)="openAddOptions()"
+      >
+
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+
+        Etwas hinzufügen
+
+      </button>
+
+      <button
+        class="create-button secondary"
+        type="button"
+        (click)="openSharing()"
+        *ngIf="list && isOwner"
+      >
+        <app-ui-icon name="user-plus"></app-ui-icon>
+        {{ memberCount > 1 ? 'Geteilt mit ' + (memberCount - 1) + (memberCount === 2 ? ' Person' : ' Personen') : 'Gemeinsam nutzen' }}
+      </button>
+    </div>
+
+  </div>
+
+
+  <div
+    class="shopping-list-state"
+    *ngIf="
+      !isLoading &&
+      items.length > 0
+    "
+  >
+
+
 
 
     <section class="progress-card">
@@ -403,8 +386,10 @@
         <button
           class="check-button"
           type="button"
-          [attr.aria-label]="(item.is_checked ? 'Als offen markieren: ' : 'Als erledigt markieren: ') + item.name"
-          [attr.aria-pressed]="item.is_checked"
+          role="checkbox"
+          [attr.aria-label]="item.name + ' abhaken'"
+          [attr.aria-checked]="item.is_checked"
+          [disabled]="!canEdit"
           [class.checked]="
             item.is_checked
           "
@@ -455,9 +440,11 @@
             >
               {{ item.unit }}
             </span>
-
-
           </div>
+          <small class="item-author" *ngIf="memberCount > 1 && (item.checked_by_name || item.created_by_name)">
+            <ng-container *ngIf="item.is_checked && item.checked_by_name; else addedBy">Abgehakt von {{ item.checked_by_name }}</ng-container>
+            <ng-template #addedBy>Hinzugefügt von {{ item.created_by_name }}</ng-template>
+          </small>
 
         </div>
 
@@ -467,7 +454,8 @@
           <button
             class="item-note"
             type="button"
-            *ngIf="editingNoteItemId !== item.id"
+            *ngIf="editingNoteItemId !== item.id && (canEdit || item.note)"
+            [disabled]="!canEdit"
             [attr.aria-label]="(item.note ? 'Notiz bearbeiten: ' : 'Notiz hinzufügen: ') + item.name"
             (click)="startNoteEdit(item)"
           >
@@ -541,7 +529,8 @@
         <button
           class="delete-item"
           type="button"
-          aria-label="Produkt entfernen"
+          *ngIf="canEdit"
+          [attr.aria-label]="item.name + ' entfernen'"
           (click)="removeItem(item)"
         >
 
@@ -578,6 +567,7 @@
 
 
   <app-add-product-modal
+    [listId]="listId"
     *ngIf="isAddProductOpen"
     (close)="closeAllModals()"
     (itemAdded)="addSingleItem($event)"
@@ -586,6 +576,7 @@
 
 
   <app-add-saved-list-modal
+    [listId]="listId"
     *ngIf="isAddSavedListOpen"
     (close)="closeAllModals()"
     (selectList)="
@@ -598,6 +589,7 @@
 
 
   <app-add-recipe-ingredients-modal
+    [listId]="listId"
     *ngIf="isAddRecipeOpen"
     (close)="closeAllModals()"
     (shoppingListUpdated)="
@@ -607,5 +599,14 @@
     "
   >
   </app-add-recipe-ingredients-modal>
+
+  <app-list-collaboration-dialog
+    *ngIf="isCollaborationOpen && list"
+    [listId]="list.id"
+    [isOwner]="isOwner"
+    (closed)="isCollaborationOpen = false"
+    (message)="showShareMessage($event)"
+    (membersChanged)="reloadQuietly()"
+  ></app-list-collaboration-dialog>
 
 </div>

@@ -133,4 +133,11 @@ urlpatterns = [
         AddRecipeToShoppingListAPIView.as_view(),
         name="shopping-list-add-recipe"
     ),
+
+    # Dieselbe Einkaufsansicht für jede Liste (Kategorien, Preise, direktes Bearbeiten)
+    path("saved-lists/<int:list_id>/shopping/", ShoppingListAPIView.as_view(), name="saved-list-shopping"),
+    path("saved-lists/<int:list_id>/shopping/items/", ShoppingListItemCreateAPIView.as_view(), name="saved-list-shopping-item-create"),
+    path("saved-lists/<int:list_id>/shopping/items/<int:item_id>/", ShoppingListItemDetailAPIView.as_view(), name="saved-list-shopping-item-detail"),
+    path("saved-lists/<int:list_id>/shopping/add-saved-list/<int:saved_list_id>/", AddSavedListToShoppingListAPIView.as_view(), name="saved-list-shopping-add-saved-list"),
+    path("saved-lists/<int:list_id>/shopping/add-recipe/<int:recipe_id>/", AddRecipeToShoppingListAPIView.as_view(), name="saved-list-shopping-add-recipe"),
 ]

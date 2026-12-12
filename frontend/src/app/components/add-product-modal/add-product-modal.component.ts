@@ -7,6 +7,7 @@ import {
   EventEmitter,
   HostListener,
   OnDestroy,
+  Input,
   OnInit,
   Output
 } from '@angular/core';
@@ -52,6 +53,9 @@ implements OnInit, OnDestroy {
   onEscape(): void {
     this.closeModal();
   }
+
+  /** Ziel-Liste; leer = die Einkaufsliste des Kontos. */
+  @Input() listId: number | null = null;
 
   @Output()
   close =
@@ -183,7 +187,7 @@ implements OnInit, OnDestroy {
 
         note:
           this.note.trim()
-      })
+      }, this.listId)
       .subscribe({
 
         next: (

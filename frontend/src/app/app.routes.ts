@@ -74,10 +74,6 @@ import {
 } from './withdrawal/withdrawal-page.component';
 
 import {
-  SavedListDetailComponent
-} from './saved-list/saved-list-detail/saved-list-detail.component';
-
-import {
   SavedListEditComponent
 } from './saved-list/saved-list-edit/saved-list-edit.component';
 
@@ -212,8 +208,9 @@ export const routes:
         },
 
         {
+          // Jede Liste nutzt dieselbe Ansicht wie die Einkaufsliste.
           path: 'saved-list/:id',
-          component: SavedListDetailComponent
+          component: ShoppingListComponent
         },
 
         {

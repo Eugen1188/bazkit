@@ -19,6 +19,9 @@ export interface ShoppingListItem extends PriceSnapshot {
   shopping_category_label?: string;
   shopping_category_order?: number;
   is_common_pantry?: boolean;
+  /** Wer den Eintrag hinzugefügt bzw. abgehakt hat (bei geteilten Listen). */
+  created_by_name?: string;
+  checked_by_name?: string;
 }
 
 
@@ -35,6 +38,9 @@ export interface ShoppingList {
   is_owner?: boolean;
   can_edit?: boolean;
   owner_name?: string;
+  access_role?: 'owner' | 'editor' | 'viewer';
+  /** Ist diese Liste die Einkaufsliste des Kontos (Menüpunkt "Einkauf")? */
+  is_primary?: boolean;
   items: ShoppingListItem[];
 }
 
@@ -60,6 +66,15 @@ export class ShoppingListService {
 
 
   constructor(private readonly http: HttpClient) {}
+
+
+  /**
+   * Ohne listId: die Einkaufsliste des Kontos (mit Zwischenspeicher).
+   * Mit listId: dieselbe Ansicht für jede andere Liste.
+   */
+  private base(listId?: number | null): string {
+    return listId ? `${apiEndpoint('lists/saved-lists/')}${listId}/shopping/` : this.apiUrl;
+  }
 
 
   private currentSession(): string {
@@ -113,7 +128,10 @@ export class ShoppingListService {
   }
 
 
-  getShoppingList(forceRefresh = false): Observable<ShoppingList> {
+  getShoppingList(forceRefresh = false, listId?: number | null): Observable<ShoppingList> {
+    if (listId) {
+      return this.http.get<ShoppingList>(this.base(listId)).pipe(timeout({ first: 15_000 }));
+    }
     const session = this.ensureSession();
 
     if (
@@ -144,9 +162,9 @@ export class ShoppingListService {
   }
 
 
-  addItem(item: CreateShoppingListItemPayload): Observable<ShoppingListItem> {
-    const session = this.ensureSession();
-    return this.http.post<ShoppingListItem>(`${this.apiUrl}items/`, {
+  addItem(item: CreateShoppingListItemPayload, listId?: number | null): Observable<ShoppingListItem> {
+    const session = listId ? '' : this.ensureSession();
+    return this.http.post<ShoppingListItem>(`${this.base(listId)}items/`, {
       product: item.product ?? null,
       name: item.name,
       quantity: item.quantity,
@@ -192,36 +210,38 @@ export class ShoppingListService {
   }
 
 
-  addSavedList(savedListId: number): Observable<ShoppingList> {
-    const session = this.ensureSession();
+  addSavedList(savedListId: number, listId?: number | null): Observable<ShoppingList> {
+    const session = listId ? '' : this.ensureSession();
     return this.http.post<ShoppingList>(
-      `${this.apiUrl}add-saved-list/${savedListId}/`,
+      `${this.base(listId)}add-saved-list/${savedListId}/`,
       {}
-    ).pipe(tap(list => this.remember(list, session)));
+    ).pipe(tap(list => { if (!listId) this.remember(list, session); }));
   }
 
 
   addRecipe(
     recipeId: number,
-    includedPantryProductIds?: number[]
+    includedPantryProductIds?: number[],
+    listId?: number | null
   ): Observable<ShoppingList> {
-    const session = this.ensureSession();
+    const session = listId ? '' : this.ensureSession();
     return this.http.post<ShoppingList>(
-      `${this.apiUrl}add-recipe/${recipeId}/`,
+      `${this.base(listId)}add-recipe/${recipeId}/`,
       includedPantryProductIds === undefined
         ? {}
         : { included_pantry_product_ids: includedPantryProductIds }
-    ).pipe(tap(list => this.remember(list, session)));
+    ).pipe(tap(list => { if (!listId) this.remember(list, session); }));
   }
 
 
   updateItem(
     itemId: number,
-    data: Partial<ShoppingListItem>
+    data: Partial<ShoppingListItem>,
+    listId?: number | null
   ): Observable<ShoppingListItem> {
-    const session = this.ensureSession();
+    const session = listId ? '' : this.ensureSession();
     return this.http.patch<ShoppingListItem>(
-      `${this.apiUrl}items/${itemId}/`,
+      `${this.base(listId)}items/${itemId}/`,
       data
     ).pipe(
       tap(updatedItem => this.updateCachedItems(
@@ -234,9 +254,9 @@ export class ShoppingListService {
   }
 
 
-  deleteItem(itemId: number): Observable<void> {
-    const session = this.ensureSession();
-    return this.http.delete<void>(`${this.apiUrl}items/${itemId}/`).pipe(
+  deleteItem(itemId: number, listId?: number | null): Observable<void> {
+    const session = listId ? '' : this.ensureSession();
+    return this.http.delete<void>(`${this.base(listId)}items/${itemId}/`).pipe(
       tap(() => this.updateCachedItems(
         items => items.filter(item => item.id !== itemId),
         session
@@ -245,10 +265,10 @@ export class ShoppingListService {
   }
 
 
-  clearShoppingList(): Observable<ShoppingList> {
-    const session = this.ensureSession();
-    return this.http.delete<ShoppingList>(this.apiUrl).pipe(
-      tap(list => this.remember(list, session))
+  clearShoppingList(listId?: number | null): Observable<ShoppingList> {
+    const session = listId ? '' : this.ensureSession();
+    return this.http.delete<ShoppingList>(this.base(listId)).pipe(
+      tap(list => { if (!listId) this.remember(list, session); })
     );
   }
 }

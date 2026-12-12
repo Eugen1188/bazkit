@@ -5,8 +5,9 @@ import {
   OnDestroy,
   OnInit
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription, debounceTime, filter } from 'rxjs';
+import { ListCollaborationDialogComponent } from '../components/list-collaboration-dialog/list-collaboration-dialog.component';
 import { AuthService } from '../services/auth.service';
 import { SavedListRealtimeService } from '../services/saved-list-realtime.service';
 
@@ -19,7 +20,8 @@ import {
 } from '@angular/forms';
 
 import {
-  SavedList
+  SavedList,
+  SavedListService
 } from '../services/saved-list.service';
 
 import {
@@ -77,7 +79,9 @@ interface ShoppingCategoryGroup {
     AddToShoppingListModalComponent,
     AddProductModalComponent,
     AddSavedListModalComponent,
-    AddRecipeIngredientsModalComponent
+    AddRecipeIngredientsModalComponent,
+    ListCollaborationDialogComponent,
+    RouterLink
   ],
 
   templateUrl:
@@ -89,8 +93,21 @@ interface ShoppingCategoryGroup {
 export class ShoppingListComponent
   implements OnInit, OnDestroy {
 
-  /** Die Einkaufsliste selbst (Titel, Mitglieder) – die Einträge stehen in items. */
+  /** Die Liste selbst (Titel, Mitglieder, Rechte) – die Einträge stehen in items. */
   list: ShoppingList | null = null;
+
+  /**
+   * Welche Liste angezeigt wird: null = die Einkaufsliste des Kontos
+   * (Menüpunkt "Einkauf"), sonst eine Liste aus "Meine Listen".
+   * Beide nutzen dieselbe Ansicht.
+   */
+  listId: number | null = null;
+
+  isCollaborationOpen = false;
+  isOffline = !navigator.onLine;
+  isRealtimeConnected = false;
+  private isSyncingOffline = false;
+  private routeSubscription?: Subscription;
 
   private realtimeSubscription?: Subscription;
   private realtimeListId: number | null = null;
@@ -155,12 +172,33 @@ export class ShoppingListComponent
 
     private readonly authService: AuthService,
 
-    private readonly realtime: SavedListRealtimeService
+    private readonly realtime: SavedListRealtimeService,
+
+    private readonly route: ActivatedRoute,
+
+    private readonly savedListService: SavedListService
   ) { }
 
 
   ngOnDestroy(): void {
     this.realtimeSubscription?.unsubscribe();
+    this.routeSubscription?.unsubscribe();
+  }
+
+
+  get canEdit(): boolean {
+    return this.list?.can_edit !== false;
+  }
+
+
+  get isOwner(): boolean {
+    return this.list?.is_owner !== false;
+  }
+
+
+  /** Geteilte Liste eines anderen, die man noch nicht als Einkaufsliste nutzt. */
+  get suggestAsShoppingList(): boolean {
+    return Boolean(this.list && !this.list.is_primary && !this.list.is_owner && this.list.can_edit);
   }
 
 
@@ -169,11 +207,59 @@ export class ShoppingListComponent
   }
 
 
-  /** Öffnet die Liste mit dem Dialog "Gemeinsam nutzen". */
+  /** Dialog "Gemeinsam nutzen" öffnen. */
   openSharing(): void {
     if (!this.list) return;
     this.isListMenuOpen = false;
-    this.router.navigate(['/main/saved-list', this.list.id], { queryParams: { collaborate: 1 } });
+    this.isCollaborationOpen = true;
+  }
+
+
+  /** Diese Liste wird zur Einkaufsliste ("Einkauf") des eigenen Kontos. */
+  useAsShoppingList(): void {
+    if (!this.list) return;
+    this.isListMenuOpen = false;
+    const listId = this.list.id;
+    this.shoppingListService.setPrimaryList(listId).subscribe({
+      next: () => {
+        if (this.list?.id === listId) this.list = { ...this.list, is_primary: true };
+        this.showShareMessage('Das ist jetzt deine Einkaufsliste unter „Einkauf“.');
+      },
+      error: error => this.showShareMessage(error?.error?.detail || 'Das hat leider nicht geklappt.'),
+    });
+  }
+
+
+  editList(): void {
+    if (!this.list) return;
+    this.isListMenuOpen = false;
+    this.router.navigate(['/main/saved-list', this.list.id, 'edit']);
+  }
+
+
+  deleteList(): void {
+    if (!this.list?.is_owner || this.list.is_primary) return;
+    this.isListMenuOpen = false;
+    if (!confirm(`Möchtest du „${this.list.title}“ wirklich löschen?`)) return;
+    this.savedListService.deleteSavedList(this.list.id).subscribe({
+      next: () => this.router.navigate(['/main/saved-list']),
+      error: () => this.showShareMessage('Die Liste konnte nicht gelöscht werden.'),
+    });
+  }
+
+
+  leaveList(): void {
+    if (!this.list || this.list.is_owner) return;
+    this.isListMenuOpen = false;
+    if (!confirm(`Möchtest du die gemeinsame Liste „${this.list.title}“ verlassen?`)) return;
+    const wasPrimary = this.list.is_primary;
+    this.savedListService.leaveList(this.list.id).subscribe({
+      next: () => {
+        if (wasPrimary) this.shoppingListService.invalidate();
+        this.router.navigate(['/main/saved-list']);
+      },
+      error: error => this.showShareMessage(error?.error?.detail || 'Die Liste konnte nicht verlassen werden.'),
+    });
   }
 
 
@@ -186,27 +272,126 @@ export class ShoppingListComponent
     this.realtimeSubscription?.unsubscribe();
     this.realtimeListId = listId;
     const myId = this.authService.getCurrentUser()?.id;
-    this.realtimeSubscription = this.realtime.events(listId).pipe(
-      filter(event => event.type === 'saved-list.changed' && event.actor_id !== myId),
+    const events = this.realtime.events(listId);
+    this.realtimeSubscription = events.subscribe(event => {
+      if (event.type === 'connected') {
+        this.isRealtimeConnected = true;
+        this.syncOfflineToggles();
+      } else if (event.type === 'disconnected') {
+        this.isRealtimeConnected = false;
+      } else if (event.action === 'list.deleted') {
+        this.showShareMessage('Diese Liste wurde gelöscht.');
+        this.router.navigate(['/main/saved-list']);
+      }
+    });
+    this.realtimeSubscription.add(events.pipe(
+      filter(event => event.type === 'saved-list.changed' && event.actor_id !== myId && event.action !== 'list.deleted'),
       debounceTime(400),
-    ).subscribe(() => this.reloadQuietly());
+    ).subscribe(() => this.reloadQuietly()));
   }
 
 
-  private reloadQuietly(): void {
-    this.shoppingListService.getShoppingList(true).subscribe({
+  // --- Offline: Häkchen merken und später übertragen -------------------------
+
+  @HostListener('window:online')
+  handleOnline(): void {
+    this.isOffline = false;
+    this.syncOfflineToggles();
+  }
+
+
+  @HostListener('window:offline')
+  handleOffline(): void {
+    this.isOffline = true;
+  }
+
+
+  private queueOfflineToggle(item: ShoppingListItem, checked: boolean, message: string): void {
+    if (!this.list) return;
+    this.savedListService.queueSavedListToggle(this.list.id, item.id, checked);
+    this.isOffline = true;
+    this.replaceItems(this.items.map(current => current.id === item.id ? { ...current, is_checked: checked } : current));
+    this.showShareMessage(message);
+  }
+
+
+  private syncOfflineToggles(): void {
+    if (!this.list || this.isSyncingOffline || !navigator.onLine) return;
+    const pending = this.savedListService.getPendingToggles(this.list.id);
+    if (!pending.length) {
+      this.reloadQuietly();
+      return;
+    }
+    this.isSyncingOffline = true;
+    const next = (index: number): void => {
+      if (index >= pending.length) {
+        this.isSyncingOffline = false;
+        this.showShareMessage('Offline-Änderungen wurden synchronisiert.');
+        this.reloadQuietly();
+        return;
+      }
+      const change = pending[index];
+      this.savedListService.toggleSavedListItem(change.listId, change.itemId, change.isChecked).subscribe({
+        next: () => {
+          this.savedListService.removePendingToggle(change.listId, change.itemId);
+          next(index + 1);
+        },
+        error: error => {
+          if (error?.status === 403 || error?.status === 404) {
+            this.savedListService.removePendingToggle(change.listId, change.itemId);
+            next(index + 1);
+            return;
+          }
+          this.isSyncingOffline = false;
+          this.isOffline = true;
+        },
+      });
+    };
+    next(0);
+  }
+
+
+  reloadQuietly(): void {
+    this.shoppingListService.getShoppingList(true, this.listId).subscribe({
       next: shoppingList => {
         this.list = shoppingList;
-        this.replaceItems(shoppingList.items ?? []);
+        this.isOffline = false;
+        this.replaceItems(this.withPendingToggles(shoppingList));
       },
-      error: () => undefined,
+      error: error => {
+        if (error?.status === 403 || error?.status === 404) {
+          this.showShareMessage('Du hast keinen Zugriff mehr auf diese Liste.');
+          this.router.navigate(['/main/saved-list']);
+        } else {
+          this.isOffline = true;
+        }
+      },
     });
   }
 
 
-  ngOnInit(): void {
+  /** Noch nicht übertragene Häkchen über die Serverdaten legen. */
+  private withPendingToggles(list: ShoppingList): ShoppingListItem[] {
+    const pending = new Map(
+      this.savedListService.getPendingToggles(list.id).map(change => [change.itemId, change.isChecked])
+    );
+    return (list.items ?? []).map(item => pending.has(item.id) ? { ...item, is_checked: pending.get(item.id)! } : item);
+  }
 
-    this.loadShoppingList();
+
+  ngOnInit(): void {
+    // Dieselbe Ansicht für /main/shopping-list (Einkaufsliste) und
+    // /main/saved-list/:id (jede andere Liste). Beim Wechsel zwischen Listen
+    // bleibt die Komponente bestehen, deshalb auf Parameteränderungen hören.
+    this.routeSubscription = this.route.paramMap.subscribe(params => {
+      const id = Number(params.get('id'));
+      this.listId = Number.isFinite(id) && id > 0 ? id : null;
+      this.list = null;
+      this.realtimeListId = null;
+      this.realtimeSubscription?.unsubscribe();
+      this.isCollaborationOpen = this.route.snapshot.queryParamMap.get('collaborate') === '1';
+      this.loadShoppingList();
+    });
   }
 
 
@@ -220,7 +405,7 @@ export class ShoppingListComponent
 
 
     this.shoppingListService
-      .getShoppingList()
+      .getShoppingList(false, this.listId)
       .subscribe({
 
         next: (
@@ -231,7 +416,7 @@ export class ShoppingListComponent
           this.watchList(shoppingList.id);
 
           this.replaceItems(
-            shoppingList.items ?? []
+            this.withPendingToggles(shoppingList)
           );
 
           this.isLoading =
@@ -249,7 +434,9 @@ export class ShoppingListComponent
           );
 
           this.errorMessage =
-            'Die Einkaufsliste konnte nicht geladen werden.';
+            error?.status === 404
+              ? 'Diese Liste gibt es nicht mehr oder sie wurde nicht mit dir geteilt.'
+              : 'Die Liste konnte nicht geladen werden.';
 
           this.isLoading =
             false;
@@ -361,7 +548,8 @@ export class ShoppingListComponent
 
     this.shoppingListService
       .addSavedList(
-        list.id
+        list.id,
+        this.listId
       )
       .subscribe({
 
@@ -426,7 +614,7 @@ export class ShoppingListComponent
       const result =
         await this.listShareService
           .shareList(
-            'Einkaufsliste',
+            this.list?.title || 'Einkaufsliste',
             this.items.map(
               item => ({
                 name:
@@ -473,7 +661,7 @@ export class ShoppingListComponent
   }
 
 
-  private showShareMessage(
+  showShareMessage(
     message: string
   ): void {
 
@@ -502,59 +690,30 @@ export class ShoppingListComponent
   toggleItem(
     item: ShoppingListItem
   ): void {
+    if (!this.canEdit) return;
+    const newValue = !item.is_checked;
 
-    const newValue =
-      !item.is_checked;
+    // Ohne Netz: Häkchen sofort setzen und später übertragen.
+    if (!navigator.onLine) {
+      this.queueOfflineToggle(item, newValue, 'Offline gespeichert. Die Änderung wird später synchronisiert.');
+      return;
+    }
 
-
+    this.replaceItems(this.items.map(current => current.id === item.id ? { ...current, is_checked: newValue } : current));
     this.shoppingListService
-      .updateItem(
-        item.id,
-        {
-          is_checked:
-            newValue
-        }
-      )
+      .updateItem(item.id, { is_checked: newValue }, this.listId)
       .subscribe({
-
-        next: (
-          updatedItem
-        ) => {
-
-          const index =
-            this.items.findIndex(
-              current =>
-                current.id ===
-                updatedItem.id
-            );
-
-
-          if (
-            index !== -1
-          ) {
-
-            this.replaceItems(
-              this.items.map(
-                current =>
-                  current.id === updatedItem.id
-                    ? updatedItem
-                    : current
-              )
-            );
-          }
+        next: updatedItem => {
+          this.replaceItems(this.items.map(current => current.id === updatedItem.id ? updatedItem : current));
         },
-
-
-        error: (
-          error
-        ) => {
-
-          console.error(
-            'Produktstatus konnte nicht gespeichert werden:',
-            error
-          );
+        error: error => {
+          if (!navigator.onLine || error?.status === 0 || error?.name === 'TimeoutError') {
+            this.queueOfflineToggle(item, newValue, 'Verbindung unterbrochen. Die Änderung wird später synchronisiert.');
+            return;
+          }
+          this.replaceItems(this.items.map(current => current.id === item.id ? { ...current, is_checked: !newValue } : current));
+          this.showShareMessage(error?.error?.detail || 'Das Produkt konnte nicht aktualisiert werden.');
         }
-
       });
   }
 
@@ -624,7 +783,8 @@ export class ShoppingListComponent
     this.shoppingListService
       .updateItem(
         item.id,
-        { note }
+        { note },
+        this.listId
       )
       .subscribe({
 
@@ -680,7 +840,8 @@ export class ShoppingListComponent
 
     this.shoppingListService
       .deleteItem(
-        item.id
+        item.id,
+        this.listId
       )
       .subscribe({
 
@@ -725,7 +886,7 @@ export class ShoppingListComponent
       confirm(
         this.memberCount > 1
           ? `Alle Produkte entfernen? Die Liste bleibt mit ${this.memberCount - 1} ${this.memberCount === 2 ? 'Person' : 'Personen'} geteilt – auch bei ihnen wird sie leer.`
-          : 'Möchtest du wirklich alle Produkte aus der Einkaufsliste entfernen?'
+          : `Möchtest du wirklich alle Produkte aus „${this.list?.title || 'Einkaufsliste'}“ entfernen?`
       );
 
 
@@ -737,7 +898,7 @@ export class ShoppingListComponent
 
 
     this.shoppingListService
-      .clearShoppingList()
+      .clearShoppingList(this.listId)
       .subscribe({
 
         next: () => {

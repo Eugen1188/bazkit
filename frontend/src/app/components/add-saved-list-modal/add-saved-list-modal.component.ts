@@ -2,6 +2,7 @@ import {
   Component,
   EventEmitter,
   HostListener,
+  Input,
   OnInit,
   Output
 } from '@angular/core';
@@ -39,6 +40,9 @@ implements OnInit {
   onEscape(): void {
     this.closeModal();
   }
+
+  /** Ziel-Liste; leer = die Einkaufsliste des Kontos. */
+  @Input() listId: number | null = null;
 
   @Output()
   close = new EventEmitter<void>();
@@ -81,7 +85,8 @@ implements OnInit {
         next: (lists) => {
 
           // Die Einkaufsliste selbst ergibt hier keinen Sinn.
-          this.savedLists = lists.filter(list => !list.is_primary);
+          // Die Liste, in die übernommen wird, ergibt hier keinen Sinn.
+          this.savedLists = lists.filter(list => this.listId ? list.id !== this.listId : !list.is_primary);
 
           this.isLoading = false;
         },

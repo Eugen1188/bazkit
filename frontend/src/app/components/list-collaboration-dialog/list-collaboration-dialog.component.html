@@ -1,0 +1,106 @@
+<div class="dialog-backdrop" (click)="closed.emit()">
+  <section appUiDialog class="collaboration-dialog" role="dialog" aria-modal="true" aria-labelledby="collaboration-title" (click)="$event.stopPropagation()">
+    <header class="dialog-header">
+      <div>
+        <span class="dialog-eyebrow">Gemeinsam nutzen</span>
+        <h2 id="collaboration-title">{{ isOwner ? 'Personen einladen' : 'Mitglieder' }}</h2>
+        <p>{{ isOwner ? 'Alle sehen Änderungen und abgehakte Produkte automatisch.' : 'Diese Personen haben Zugriff auf die Liste.' }}</p>
+      </div>
+      <button type="button" class="dialog-close" aria-label="Fenster schließen" (click)="closed.emit()"><app-ui-icon name="x"></app-ui-icon></button>
+    </header>
+
+    <div class="dialog-body">
+      <div class="dialog-loading" *ngIf="isCollaborationLoading">Freigaben werden geladen…</div>
+      <div class="dialog-error" *ngIf="collaborationError" role="alert">{{ collaborationError }}</div>
+
+      <section class="friends-card" *ngIf="isOwner && !isCollaborationLoading && collaboration">
+        <div class="section-heading">
+          <h3>Freunde hinzufügen</h3>
+          <a routerLink="/main/freunde" (click)="closed.emit()">Freunde verwalten</a>
+        </div>
+        <div class="friend-chips" *ngIf="collaboration.friends?.length; else noFriends">
+          <button type="button" class="friend-chip" *ngFor="let friend of collaboration.friends"
+            [disabled]="addingFriendId === friend.user_id" (click)="addFriend(friend.user_id)">
+            <span class="person-avatar small">
+              <img *ngIf="friend.avatar_url" [src]="friend.avatar_url" alt="" />
+              <span *ngIf="!friend.avatar_url">{{ friend.display_name.charAt(0).toUpperCase() }}</span>
+            </span>
+            {{ friend.display_name }}
+            <app-ui-icon name="plus"></app-ui-icon>
+          </button>
+        </div>
+        <ng-template #noFriends>
+          <p class="friends-hint">
+            Tipp: Füge Familie oder Mitbewohner unter <a routerLink="/main/freunde" (click)="closed.emit()">Freunde</a>
+            hinzu – dann reicht künftig ein Klick hier, ganz ohne Einladungslink.
+          </p>
+        </ng-template>
+      </section>
+
+      <section class="invite-card" *ngIf="isOwner && !isCollaborationLoading">
+        <label for="invite-email">Per E-Mail einladen</label>
+        <div class="invite-fields">
+          <input id="invite-email" name="invite_email" type="email" [(ngModel)]="inviteEmail"
+            placeholder="name@beispiel.de" autocomplete="email" (keyup.enter)="createInvitation()" />
+          <select name="invite_role" [(ngModel)]="inviteRole" aria-label="Berechtigung">
+            <option value="editor">Kann bearbeiten</option>
+            <option value="viewer">Kann ansehen</option>
+          </select>
+          <button type="button" class="primary-action" [disabled]="isInviting" (click)="createInvitation()">
+            {{ isInviting ? 'Wird erstellt…' : 'Einladen' }}
+          </button>
+        </div>
+        <div class="link-action-row">
+          <span>Oder sende selbst einen sieben Tage gültigen Link.</span>
+          <button type="button" [disabled]="isInviting" (click)="createInvitation(true)">Einladungslink erstellen</button>
+        </div>
+        <div class="generated-link" *ngIf="lastInviteUrl">
+          <input type="text" [value]="lastInviteUrl" readonly aria-label="Erstellter Einladungslink" />
+          <button type="button" (click)="copyInviteLink()">Kopieren</button>
+        </div>
+      </section>
+
+      <section class="people-section" *ngIf="collaboration">
+        <div class="section-heading">
+          <h3>Mitglieder</h3>
+          <span>{{ collaboration.members.length }}</span>
+        </div>
+        <div class="person-row" *ngFor="let member of collaboration.members">
+          <div class="person-avatar">
+            <img *ngIf="member.avatar_url" [src]="member.avatar_url" alt="" />
+            <span *ngIf="!member.avatar_url">{{ memberInitial(member) }}</span>
+          </div>
+          <div class="person-copy">
+            <strong>{{ member.display_name }} <small *ngIf="member.is_owner">Eigentümer</small></strong>
+            <span *ngIf="member.email">{{ member.email }}</span>
+          </div>
+          <span class="role-label" *ngIf="!isOwner || member.is_owner">{{ roleLabel(member.role) }}</span>
+          <ng-container *ngIf="isOwner && !member.is_owner">
+            <select class="role-select" [ngModel]="member.role" (ngModelChange)="updateMemberRole(member, $event)" aria-label="Berechtigung ändern">
+              <option value="editor">Kann bearbeiten</option>
+              <option value="viewer">Kann ansehen</option>
+            </select>
+            <button type="button" class="remove-action" aria-label="Mitglied entfernen" (click)="removeMember(member)"><app-ui-icon name="x"></app-ui-icon></button>
+          </ng-container>
+        </div>
+      </section>
+
+      <section class="people-section" *ngIf="isOwner && collaboration?.invitations?.length">
+        <div class="section-heading"><h3>Offene Einladungen</h3><span>{{ collaboration!.invitations.length }}</span></div>
+        <div class="person-row invitation-row" *ngFor="let invitation of collaboration!.invitations">
+          <div class="person-avatar pending"><app-ui-icon name="mail"></app-ui-icon></div>
+          <div class="person-copy">
+            <strong>{{ invitation.email || 'Einladungslink' }}</strong>
+            <span>Gültig bis {{ formatDate(invitation.expires_at) }}</span>
+          </div>
+          <select class="role-select" [ngModel]="invitation.role" (ngModelChange)="updateInvitationRole(invitation, $event)" aria-label="Berechtigung ändern">
+            <option value="editor">Kann bearbeiten</option>
+            <option value="viewer">Kann ansehen</option>
+          </select>
+          <button type="button" class="copy-action" (click)="copyInviteLink(invitation.invite_url)">Link</button>
+          <button type="button" class="remove-action" aria-label="Einladung zurückziehen" (click)="revokeInvitation(invitation)"><app-ui-icon name="x"></app-ui-icon></button>
+        </div>
+      </section>
+    </div>
+  </section>
+</div>

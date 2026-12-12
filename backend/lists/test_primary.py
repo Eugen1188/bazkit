@@ -129,3 +129,60 @@ class AccountDeletionTests(TestCase):
         self.assertFalse(User.objects.filter(pk=anna.pk).exists())
         # Ben fällt automatisch auf eine eigene Einkaufsliste zurück.
         self.assertTrue(ben_client.get("/lists/shopping-list/").data["is_owner"])
+
+
+class ListShoppingViewTests(TestCase):
+    """Jede Liste nutzt dieselbe Einkaufsansicht."""
+
+    def setUp(self):
+        User = get_user_model()
+        self.owner = User.objects.create_user(username="lv-owner", email="lv-owner@example.com", password="pw", first_name="Olga")
+        self.viewer = User.objects.create_user(username="lv-viewer", email="lv-viewer@example.com", password="pw")
+        self.stranger = User.objects.create_user(username="lv-x", email="lv-x@example.com", password="pw")
+        self.party = SavedList.objects.create(user=self.owner, title="Party")
+        SavedListMembership.objects.create(saved_list=self.party, user=self.viewer, role=SavedListMembership.VIEWER)
+
+    def client_for(self, user):
+        client = APIClient()
+        client.force_authenticate(user)
+        return client
+
+    def test_owner_edits_any_list_like_the_shopping_list(self):
+        client = self.client_for(self.owner)
+        url = f"/lists/saved-lists/{self.party.id}/shopping/"
+        created = client.post(url + "items/", {"name": "Chips"}, format="json")
+        self.assertEqual(created.status_code, 201)
+        self.assertEqual(created.data["created_by_name"], "Olga")
+
+        checked = client.patch(f"{url}items/{created.data['id']}/", {"is_checked": True}, format="json")
+        self.assertEqual(checked.data["checked_by_name"], "Olga")
+
+        view = client.get(url).data
+        self.assertEqual(view["title"], "Party")
+        self.assertEqual(view["access_role"], "owner")
+        self.assertFalse(view["is_primary"])
+        self.assertEqual(len(view["items"]), 1)
+
+        self.assertEqual(client.delete(url).status_code, 200)
+        self.assertFalse(SavedListItem.objects.filter(saved_list=self.party).exists())
+
+    def test_viewer_can_read_but_not_change(self):
+        client = self.client_for(self.viewer)
+        url = f"/lists/saved-lists/{self.party.id}/shopping/"
+        view = client.get(url)
+        self.assertEqual(view.status_code, 200)
+        self.assertFalse(view.data["can_edit"])
+        self.assertEqual(client.post(url + "items/", {"name": "Bier"}, format="json").status_code, 403)
+        self.assertEqual(client.delete(url).status_code, 403)
+
+    def test_strangers_see_nothing(self):
+        url = f"/lists/saved-lists/{self.party.id}/shopping/"
+        self.assertEqual(self.client_for(self.stranger).get(url).status_code, 404)
+
+    def test_copy_other_list_into_this_list(self):
+        client = self.client_for(self.owner)
+        drug = SavedList.objects.create(user=self.owner, title="Drogerie")
+        SavedListItem.objects.create(saved_list=drug, name="Zahnpasta")
+        response = client.post(f"/lists/saved-lists/{self.party.id}/shopping/add-saved-list/{drug.id}/", {}, format="json")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([item["name"] for item in response.data["items"]], ["Zahnpasta"])

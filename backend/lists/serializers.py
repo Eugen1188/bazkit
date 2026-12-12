@@ -394,10 +394,23 @@ class ShoppingListSerializer(
 
 
 class PrimaryListItemSerializer(ShoppingListItemSerializer):
-    """Gleiche Felder wie früher bei der Einkaufsliste, jetzt für Listeneinträge."""
+    """Gleiche Felder wie früher bei der Einkaufsliste, jetzt für Listeneinträge.
+
+    Dazu: wer etwas hinzugefügt bzw. abgehakt hat – wichtig bei geteilten Listen.
+    """
+
+    created_by_name = serializers.SerializerMethodField()
+    checked_by_name = serializers.SerializerMethodField()
 
     class Meta(ShoppingListItemSerializer.Meta):
         model = SavedListItem
+        fields = ShoppingListItemSerializer.Meta.fields + ["created_by_name", "checked_by_name"]
+
+    def get_created_by_name(self, obj):
+        return display_name(obj.created_by) if obj.created_by_id else ""
+
+    def get_checked_by_name(self, obj):
+        return display_name(obj.checked_by) if obj.is_checked and obj.checked_by_id else ""
 
 
 class PrimaryListSerializer(SavedListAccessMixin, serializers.ModelSerializer):
@@ -415,14 +428,19 @@ class PrimaryListSerializer(SavedListAccessMixin, serializers.ModelSerializer):
     is_owner = serializers.SerializerMethodField()
     can_edit = serializers.SerializerMethodField()
     owner_name = serializers.SerializerMethodField()
+    access_role = serializers.SerializerMethodField()
+    is_primary = serializers.SerializerMethodField()
 
     class Meta:
         model = SavedList
         fields = [
             "id", "title", "created_at", "updated_at", "item_count",
             "completed_count", "estimated_total", "member_count", "is_owner",
-            "can_edit", "owner_name", "items",
+            "can_edit", "owner_name", "access_role", "is_primary", "items",
         ]
+
+    def get_is_primary(self, obj):
+        return obj.id == self.context.get("primary_list_id")
 
     def ordered_items(self, obj):
         return sorted(obj.items.all(), key=lambda item: (item.created_at, item.id))
