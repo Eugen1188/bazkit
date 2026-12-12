@@ -86,7 +86,7 @@
         *ngIf="list"
       >
         <app-ui-icon name="user-plus"></app-ui-icon>
-        {{ memberCount > 1 ? memberCount + ' Personen nutzen diese Liste' : 'Gemeinsam nutzen' }}
+        {{ memberCount > 1 ? 'Geteilt mit ' + (memberCount - 1) + (memberCount === 2 ? ' Person' : ' Personen') : 'Gemeinsam nutzen' }}
       </button>
     </div>
 

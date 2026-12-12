@@ -723,7 +723,9 @@ export class ShoppingListComponent
 
     const shouldClear =
       confirm(
-        'Möchtest du wirklich alle Produkte aus der Einkaufsliste entfernen?'
+        this.memberCount > 1
+          ? `Alle Produkte entfernen? Die Liste bleibt mit ${this.memberCount - 1} ${this.memberCount === 2 ? 'Person' : 'Personen'} geteilt – auch bei ihnen wird sie leer.`
+          : 'Möchtest du wirklich alle Produkte aus der Einkaufsliste entfernen?'
       );
 
 
