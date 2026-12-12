@@ -1682,3 +1682,73 @@
   cursor: default;
   opacity: 0.6;
 }
+
+
+/* =====================================
+   EINKAUF: LISTENKOPF UND LEERE LISTE
+===================================== */
+
+/* Leere Liste unter dem Kopf: kompakt statt bildschirmfüllend */
+.empty-state {
+  min-height: 0;
+  padding: 36px 16px 24px;
+  border-radius: 22px;
+  border: 1.5px dashed var(--color-border);
+}
+
+.empty-actions {
+  margin-top: 4px;
+}
+
+@media (max-width: 900px) {
+  /* Platz für die untere Navigationsleiste */
+  .shopping-list-container {
+    padding-bottom: calc(120px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 620px) {
+  /* Titel links, Menü rechts daneben, "Hinzufügen" als breite Zeile darunter */
+  .shopping-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 12px;
+  }
+
+  .shopping-header-actions {
+    display: contents;
+  }
+
+  .list-menu-wrapper {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .add-button {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .list-menu {
+    right: 0;
+    left: auto;
+    width: min(250px, calc(100vw - 32px));
+  }
+
+  .shopping-heading h1 {
+    font-size: 1.75rem;
+    overflow-wrap: anywhere;
+  }
+
+  .empty-state {
+    padding: 26px 14px 20px;
+  }
+
+  .empty-image {
+    width: 84px;
+    margin-bottom: 14px;
+  }
+}

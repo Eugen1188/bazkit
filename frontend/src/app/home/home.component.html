@@ -28,11 +28,11 @@
     </section>
 
     <div class="grid">
-      <a class="card stat" routerLink="/main/shopping-list">
+      <a class="card stat" [routerLink]="list ? ['/main/saved-list', list.id] : '/main/shopping-list'">
         <span class="stat-icon"><app-ui-icon name="shopping-cart"></app-ui-icon></span>
         <span class="stat-text">
           <strong>{{ openItems }}</strong>
-          <span>{{ openItems === 1 ? 'Produkt' : 'Produkte' }} auf der Einkaufsliste</span>
+          <span>{{ openItems === 1 ? 'Produkt' : 'Produkte' }} offen in „{{ list?.title || 'Hauptliste' }}“</span>
           @if (memberCount > 1) { <small>Gemeinsam mit {{ memberCount - 1 }} {{ memberCount === 2 ? 'Person' : 'Personen' }}</small> }
         </span>
         <app-ui-icon class="go" name="chevron-right"></app-ui-icon>
@@ -65,7 +65,7 @@
 
     <nav class="shortcuts" aria-label="Schnellzugriff">
       <a routerLink="/main/recipe-list/create"><app-ui-icon name="plus"></app-ui-icon> Rezept anlegen</a>
-      <a routerLink="/main/saved-list"><app-ui-icon name="list"></app-ui-icon> Meine Listen</a>
+      <a routerLink="/main/shopping-list"><app-ui-icon name="list"></app-ui-icon> Alle Listen</a>
       <a routerLink="/main/community"><app-ui-icon name="users"></app-ui-icon> Community</a>
     </nav>
   }

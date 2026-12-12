@@ -56,6 +56,11 @@ export class SidebarComponent {
   private router =
     inject(Router);
 
+  /** Eine einzelne Liste gehört zum Bereich "Einkauf". */
+  get onListPage(): boolean {
+    return this.router.url.startsWith('/main/saved-list');
+  }
+
   private aiUsageService =
     inject(AIUsageService);
 

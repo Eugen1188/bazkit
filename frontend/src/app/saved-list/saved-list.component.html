@@ -1,4 +1,14 @@
-<div class="saved-list-page">
+<div class="lists-page">
+  <header class="lists-header">
+    <div>
+      <h1>Einkauf</h1>
+      <p>Jede Liste hat ihre eigenen Leute – für dich allein oder gemeinsam.</p>
+    </div>
+    <a class="new-list" routerLink="/main/saved-list/create">
+      <app-ui-icon name="plus"></app-ui-icon> Neue Liste
+    </a>
+  </header>
+
   <app-ui-state *ngIf="isLoading" kind="loading" message="Listen werden geladen…"></app-ui-state>
 
   <app-ui-state
@@ -10,139 +20,81 @@
     (action)="loadSavedLists()"
   ></app-ui-state>
 
-  <div class="share-toast" *ngIf="shareMessage" role="status" aria-live="polite">
-    {{ shareMessage }}
-  </div>
+  <div class="share-toast" *ngIf="shareMessage" role="status" aria-live="polite">{{ shareMessage }}</div>
 
-  <div class="empty-state" *ngIf="!isLoading && !errorMessage && savedLists.length === 0">
-    <img src="assets/images/empty_list.png" alt="Leere Einkaufsliste" class="empty-image" />
-    <h2>Noch keine Listen</h2>
-    <p>Listen sind wiederverwendbare Einkaufszettel – für dich allein oder gemeinsam mit Familie, Partner oder WG.</p>
-    <ol class="how-steps">
-      <li><span>1</span><div><strong>Liste anlegen</strong><small>Ein Name genügt, Produkte kannst du später ergänzen.</small></div></li>
-      <li><span>2</span><div><strong>Produkte oder Rezeptzutaten hinzufügen</strong><small>Einzeln eintippen oder alle Zutaten eines Rezepts auf einmal.</small></div></li>
-      <li><span>3</span><div><strong>Gemeinsam nutzen</strong><small>Freunde mit einem Klick hinzufügen – alle sehen Änderungen sofort.</small></div></li>
-    </ol>
-    <a class="create-button" routerLink="/main/saved-list/create"><span>+</span> Neue Liste erstellen</a>
-    <a class="friends-link" routerLink="/main/freunde">Freunde für gemeinsame Listen hinzufügen</a>
-  </div>
+  <div class="lists" *ngIf="!isLoading && !errorMessage">
+    <article
+      class="list-card"
+      *ngFor="let list of savedLists"
+      [class.primary]="list.is_primary"
+      [routerLink]="['/main/saved-list', list.id]"
+    >
+      <span class="list-icon" aria-hidden="true">
+        <app-ui-icon [name]="list.is_primary ? 'shopping-cart' : 'list'"></app-ui-icon>
+      </span>
 
-  <div class="lists-state" *ngIf="!isLoading && !errorMessage && savedLists.length > 0">
-    <div class="lists-topbar">
-      <a class="friends-small-link" routerLink="/main/freunde">Freunde verwalten</a>
-      <a class="create-small-button" routerLink="/main/saved-list/create"><span>+</span> Neue Liste</a>
-    </div>
-    <div class="lists-heading">
-      <img src="assets/images/empty_list.png" alt="" class="lists-image" />
-      <h1>Deine Listen</h1>
-      <p>Deine Einkaufsliste für den Alltag – und weitere Listen für Party, Drogerie oder Urlaub.</p>
-    </div>
-
-    <section class="list-section primary-section" *ngIf="primaryList as primary">
-      <div class="list-section-heading">
-        <div>
-          <h2>Einkaufsliste</h2>
-          <p>Hier landen Zutaten aus Rezepten und dem Wochenplaner. Teile sie mit deinem Haushalt.</p>
+      <div class="list-info">
+        <div class="title-row">
+          <h2>{{ list.title }}</h2>
+          <span class="badge" *ngIf="list.is_primary">Hauptliste</span>
         </div>
-      </div>
-      <div class="lists-container">
-        <ng-container *ngTemplateOutlet="listCard; context: { $implicit: primary }"></ng-container>
-      </div>
-    </section>
-
-    <section class="list-section" *ngIf="ownLists.length">
-      <div class="list-section-heading">
-        <div><h2>Weitere Listen</h2><p>Von dir erstellt und verwaltet</p></div>
-        <span>{{ ownLists.length }}</span>
-      </div>
-      <div class="lists-container">
-        <ng-container *ngFor="let list of ownLists">
-          <ng-container *ngTemplateOutlet="listCard; context: { $implicit: list }"></ng-container>
-        </ng-container>
-      </div>
-    </section>
-
-    <section class="list-section more-lists-hint" *ngIf="!ownLists.length && !sharedLists.length">
-      <p>
-        Brauchst du eine extra Liste, zum Beispiel für eine Party oder den Drogeriemarkt?
-        <a routerLink="/main/saved-list/create">Neue Liste anlegen</a>
-      </p>
-    </section>
-
-    <section class="list-section shared-section" *ngIf="sharedLists.length">
-      <div class="list-section-heading">
-        <div><h2>Mit mir geteilt</h2><p>Listen, an denen du gemeinsam mit anderen arbeitest</p></div>
-        <span>{{ sharedLists.length }}</span>
-      </div>
-      <div class="lists-container">
-        <ng-container *ngFor="let list of sharedLists">
-          <ng-container *ngTemplateOutlet="listCard; context: { $implicit: list }"></ng-container>
-        </ng-container>
-      </div>
-    </section>
-
-    <p class="list-total">{{ savedLists.length }} {{ savedLists.length === 1 ? 'Liste insgesamt' : 'Listen insgesamt' }}</p>
-  </div>
-</div>
-
-<ng-template #listCard let-list>
-  <article class="list-card" [class.primary]="list.is_primary" [routerLink]="['/main/saved-list', list.id]">
-    <div class="list-icon">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
-    </div>
-
-    <div class="list-info">
-      <div class="list-title-row">
-        <h2>{{ list.title }}</h2>
-        <span class="primary-badge" *ngIf="list.is_primary">Einkauf</span>
-        <span class="shared-badge" *ngIf="list.member_count > 1">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4" style="fill:currentColor;fill-opacity:.22"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>
-          {{ list.member_count }}
+        <span class="people">
+          <app-ui-icon [name]="list.member_count > 1 ? 'users' : 'user'"></app-ui-icon>
+          {{ peopleLabel(list) }}
+          <ng-container *ngIf="!list.can_edit"> · nur ansehen</ng-container>
         </span>
       </div>
-      <span *ngIf="list.is_owner">Aktualisiert am {{ formatDate(list.updated_at || list.created_at) }}</span>
-      <span *ngIf="!list.is_owner">Von {{ list.owner_name }} · {{ list.access_role === 'editor' ? 'Du kannst bearbeiten' : 'Nur ansehen' }}</span>
-      <div class="mini-progress" *ngIf="list.item_count > 0">
-        <i><b [style.width.%]="(list.checked_count / list.item_count) * 100"></b></i>
-        <small>{{ list.checked_count }} von {{ list.item_count }} erledigt</small>
-      </div>
-    </div>
 
-    <div class="list-meta">
-      <span class="item-count">{{ list.item_count }} Artikel</span>
+      <div class="list-count" [class.done]="list.item_count > 0 && openCount(list) === 0">
+        <strong>{{ list.item_count > 0 && openCount(list) === 0 ? '✓' : openCount(list) }}</strong>
+        <small>{{ list.item_count > 0 && openCount(list) === 0 ? 'erledigt' : 'offen' }}</small>
+      </div>
+
       <div class="list-menu-wrapper" (click)="$event.stopPropagation()">
-        <button class="list-menu-button" type="button" aria-label="Weitere Aktionen"
+        <button class="list-menu-button" type="button" [attr.aria-label]="'Aktionen für ' + list.title"
           [class.active]="openedMenuId === list.id" (click)="toggleMenu($event, list.id)">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="12" cy="19" r="1.8"></circle></svg>
+          <app-ui-icon name="more-vertical"></app-ui-icon>
         </button>
         <div class="list-menu" *ngIf="openedMenuId === list.id">
-          <button class="list-menu-item" type="button" *ngIf="list.is_primary" routerLink="/main/shopping-list">
+          <button class="list-menu-item" type="button" (click)="openCollaboration($event, list)">
+            <app-ui-icon name="user-plus"></app-ui-icon>
+            <span>{{ list.is_owner ? 'Personen einladen' : 'Mitglieder ansehen' }}</span>
+          </button>
+          <button class="list-menu-item" type="button" *ngIf="list.can_edit && !list.is_primary" (click)="setPrimary($event, list)">
             <app-ui-icon name="shopping-cart"></app-ui-icon>
-            <span>Unter „Einkauf“ öffnen</span>
+            <span>Als Hauptliste festlegen</span>
           </button>
           <button class="list-menu-item" type="button" *ngIf="list.can_edit" (click)="editList($event, list)">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.17 6.81a1 1 0 0 0-3.99-3.98L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z" style="fill:currentColor;fill-opacity:.22"/><path d="m15 5 4 4"/></svg>
-            <span>Liste bearbeiten</span>
-          </button>
-          <button class="list-menu-item" type="button" (click)="openCollaboration($event, list)">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4" style="fill:currentColor;fill-opacity:.22"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>
-            <span>{{ list.is_owner ? 'Gemeinsam nutzen' : 'Mitglieder ansehen' }}</span>
+            <app-ui-icon name="pencil"></app-ui-icon>
+            <span>Umbenennen</span>
           </button>
           <button class="list-menu-item" type="button" (click)="shareList($event, list)">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/></svg>
-            <span>Kopie teilen</span>
+            <app-ui-icon name="share"></app-ui-icon>
+            <span>Als Text teilen</span>
           </button>
-          <div class="list-menu-divider"></div>
+          <div class="list-menu-divider" *ngIf="!list.is_primary"></div>
           <button class="list-menu-item danger" type="button" *ngIf="list.is_owner && !list.is_primary" (click)="deleteList($event, list)">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" style="fill:currentColor;fill-opacity:.22"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+            <app-ui-icon name="trash"></app-ui-icon>
             <span>Liste löschen</span>
           </button>
           <button class="list-menu-item danger" type="button" *ngIf="!list.is_owner && !list.is_primary" (click)="leaveList($event, list)">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+            <app-ui-icon name="log-out"></app-ui-icon>
             <span>Liste verlassen</span>
           </button>
         </div>
       </div>
-    </div>
-  </article>
-</ng-template>
+    </article>
+
+    <a class="add-card" routerLink="/main/saved-list/create">
+      <app-ui-icon name="plus"></app-ui-icon>
+      <span>
+        <strong>Neue Liste anlegen</strong>
+        <small>z. B. Geburtstag, Grillabend oder Drogerie – und gleich jemanden einladen</small>
+      </span>
+    </a>
+
+    <p class="hint">
+      Die <strong>Hauptliste</strong> ist dein Alltagseinkauf: Dorthin kommen Zutaten aus dem Wochenplaner.
+    </p>
+  </div>
+</div>

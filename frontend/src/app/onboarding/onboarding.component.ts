@@ -49,7 +49,7 @@ export class OnboardingComponent implements OnInit {
   addError = '';
   addedProducts = 0;
 
-  private primaryListId: number | null = null;
+  primaryListId: number | null = null;
 
   constructor(
     private readonly router: Router,

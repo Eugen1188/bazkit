@@ -197,7 +197,7 @@ test('the weekly plan is transferred to the shopping list', async ({ page }) => 
   await page.goto('/main/weekly-planner');
   await expect(page.getByText('Kartoffelpfanne').first()).toBeVisible();
   await page.getByRole('button', { name: 'Zur Einkaufsliste hinzufügen' }).click();
-  await expect(page).toHaveURL(/\/main\/shopping-list/);
+  await expect(page).toHaveURL(/\/main\/saved-list\/\d+/);
   await expect(page.getByText('Kartoffel').first()).toBeVisible();
 });
 

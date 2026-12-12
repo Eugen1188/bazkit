@@ -223,7 +223,7 @@ export class ShoppingListComponent
     this.shoppingListService.setPrimaryList(listId).subscribe({
       next: () => {
         if (this.list?.id === listId) this.list = { ...this.list, is_primary: true };
-        this.showShareMessage('Das ist jetzt deine Einkaufsliste unter „Einkauf“.');
+        this.showShareMessage('Das ist jetzt deine Hauptliste.');
       },
       error: error => this.showShareMessage(error?.error?.detail || 'Das hat leider nicht geklappt.'),
     });
@@ -242,7 +242,7 @@ export class ShoppingListComponent
     this.isListMenuOpen = false;
     if (!confirm(`Möchtest du „${this.list.title}“ wirklich löschen?`)) return;
     this.savedListService.deleteSavedList(this.list.id).subscribe({
-      next: () => this.router.navigate(['/main/saved-list']),
+      next: () => this.router.navigate(['/main/shopping-list']),
       error: () => this.showShareMessage('Die Liste konnte nicht gelöscht werden.'),
     });
   }
@@ -256,7 +256,7 @@ export class ShoppingListComponent
     this.savedListService.leaveList(this.list.id).subscribe({
       next: () => {
         if (wasPrimary) this.shoppingListService.invalidate();
-        this.router.navigate(['/main/saved-list']);
+        this.router.navigate(['/main/shopping-list']);
       },
       error: error => this.showShareMessage(error?.error?.detail || 'Die Liste konnte nicht verlassen werden.'),
     });
@@ -281,7 +281,7 @@ export class ShoppingListComponent
         this.isRealtimeConnected = false;
       } else if (event.action === 'list.deleted') {
         this.showShareMessage('Diese Liste wurde gelöscht.');
-        this.router.navigate(['/main/saved-list']);
+        this.router.navigate(['/main/shopping-list']);
       }
     });
     this.realtimeSubscription.add(events.pipe(
@@ -361,7 +361,7 @@ export class ShoppingListComponent
       error: error => {
         if (error?.status === 403 || error?.status === 404) {
           this.showShareMessage('Du hast keinen Zugriff mehr auf diese Liste.');
-          this.router.navigate(['/main/saved-list']);
+          this.router.navigate(['/main/shopping-list']);
         } else {
           this.isOffline = true;
         }

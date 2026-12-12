@@ -23,6 +23,7 @@ import {
   ListShareService
 } from '../services/list-share.service';
 import { UiStateComponent } from '../components/ui-state/ui-state.component';
+import { ShoppingListService } from '../services/shopping-list.service';
 
 
 @Component({
@@ -80,8 +81,43 @@ implements OnInit {
       Router,
 
     private listShareService:
-      ListShareService
+      ListShareService,
+
+    private shoppingListService:
+      ShoppingListService
   ) {}
+
+
+  /** Offene (noch nicht abgehakte) Produkte einer Liste. */
+  openCount(list: SavedList): number {
+    return Math.max(0, (list.item_count ?? 0) - (list.checked_count ?? 0));
+  }
+
+
+  /** Wer nutzt die Liste? "Nur du", "Mit 2 Personen" oder "Von Eugen". */
+  peopleLabel(list: SavedList): string {
+    if (!list.is_owner) return `Von ${list.owner_name}`;
+    const others = (list.member_count ?? 1) - 1;
+    if (others <= 0) return 'Nur du';
+    return others === 1 ? 'Mit 1 Person' : `Mit ${others} Personen`;
+  }
+
+
+  /** Hauptliste: Dorthin gehen Zutaten aus dem Wochenplaner. */
+  setPrimary(event: MouseEvent, list: SavedList): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.openedMenuId = null;
+    this.shoppingListService.setPrimaryList(list.id).subscribe({
+      next: () => {
+        this.savedLists = this.savedLists
+          .map(item => ({ ...item, is_primary: item.id === list.id }))
+          .sort((a, b) => Number(Boolean(b.is_primary)) - Number(Boolean(a.is_primary)));
+        this.showShareMessage(`„${list.title}“ ist jetzt deine Hauptliste.`);
+      },
+      error: error => this.showShareMessage(error?.error?.detail || 'Das hat leider nicht geklappt.'),
+    });
+  }
 
 
   ngOnInit(): void {

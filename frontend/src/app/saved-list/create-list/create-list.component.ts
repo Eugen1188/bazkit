@@ -350,7 +350,7 @@ export class CreateListComponent {
   cancel(): void {
 
     this.router.navigate([
-      '/main/saved-list'
+      '/main/shopping-list'
     ]);
   }
 

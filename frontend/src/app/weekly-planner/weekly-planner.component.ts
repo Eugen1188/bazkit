@@ -527,7 +527,8 @@ export class WeeklyPlannerComponent implements OnInit {
           this.pantryDialogOpen = false;
           this.includedPantryProductIds.clear();
           this.showFeedback(response.message, 'success');
-          void this.router.navigate(['/main/shopping-list']);
+          const listId = response.shopping_list?.id;
+          void this.router.navigate(listId ? ['/main/saved-list', listId] : ['/main/shopping-list']);
         },
         error: error => this.showFeedback(
           this.apiError(error, 'Der Wocheneinkauf konnte nicht erstellt werden.'),

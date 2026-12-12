@@ -44,12 +44,12 @@
 
       <div class="shopping-heading">
 
-        <a class="back-link" *ngIf="listId" routerLink="/main/saved-list">
-          <app-ui-icon name="chevron-left"></app-ui-icon> Meine Listen
+        <a class="back-link" routerLink="/main/shopping-list">
+          <app-ui-icon name="chevron-left"></app-ui-icon> Alle Listen
         </a>
         <h1>
           {{ list.title || 'Einkaufsliste' }}
-          <span class="primary-badge" *ngIf="list?.is_primary && listId">Einkaufsliste</span>
+          <span class="primary-badge" *ngIf="list.is_primary">Hauptliste</span>
         </h1>
 
 
@@ -66,7 +66,7 @@
             {{ memberCount > 1 ? memberCount + ' Personen' : 'Teilen' }}
           </button>
 
-          {{ completedCount }} von {{ items.length }} erledigt
+          <ng-container *ngIf="items.length">{{ completedCount }} von {{ items.length }} erledigt</ng-container>
           <span class="sync-state" *ngIf="isOffline" role="status">· Offline</span>
 
         </p>
@@ -140,7 +140,7 @@
             </button>
             <button class="list-menu-item" type="button" *ngIf="canEdit && !list?.is_primary" (click)="useAsShoppingList()">
               <app-ui-icon name="shopping-cart"></app-ui-icon>
-              <span>Als Einkaufsliste verwenden</span>
+              <span>Als Hauptliste festlegen</span>
             </button>
             <button class="list-menu-item" type="button" *ngIf="canEdit" (click)="editList()">
               <app-ui-icon name="pencil"></app-ui-icon>
@@ -169,8 +169,8 @@
 
     <aside class="list-hint" *ngIf="suggestAsShoppingList">
       <app-ui-icon name="users"></app-ui-icon>
-      <p>Kauft ihr gemeinsam ein? Nutze diese Liste als <strong>deine Einkaufsliste</strong> – dann seht ihr beide dasselbe unter „Einkauf“.</p>
-      <button type="button" (click)="useAsShoppingList()">Als Einkaufsliste verwenden</button>
+      <p>Ist das euer gemeinsamer Alltagseinkauf? Lege sie als <strong>Hauptliste</strong> fest – dann landen auch deine Zutaten aus dem Wochenplaner hier.</p>
+      <button type="button" (click)="useAsShoppingList()">Als Hauptliste festlegen</button>
     </aside>
 
     <aside class="list-hint muted" *ngIf="!canEdit">
@@ -196,11 +196,11 @@
 
 
     <h2>
-      {{ list?.is_primary ? 'Deine Einkaufsliste ist leer' : 'Diese Liste ist noch leer' }}
+      Diese Liste ist noch leer
     </h2>
     <p *ngIf="canEdit">
       Füge Produkte hinzu oder übernimm alle Zutaten eines Rezepts.
-      <ng-container *ngIf="list?.is_primary">Auch geplante Gerichte aus dem Wochenplaner landen hier.</ng-container>
+      <ng-container *ngIf="list?.is_primary">Zutaten aus dem Wochenplaner landen ebenfalls hier.</ng-container>
     </p>
     <p *ngIf="!canEdit">Sobald jemand etwas einträgt, siehst du es hier.</p>
 

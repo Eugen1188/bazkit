@@ -46,21 +46,17 @@
       <span class="nav-icon"><app-ui-icon name="home"></app-ui-icon></span>
       <span>Home</span>
     </a>
-    <a class="nav-item" routerLink="/main/shopping-list" routerLinkActive="active">
+    <a class="nav-item" routerLink="/main/shopping-list" routerLinkActive="active" [class.active]="onListPage">
       <span class="nav-icon"><app-ui-icon name="shopping-cart"></app-ui-icon></span>
-      <span>Einkaufsliste</span>
-    </a>
-    <a class="nav-item" routerLink="/main/recipe-list" routerLinkActive="active">
-      <span class="nav-icon"><app-ui-icon name="chef-hat"></app-ui-icon></span>
-      <span>Rezepte</span>
+      <span>Einkauf</span>
     </a>
     <a class="nav-item" routerLink="/main/weekly-planner" routerLinkActive="active">
       <span class="nav-icon"><app-ui-icon name="calendar-days"></app-ui-icon></span>
       <span>Wochenplaner</span>
     </a>
-    <a class="nav-item" routerLink="/main/saved-list" routerLinkActive="active">
-      <span class="nav-icon"><app-ui-icon name="clipboard-list"></app-ui-icon></span>
-      <span>Meine Listen</span>
+    <a class="nav-item" routerLink="/main/recipe-list" routerLinkActive="active">
+      <span class="nav-icon"><app-ui-icon name="chef-hat"></app-ui-icon></span>
+      <span>Rezepte</span>
     </a>
     <a class="nav-item" routerLink="/main/community" routerLinkActive="active">
       <span class="nav-icon"><app-ui-icon name="users-round"></app-ui-icon></span>
@@ -102,17 +98,17 @@
     <span class="mobile-nav-icon"><app-ui-icon name="home"></app-ui-icon></span>
     <span>Home</span>
   </a>
-  <a class="mobile-nav-item" routerLink="/main/shopping-list" routerLinkActive="active">
+  <a class="mobile-nav-item" routerLink="/main/shopping-list" routerLinkActive="active" [class.active]="onListPage">
     <span class="mobile-nav-icon"><app-ui-icon name="shopping-cart"></app-ui-icon></span>
     <span>Einkauf</span>
+  </a>
+  <a class="mobile-nav-item" routerLink="/main/weekly-planner" routerLinkActive="active">
+    <span class="mobile-nav-icon"><app-ui-icon name="calendar-days"></app-ui-icon></span>
+    <span>Planer</span>
   </a>
   <a class="mobile-nav-item" routerLink="/main/recipe-list" routerLinkActive="active">
     <span class="mobile-nav-icon"><app-ui-icon name="chef-hat"></app-ui-icon></span>
     <span>Rezepte</span>
-  </a>
-  <a class="mobile-nav-item" routerLink="/main/saved-list" routerLinkActive="active">
-    <span class="mobile-nav-icon"><app-ui-icon name="clipboard-list"></app-ui-icon></span>
-    <span>Meine Listen</span>
   </a>
   <a class="mobile-nav-item" routerLink="/main/community" routerLinkActive="active">
     <span class="mobile-nav-icon"><app-ui-icon name="users-round"></app-ui-icon></span>
@@ -142,15 +138,6 @@
       <div><strong>{{ userName }}</strong><span>Mein Konto</span></div>
     </div>
     <div class="mobile-menu-divider"></div>
-    <a
-      class="mobile-popup-action"
-      routerLink="/main/weekly-planner"
-      routerLinkActive="active"
-      (click)="isMobileMoreOpen = false"
-    >
-      <span class="mobile-popup-icon"><app-ui-icon name="calendar-days"></app-ui-icon></span>
-      <div><strong>Wochenplaner</strong><small>Mahlzeiten für deine Woche planen</small></div>
-    </a>
     <a
       class="mobile-popup-action"
       routerLink="/main/freunde"

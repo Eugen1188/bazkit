@@ -108,7 +108,7 @@
           }
         </p>
         <div class="actions column">
-          <a class="primary" routerLink="/main/shopping-list">Einkaufsliste ansehen</a>
+          <a class="primary" [routerLink]="primaryListId ? ['/main/saved-list', primaryListId] : '/main/shopping-list'">Einkaufsliste ansehen</a>
           <a class="ghost" routerLink="/main/weekly-planner">Woche planen</a>
           <a class="link" routerLink="/main/home">Zur Startseite</a>
         </div>

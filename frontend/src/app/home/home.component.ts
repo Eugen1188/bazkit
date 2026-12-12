@@ -138,7 +138,7 @@ export class HomeComponent implements OnInit {
       return {
         icon: 'user-plus', title: 'Gemeinsam einkaufen',
         text: 'Lade Partner, Familie oder WG ein – ihr seht beide sofort, was schon im Wagen ist.',
-        link: this.list ? `/main/saved-list/${this.list.id}` : '/main/saved-list',
+        link: this.list ? `/main/saved-list/${this.list.id}` : '/main/shopping-list',
         queryParams: { collaborate: 1 }, action: 'Jemanden einladen',
       };
     }

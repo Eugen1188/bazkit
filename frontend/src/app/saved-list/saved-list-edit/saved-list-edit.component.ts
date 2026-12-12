@@ -428,7 +428,7 @@ implements OnInit {
 
 
     this.router.navigate([
-      '/main/saved-list'
+      '/main/shopping-list'
     ]);
   }
 

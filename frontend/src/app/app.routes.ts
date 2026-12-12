@@ -214,13 +214,16 @@ export const routes:
         },
 
         {
+          // "Meine Listen" ist in "Einkauf" aufgegangen.
           path: 'saved-list',
-          component: SavedListComponent
+          pathMatch: 'full',
+          redirectTo: 'shopping-list'
         },
 
         {
+          // Einkauf: alle Listen auf einen Blick, jede mit eigenen Mitgliedern.
           path: 'shopping-list',
-          component: ShoppingListComponent
+          component: SavedListComponent
         },
 
         {
